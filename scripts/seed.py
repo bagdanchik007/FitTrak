@@ -30,7 +30,7 @@ async def seed() -> None:
         # Demo user
         user = UserModel(
             id=uuid4(),
-            email="demo@fittrack.local",
+            email="demo@fittrack.com",
             hashed_password=get_password_hash("DemoPass123!"),
             full_name="Demo Athlete",
             is_active=True,
@@ -82,7 +82,7 @@ async def seed() -> None:
 
         await session.commit()
         print("✅ Seed completed")
-        print(f"   User: demo@fittrack.local / DemoPass123!")
+        print(f"   User: demo@fittrack.com / DemoPass123!")
         print(f"   Exercises: {len(DEMO_EXERCISES)}")
         print(f"   Sample workout created")
 

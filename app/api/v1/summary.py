@@ -63,7 +63,7 @@ async def weekly_goal_progress(user_id: CurrentUserId, db: DbSession) -> dict:
     from sqlalchemy import func, select
 
     from app.application.services.weekly_goal_service import weekly_goal_status
-from app.domain.summary.services import frequency_band
+    from app.domain.summary.services import frequency_band
     from app.infrastructure.database.models.preference import UserPreferenceModel
     from app.infrastructure.database.models.workout import WorkoutModel
 
