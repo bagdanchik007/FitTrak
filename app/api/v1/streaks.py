@@ -1,4 +1,5 @@
-from app.domain.streak.services import streak_milestone
+from datetime import date
+
 """Workout streak calculation for the current user."""
 
 from fastapi import APIRouter
@@ -16,7 +17,11 @@ router = APIRouter(prefix="/streaks", tags=["Streaks"])
 async def get_my_streak(user_id: CurrentUserId, db: DbSession) -> StreakResponse:
     stmt = (
         select(WorkoutModel.performed_at)
-        .where(WorkoutModel.user_id == user_id, WorkoutModel.deleted_at.is_(None))
+        .where(
+            WorkoutModel.user_id == user_id,
+            WorkoutModel.performed_at <= date.today(),
+            WorkoutModel.deleted_at.is_(None),
+        )
         .distinct()
         .order_by(WorkoutModel.performed_at.desc())
     )
@@ -33,7 +38,11 @@ async def get_recovery(user_id: CurrentUserId, db: DbSession) -> dict:
 
     stmt = (
         select(WorkoutModel.performed_at)
-        .where(WorkoutModel.user_id == user_id, WorkoutModel.deleted_at.is_(None))
+        .where(
+            WorkoutModel.user_id == user_id,
+            WorkoutModel.performed_at <= date.today(),
+            WorkoutModel.deleted_at.is_(None),
+        )
         .order_by(WorkoutModel.performed_at.desc())
         .limit(1)
     )
@@ -54,6 +63,7 @@ async def get_consistency(user_id: CurrentUserId, db: DbSession, window_days: in
         select(WorkoutModel.performed_at)
         .where(
             WorkoutModel.user_id == user_id,
+            WorkoutModel.performed_at <= date.today(),
             WorkoutModel.deleted_at.is_(None),
             WorkoutModel.performed_at >= from_d,
         )
@@ -61,4 +71,3 @@ async def get_consistency(user_id: CurrentUserId, db: DbSession, window_days: in
     )
     days = {row[0] for row in (await db.execute(stmt)).all()}
     return consistency_report(len(days), window_days)
-

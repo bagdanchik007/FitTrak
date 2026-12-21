@@ -16,11 +16,12 @@ class SQLAlchemyProgressRepository(ProgressRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_summary(self, user_id: UUID) -> ProgressSummary:
+    async def get_summary(self, user_id: UUID, days: int = 30) -> ProgressSummary:
         # Total workouts
         workout_count_stmt = select(func.count(WorkoutModel.id)).where(
             WorkoutModel.user_id == user_id,
             WorkoutModel.deleted_at.is_(None),
+            WorkoutModel.performed_at <= date.today(),
         )
         total_workouts = (await self._session.execute(workout_count_stmt)).scalar() or 0
 
@@ -40,6 +41,7 @@ class SQLAlchemyProgressRepository(ProgressRepository):
             .where(
                 WorkoutModel.user_id == user_id,
                 WorkoutModel.deleted_at.is_(None),
+                WorkoutModel.performed_at <= date.today(),
             )
         )
         result = await self._session.execute(volume_stmt)
@@ -54,23 +56,27 @@ class SQLAlchemyProgressRepository(ProgressRepository):
                 ExerciseModel.name,
                 func.max(WorkoutSetModel.weight_kg),
                 func.max(WorkoutSetModel.reps),
+                func.max(WorkoutSetModel.weight_kg * (1 + WorkoutSetModel.reps / 30.0)),
             )
             .join(WorkoutSetModel, WorkoutSetModel.exercise_id == ExerciseModel.id)
             .join(WorkoutModel, WorkoutSetModel.workout_id == WorkoutModel.id)
             .where(
                 WorkoutModel.user_id == user_id,
                 WorkoutModel.deleted_at.is_(None),
+                WorkoutModel.performed_at <= date.today(),
+            )
+            .where(
+                WorkoutSetModel.reps > 0,
+                ExerciseModel.deleted_at.is_(None),
+                ExerciseModel.created_by.is_(None) | (ExerciseModel.created_by == user_id),
             )
             .group_by(ExerciseModel.id, ExerciseModel.name)
         )
         pr_result = await self._session.execute(pr_stmt)
         personal_records = []
         for row in pr_result.all():
-            exercise_id, name, max_w, max_r = row
-            estimated_1rm = None
-            if max_w and max_r and max_r > 0:
-                # Epley formula approximation
-                estimated_1rm = round(max_w * (1 + max_r / 30), 1)
+            exercise_id, name, max_w, max_r, best_estimate = row
+            estimated_1rm = round(float(best_estimate), 1) if best_estimate else None
             personal_records.append(
                 PersonalRecord(
                     exercise_id=exercise_id,
@@ -83,7 +89,7 @@ class SQLAlchemyProgressRepository(ProgressRepository):
             )
 
         # Volume last 30 days
-        thirty_days_ago = date.today() - timedelta(days=30)
+        start = date.today() - timedelta(days=days - 1)
         daily_stmt = (
             select(
                 WorkoutModel.performed_at,
@@ -101,7 +107,8 @@ class SQLAlchemyProgressRepository(ProgressRepository):
             .where(
                 WorkoutModel.user_id == user_id,
                 WorkoutModel.deleted_at.is_(None),
-                WorkoutModel.performed_at >= thirty_days_ago,
+                WorkoutModel.performed_at <= date.today(),
+                WorkoutModel.performed_at >= start,
             )
             .group_by(WorkoutModel.performed_at)
             .order_by(WorkoutModel.performed_at)

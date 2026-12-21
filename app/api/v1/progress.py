@@ -1,3 +1,8 @@
+from datetime import date, timedelta
+from typing import Literal
+from app.application.services.training_history import completed_sets
+from app.domain.progress.analysis import analyze
+from app.schemas.progress import Analysis
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
@@ -26,7 +31,7 @@ async def get_progress_summary(
 ) -> ProgressSummary:
     """days: window for volume series; clamped to [1, 365]."""
     days = max(1, min(days, 365))
-    return await service.get_summary(user_id)
+    return await service.get_summary(user_id, days)
 
 
 @router.get(
@@ -71,3 +76,12 @@ async def check_personal_record(body: PRCheckRequest) -> PRCheckResponse:
         reps=body.reps,
     )
     return PRCheckResponse(**result)
+
+
+@router.get("/analysis")
+async def analysis(
+    user_id: CurrentUserId, db: DbSession, days: Literal["7", "30", "90", "365"] = "30"
+) -> Analysis:
+    today = date.today()
+    rows = await completed_sets(db, user_id, today - timedelta(days=int(days) - 1))
+    return Analysis(**analyze(rows, today, int(days)))

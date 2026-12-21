@@ -1,3 +1,4 @@
+import { displayDate } from "../lib/dates";
 import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -12,7 +13,7 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 export function BodyWeight() {
-  useDocumentTitle("Weight");
+  useDocumentTitle("Körpergewicht");
   const navigate = useNavigate();
   const [items, setItems] = useState<BW[]>([]);
   const [delta, setDelta] = useState<number | null>(null);
@@ -47,7 +48,11 @@ export function BodyWeight() {
       setKg("");
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save weight");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Gewicht konnte nicht gespeichert werden",
+      );
     } finally {
       setSaving(false);
     }
@@ -55,10 +60,15 @@ export function BodyWeight() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Body weight</h1>
-      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
-      <form onSubmit={onCreate} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <h2 className="text-sm font-medium text-slate-300">Log weigh-in</h2>
+      <h1 className="text-2xl font-bold">Körpergewicht</h1>
+      {error && (
+        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+      )}
+      <form
+        onSubmit={onCreate}
+        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+      >
+        <h2 className="text-sm font-medium text-slate-300">Gewicht erfassen</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <input
             type="number"
@@ -84,23 +94,34 @@ export function BodyWeight() {
           disabled={saving}
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
         >
-          {saving ? "Saving…" : "Save weigh-in"}
+          {saving ? "Speichern …" : "Gewicht speichern"}
         </button>
       </form>
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <p className="text-xs uppercase text-slate-500">7-day delta</p>
+        <p className="text-xs uppercase text-slate-500">
+          Veränderung in sieben Tagen
+        </p>
         <p className="text-2xl font-semibold text-brand-500">
-          {delta == null ? "—" : `${delta > 0 ? "+" : ""}${delta} kg`}
+          {delta == null
+            ? "—"
+            : `${delta > 0 ? "+" : ""}${delta.toLocaleString("de-DE")} kg`}
         </p>
       </div>
       <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800">
         {items.length === 0 && !error && (
-          <li className="px-4 py-3 text-sm text-slate-500">No weigh-ins yet.</li>
+          <li className="px-4 py-3 text-sm text-slate-500">
+            Noch kein Gewicht erfasst.
+          </li>
         )}
         {items.map((w) => (
-          <li key={w.id} className="flex justify-between bg-slate-900/40 px-4 py-3 text-sm">
-            <span className="text-slate-400">{w.recorded_at}</span>
-            <span className="font-medium">{w.weight_kg} kg</span>
+          <li
+            key={w.id}
+            className="flex justify-between bg-slate-900/40 px-4 py-3 text-sm"
+          >
+            <span className="text-slate-400">{displayDate(w.recorded_at)}</span>
+            <span className="font-medium">
+              {w.weight_kg.toLocaleString("de-DE")} kg
+            </span>
           </li>
         ))}
       </ul>

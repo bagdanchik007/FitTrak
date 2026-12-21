@@ -12,7 +12,7 @@ const groups = [
   ["Aktivität", ["steps","Schritte & Distanz"], ["workouts","Trainings"], ["live","Live-Training"], ["activity","Verlauf"], ["calculators","Rechner"]],
   ["Ernährung", ["nutrition","Mahlzeiten & Tagesziele"]],
   ["Trainingsplanung", ["exercises","Übungssuche"], ["templates","Trainingspläne"]],
-  ["Fortschritt", ["streaks","Trainingsserie"], ["body-weight","Körpergewicht"], ["journal","Tagebuch"]],
+  ["Fortschritt", ["progress","Kraft & Muskelgruppen"], ["streaks","Trainingsserie"], ["body-weight","Körpergewicht"], ["journal","Tagebuch"]],
   ["Coach", ["coach","Persönlicher Coach"]],
   ["Profil", ["preferences","Einstellungen"]],
 ] as const;

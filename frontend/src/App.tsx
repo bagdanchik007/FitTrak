@@ -1,3 +1,4 @@
+import { Progress } from "./pages/Progress";
 import { Daily } from "./pages/Daily";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="progress" element={<Progress />} />
           <Route path="steps" element={<Daily steps />} />
           <Route path="nutrition" element={<Daily />} />
           <Route path="workouts" element={<Workouts />} />

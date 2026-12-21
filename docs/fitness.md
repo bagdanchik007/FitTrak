@@ -34,3 +34,18 @@ Wiederholungszahl. Fehlende Last zählt hier als null. Erst nach zwei Tagen
 mit mindestens einer Wiederholung wird bei stabiler oder besserer Leistung
 eine zusätzliche Wiederholung vorgeschlagen, ab zwölf mit Zusatzlast stattdessen
 der kleinste Gewichtsschritt. Gelöschte und zukünftige Trainings zählen nicht.
+
+## Fortschritt
+
+Die Auswertung umfasst 7, 30, 90 oder 365 Kalendertage einschließlich heute
+(Serverdatum). Balken bündeln ab dem ersten Datum jeweils 1, 3, 7 oder 30 Tage.
+Das letzte Intervall kann kürzer sein. Nur positive Wiederholungen zählen als
+absolvierte Sätze. Volumen = Summe aus Wiederholungen × erfasstem Gewicht in kg.
+Ohne Last bleibt das Volumen null. Jede Übung zählt zur hinterlegten Hauptgruppe.
+Erholung ist eine Zeitorientierung (heute, gestern, länger zurück), keine Messung.
+
+Geschätztes Einwiederholungsmaximum nach Epley = kg × (1 + Wiederholungen / 30).
+Es zählt der beste einzelne Satz, bei vielen Wiederholungen steigt die Unsicherheit.
+Gewichts- und Wiederholungsrekorde werden unabhängig über alle Tage ausgewiesen.
+Der historische API-Feldname volume_last_30_days bleibt bestehen, der Parameter
+days legt das tatsächliche Zeitfenster fest (Standard 30).

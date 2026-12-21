@@ -31,3 +31,25 @@ class ProgressSummary(BaseModel):
 
 
 # estimated_1rm uses a simplified Epley formula: weight * (1 + reps/30)
+
+
+class MuscleStats(BaseModel):
+    group: str
+    sets: int
+    volume: float
+    exercises: list[str]
+    rest_days: int
+
+
+class Strength(BaseModel):
+    id: UUID
+    name: str
+    estimated: dict[date, float]
+    reps: dict[date, int]
+
+
+class Analysis(BaseModel):
+    muscles: list[MuscleStats]
+    strength: list[Strength]
+    volume: dict[date, float]
+    interval: int

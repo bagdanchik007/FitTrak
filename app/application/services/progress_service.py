@@ -12,8 +12,8 @@ class ProgressService:
     def __init__(self, repo: ProgressRepository) -> None:
         self._repo = repo
 
-    async def get_summary(self, user_id: UUID) -> ProgressSummary:
-        summary = await self._repo.get_summary(user_id)
+    async def get_summary(self, user_id: UUID, days: int = 30) -> ProgressSummary:
+        summary = await self._repo.get_summary(user_id, days)
         return ProgressSummary(
             total_workouts=summary.total_workouts,
             total_sets=summary.total_sets,
