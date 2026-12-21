@@ -8,6 +8,9 @@ class WorkoutRepository(ABC):
     @abstractmethod
     async def get_by_id(self, workout_id: UUID, user_id: UUID) -> Workout | None: ...
 
+    async def count_between(self, user_id: UUID, start, end) -> int:
+        raise NotImplementedError
+
     @abstractmethod
     async def list_by_user(
         self,

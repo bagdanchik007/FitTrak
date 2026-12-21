@@ -49,3 +49,11 @@ Es zählt der beste einzelne Satz, bei vielen Wiederholungen steigt die Unsicher
 Gewichts- und Wiederholungsrekorde werden unabhängig über alle Tage ausgewiesen.
 Der historische API-Feldname volume_last_30_days bleibt bestehen, der Parameter
 days legt das tatsächliche Zeitfenster fest (Standard 30).
+
+## Übersicht und Coach
+
+Der Wochenbericht in der Übersicht zeigt jeweils die letzten sieben Tage und
+das Volumen der vorherigen sieben Tage. Er wird beim Öffnen neu berechnet.
+Unter Profil das Wochenziel bearbeiten. [Coach und Wearables](ai-coach.md)
+beschreibt die lokalen Regeln und optionale Einrichtung. Keine externen Zugänge
+sind für die Grundfunktionen nötig.

@@ -1,23 +1,26 @@
+import { Link } from "react-router-dom";
+import { fetchInsights, type Insights } from "../api/ai";
 import { FormEvent, useEffect, useState } from "react";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useNavigate } from "react-router-dom";
 import {
-  fetchEffectivePreferences,
   fetchPreferences,
   resetPreferences,
   updatePreferences,
-  type Preferences as Prefs,
 } from "../api/preferences";
 import { changePassword, softDeleteAccount } from "../api/account";
 import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
-import { softDeleteConfirmLabel, softDeleteWarning } from "../lib/softDeleteCopy";
+import {
+  softDeleteConfirmLabel,
+  softDeleteWarning,
+} from "../lib/softDeleteCopy";
 
 export function Preferences() {
-  useDocumentTitle("Settings");
+  useDocumentTitle("Einstellungen");
   const navigate = useNavigate();
-  const [prefs, setPrefs] = useState<Prefs | null>(null);
-  const [effective, setEffective] = useState<Record<string, unknown> | null>(null);
+  const [insights, show] = useState<Insights>();
+  const [status, notify] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [unit, setUnit] = useState("kg");
@@ -29,16 +32,19 @@ export function Preferences() {
   const [pwMsg, setPwMsg] = useState<string | null>(null);
 
   function load() {
-    Promise.all([fetchPreferences(), fetchEffectivePreferences()])
-      .then(([p, e]) => {
-        setPrefs(p);
-        setEffective(e);
+    fetchInsights()
+      .then(show)
+      .catch(() => setError("Verbindungsstatus nicht verfügbar."));
+    fetchPreferences()
+      .then((p) => {
         setUnit(String(p.weight_unit ?? "kg"));
         setLanguage(String(p.language ?? "en"));
         setWeeklyGoal(Number(p.weekly_goal_workouts ?? 3));
         setReminders(Boolean(p.email_reminders));
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed"));
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Laden fehlgeschlagen"),
+      );
   }
 
   useEffect(() => {
@@ -53,6 +59,7 @@ export function Preferences() {
     e.preventDefault();
     setError(null);
     setSaving(true);
+    notify("");
     try {
       await updatePreferences({
         weight_unit: unit,
@@ -61,8 +68,9 @@ export function Preferences() {
         email_reminders: reminders,
       });
       load();
+      notify("Einstellungen aktualisiert.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
+      setError(err instanceof Error ? err.message : "Speichern fehlgeschlagen");
     } finally {
       setSaving(false);
     }
@@ -71,11 +79,15 @@ export function Preferences() {
   async function onReset() {
     setError(null);
     setSaving(true);
+    notify("");
     try {
       await resetPreferences();
       load();
+      notify("Einstellungen aktualisiert.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reset failed");
+      setError(
+        err instanceof Error ? err.message : "Zurücksetzen fehlgeschlagen",
+      );
     } finally {
       setSaving(false);
     }
@@ -89,32 +101,55 @@ export function Preferences() {
       await changePassword(currentPw, newPw);
       setCurrentPw("");
       setNewPw("");
-      setPwMsg("Password updated.");
+      setPwMsg("Passwort geändert.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Password change failed");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Passwort konnte nicht geändert werden",
+      );
     }
   }
 
   async function onSoftDelete() {
-    if (!window.confirm(`${softDeleteWarning()}\n\nContinue?`)) return;
+    if (!window.confirm(`${softDeleteWarning()}\n\nFortfahren?`)) return;
     setError(null);
     try {
       await softDeleteAccount();
       navigate("/login");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not deactivate account");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Konto konnte nicht deaktiviert werden",
+      );
     }
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Preferences</h1>
-      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+      <h1 className="text-2xl font-bold">Profil & Einstellungen</h1>
+      {error && (
+        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+      )}
 
-      <form onSubmit={onSave} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <h2 className="text-sm font-medium text-slate-300">Training defaults</h2>
+      <Link to="/nutrition" className="block text-emerald-400">
+        Körperdaten & Tagesziele bearbeiten →
+      </Link>
+      <p role="status">{status}</p>
+      <form
+        onSubmit={onSave}
+        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+      >
+        <h2 className="text-sm font-medium text-slate-300">
+          Trainingseinstellungen
+        </h2>
+        <p className="muted">
+          Sprache und Einheit sind gespeicherte Präferenzen. Diese Oberfläche
+          verwendet Deutsch und Kilogramm.
+        </p>
         <label className="block text-sm">
-          <span className="text-slate-400">Weight unit</span>
+          <span className="text-slate-400">Gewichtseinheit</span>
           <select
             className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
             value={unit}
@@ -125,20 +160,20 @@ export function Preferences() {
           </select>
         </label>
         <label className="block text-sm">
-          <span className="text-slate-400">Language</span>
+          <span className="text-slate-400">Sprache</span>
           <select
             className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
           >
-            <option value="en">English</option>
+            <option value="en">Englisch</option>
             <option value="de">Deutsch</option>
             <option value="uk">Українська</option>
             <option value="pl">Polski</option>
           </select>
         </label>
         <label className="block text-sm">
-          <span className="text-slate-400">Weekly workout goal</span>
+          <span className="text-slate-400">Trainingsziel pro Woche</span>
           <input
             type="number"
             min={1}
@@ -154,7 +189,7 @@ export function Preferences() {
             checked={reminders}
             onChange={(e) => setReminders(e.target.checked)}
           />
-          Email reminders
+          Erinnerungen per E-Mail
         </label>
         <div className="flex flex-wrap gap-2">
           <button
@@ -162,7 +197,7 @@ export function Preferences() {
             disabled={saving}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save preferences"}
+            {saving ? "Speichern …" : "Einstellungen speichern"}
           </button>
           <button
             type="button"
@@ -170,19 +205,22 @@ export function Preferences() {
             disabled={saving}
             className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
           >
-            Reset defaults
+            Zurücksetzen
           </button>
         </div>
       </form>
 
-      <form onSubmit={onChangePassword} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <h2 className="text-sm font-medium text-slate-300">Change password</h2>
+      <form
+        onSubmit={onChangePassword}
+        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+      >
+        <h2 className="text-sm font-medium text-slate-300">Passwort ändern</h2>
         {pwMsg && <p className="text-sm text-emerald-400">{pwMsg}</p>}
         <input
           type="password"
           required
           minLength={8}
-          placeholder="Current password"
+          placeholder="Aktuelles Passwort"
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
           value={currentPw}
           onChange={(e) => setCurrentPw(e.target.value)}
@@ -191,7 +229,7 @@ export function Preferences() {
           type="password"
           required
           minLength={8}
-          placeholder="New password"
+          placeholder="Neues Passwort"
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
           value={newPw}
           onChange={(e) => setNewPw(e.target.value)}
@@ -200,16 +238,23 @@ export function Preferences() {
           type="submit"
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Update password
+          Passwort aktualisieren
         </button>
       </form>
 
-      {effective && (
-        <details className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-400">
-          <summary className="cursor-pointer text-slate-300">Effective preferences (debug)</summary>
-          <pre className="mt-2 overflow-auto">{JSON.stringify({ stored: prefs, effective }, null, 2)}</pre>
-        </details>
-      )}
+      <section className="panel">
+        <h2>Fitnessuhren & Sensoren</h2>
+        <p>
+          {!insights
+            ? "Status nicht verfügbar"
+            : insights.wearable.connected
+              ? "Verbunden mit " + insights.wearable.provider
+              : "Nicht verbunden · keine automatische Messung oder Synchronisierung eingerichtet."}
+        </p>
+        <Link to="/steps" className="block text-emerald-400">
+          Schritte manuell erfassen →
+        </Link>
+      </section>
 
       <section className="rounded-xl border border-red-900/40 bg-red-950/20 p-4 text-sm">
         <p className="font-medium text-red-300">{softDeleteConfirmLabel()}</p>

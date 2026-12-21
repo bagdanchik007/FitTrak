@@ -1,24 +1,34 @@
-import { FormEvent, useState } from "react"
+import { de } from "../api/exercises";
+import { terms, fetchInsights, type Insights } from "../api/ai";
+import { FormEvent, useEffect, useState } from "react";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingBlock } from "../components/LoadingBlock";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { askCoach, suggestWorkout, type WorkoutSuggestion } from "../api/ai";
 import { isAuthenticated } from "../lib/auth";
 
 export function Coach() {
   useDocumentTitle("Coach");
-  const navigate = useNavigate();
+  const [info, setInfo] = useState<Insights>();
+  const [external, allow] = useState(false);
   const [suggestion, setSuggestion] = useState<WorkoutSuggestion | null>(null);
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState<string | null>(null);
+  const [requested, remember] = useState(false);
   const [engine, setEngine] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  if (!isAuthenticated()) {
-    navigate("/login");
-  }
+  useEffect(() => {
+    if (isAuthenticated())
+      fetchInsights()
+        .then(setInfo)
+        .catch(() =>
+          setError("Persönliche Hinweise konnten nicht geladen werden."),
+        );
+  }, []);
+  if (!isAuthenticated()) return <Navigate to="/login" replace />;
 
   async function onSuggest() {
     setError(null);
@@ -27,7 +37,7 @@ export function Coach() {
       const s = await suggestWorkout({ experience: "intermediate" });
       setSuggestion(s);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Suggest failed");
+      setError(e instanceof Error ? e.message : "Vorschlag nicht verfügbar");
     } finally {
       setLoading(false);
     }
@@ -38,11 +48,12 @@ export function Coach() {
     setError(null);
     setLoading(true);
     try {
-      const r = await askCoach(message);
+      const r = await askCoach(message, external);
       setReply(r.reply);
+      remember(external);
       setEngine(r.engine);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Coach failed");
+      setError(err instanceof Error ? err.message : "Antwort nicht verfügbar");
     } finally {
       setLoading(false);
     }
@@ -51,50 +62,91 @@ export function Coach() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-bold">AI Coach</h1>
+        <h1 className="text-2xl font-bold">KI-Coach</h1>
         <p className="text-sm text-slate-400">
-          Rule-based by default. Optional OpenAI when <code className="text-brand-500">OPENAI_API_KEY</code> is set.
+          Der lokale Coach beantwortet Fragen mit festen Regeln und deinen
+          Einträgen. Er gibt Orientierung und stellt keine Diagnosen.
         </p>
       </div>
 
-      {loading && <LoadingBlock label="Thinking…" />}
-      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+      {info ? (
+        <section className="panel">
+          <h2>Deine Hinweise für heute</h2>
+          {[info.training, info.recovery, info.steps, info.nutrition].map(
+            (x) => (
+              <p className="text-sm text-slate-300" key={x}>
+                {x}
+              </p>
+            ),
+          )}
+        </section>
+      ) : (
+        !error && <LoadingBlock label="Hinweise werden geladen …" />
+      )}
+      {loading && <LoadingBlock label="Antwort wird vorbereitet …" />}
+      {error && (
+        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+      )}
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-        <h2 className="font-medium">Workout suggestion</h2>
+        <h2 className="font-medium">Trainingsvorschlag</h2>
         <button
           type="button"
           disabled={loading}
           onClick={onSuggest}
           className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium hover:bg-brand-700 disabled:opacity-50 touch-target"
         >
-          Suggest next session
+          Nächstes Training vorschlagen
         </button>
         {suggestion && (
           <div className="text-sm space-y-2">
             <p>
-              Focus: <span className="text-brand-500">{suggestion.focus}</span> · engine: {suggestion.engine}
+              Schwerpunkt ·{" "}
+              <span className="text-brand-500">{terms[suggestion.focus]}</span>{" "}
+              · lokaler Vorschlag
             </p>
             <ul className="list-disc pl-5 space-y-1 text-slate-300">
               {suggestion.exercises.map((ex) => (
-                <li key={ex.name}>
-                  {ex.name} — {ex.sets}×{ex.reps} (rest {ex.rest_seconds}s)
+                <li key={terms[ex.name] ?? de(ex.name)}>
+                  {terms[ex.name] ?? de(ex.name)} — {ex.sets}×{ex.reps} (
+                  {ex.rest_seconds} s Pause)
                 </li>
               ))}
             </ul>
-            <p className="text-slate-500 text-xs">{suggestion.notes}</p>
+            <p className="text-slate-500 text-xs">
+              Vorschlag nach Trainingsschwerpunkt, soweit aus früheren Titeln
+              erkennbar. Plane ein bis zwei Wiederholungen Reserve ein.
+            </p>
           </div>
         )}
       </div>
 
-      <form onSubmit={onCoach} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-        <h2 className="font-medium">Ask the coach</h2>
+      <form
+        onSubmit={onCoach}
+        className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3"
+      >
+        <h2 className="font-medium">Frage an den Coach</h2>
+        {info?.external_available ? (
+          <label className="block text-sm">
+            <input
+              type="checkbox"
+              checked={external}
+              onChange={(e) => allow(e.target.checked)}
+            />{" "}
+            Frage an OpenAI senden. Nur der Fragetext wird übertragen.
+          </label>
+        ) : (
+          <p className="text-sm text-slate-400">
+            Lokaler Modus · keine externe KI aktiv
+          </p>
+        )}
         <textarea
+          maxLength={2000}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="e.g. How should a beginner start?"
+          placeholder="Wie stehe ich beim Wochenziel?"
           required
         />
         <button
@@ -102,11 +154,17 @@ export function Coach() {
           disabled={loading}
           className="rounded-lg border border-slate-600 px-4 py-2.5 text-sm hover:bg-slate-800 disabled:opacity-50"
         >
-          Send
+          Senden
         </button>
         {reply && (
           <div className="text-sm text-slate-300 border-t border-slate-800 pt-3">
-            <p className="text-xs text-slate-500 mb-1">engine: {engine}</p>
+            <p className="text-xs text-slate-500 mb-1">
+              {engine === "openai"
+                ? "OpenAI"
+                : requested
+                  ? "Lokale Regeln · externe Antwort nicht verfügbar"
+                  : "Lokale Regeln"}
+            </p>
             <p>{reply}</p>
           </div>
         )}

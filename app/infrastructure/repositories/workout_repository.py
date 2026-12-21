@@ -55,6 +55,17 @@ class SQLAlchemyWorkoutRepository(WorkoutRepository):
         model = result.scalar_one_or_none()
         return self._to_entity(model) if model else None
 
+    async def count_between(self, user_id: UUID, start, end) -> int:
+        from sqlalchemy import func
+
+        return await self._session.scalar(
+            select(func.count(WorkoutModel.id)).where(
+                WorkoutModel.user_id == user_id,
+                WorkoutModel.deleted_at.is_(None),
+                WorkoutModel.performed_at.between(start, end),
+            )
+        )
+
     async def list_by_user(
         self,
         user_id: UUID,

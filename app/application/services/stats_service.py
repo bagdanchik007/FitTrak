@@ -26,11 +26,10 @@ class StatsService:
 
     async def dashboard(self, user_id: UUID) -> DashboardStats:
         summary = await self._progress_repo.get_summary(user_id)
-        recent = await self._workout_repo.list_by_user(user_id, skip=0, limit=50)
         from datetime import date, timedelta
 
-        cutoff = date.today() - timedelta(days=7)
-        last_7 = sum(1 for w in recent if w.performed_at >= cutoff)
+        today = date.today()
+        last_7 = await self._workout_repo.count_between(user_id, today - timedelta(days=6), today)
         return DashboardStats(
             total_workouts=summary.total_workouts,
             total_sets=summary.total_sets,

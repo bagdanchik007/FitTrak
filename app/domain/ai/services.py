@@ -5,7 +5,13 @@ from __future__ import annotations
 FOCUS_ROTATION = ("push", "pull", "legs", "upper", "full_body")
 
 TEMPLATES: dict[str, list[str]] = {
-    "push": ["Bench Press", "Overhead Press", "Incline DB Press", "Triceps Pushdown", "Lateral Raise"],
+    "push": [
+        "Bench Press",
+        "Overhead Press",
+        "Incline DB Press",
+        "Triceps Pushdown",
+        "Lateral Raise",
+    ],
     "pull": ["Barbell Row", "Pull-Up", "Lat Pulldown", "Face Pull", "Barbell Curl"],
     "legs": ["Back Squat", "Romanian Deadlift", "Leg Press", "Walking Lunge", "Calf Raise"],
     "upper": ["Bench Press", "Barbell Row", "Overhead Press", "Pull-Up", "Lateral Raise"],
@@ -16,7 +22,7 @@ TEMPLATES: dict[str, list[str]] = {
 def suggest_focus(*, recent_focuses: list[str] | None = None) -> str:
     recent = [f.lower().strip() for f in (recent_focuses or []) if f]
     for focus in FOCUS_ROTATION:
-        if focus not in recent[-3:]:
+        if focus not in recent[:3]:
             return focus
     return FOCUS_ROTATION[len(recent) % len(FOCUS_ROTATION)]
 
@@ -60,11 +66,32 @@ def coach_reply(message: str) -> str:
 
 
 KEYWORDS = {
-    "push": ("push", "bench", "press", "chest", "triceps", "shoulder"),
-    "pull": ("pull", "row", "lat", "back", "curl", "deadlift"),
-    "legs": ("leg", "squat", "lunge", "quad", "hamstring", "calf", "glute"),
-    "upper": ("upper",),
-    "full_body": ("full", "fullbody", "full-body", "fbw"),
+    "push": (
+        "drück",
+        "brust",
+        "schulter",
+        "push",
+        "bench",
+        "press",
+        "chest",
+        "triceps",
+        "shoulder",
+    ),
+    "pull": (
+        "zieh",
+        "rücken",
+        "rudern",
+        "klimmzug",
+        "pull",
+        "row",
+        "lat",
+        "back",
+        "curl",
+        "deadlift",
+    ),
+    "legs": ("bein", "kniebeuge", "leg", "squat", "lunge", "quad", "hamstring", "calf", "glute"),
+    "upper": ("upper", "oberkörper"),
+    "full_body": ("ganzkörper", "full", "fullbody", "full-body", "fbw"),
 }
 
 
@@ -85,3 +112,26 @@ def infer_focuses_from_titles(titles: list[str], *, limit: int = 5) -> list[str]
         if len(found) >= limit:
             break
     return found
+
+
+def personal_reply(message, insights):
+    text = message.casefold()
+    if any(w in text for w in ("schmerz", "verletz", "pain")):
+        return "Bei Schmerzen das Training unterbrechen und fachlich abklären lassen. Ich kann keine Diagnose stellen."
+    if "schritt" in text or "distanz" in text:
+        return insights.steps
+    if any(w in text for w in ("kalor", "essen", "ernähr", "makro", "eiweiß", "abnehm")):
+        return insights.nutrition
+    if any(w in text for w in ("pause", "erholung", "müde", "muskelkater")):
+        return insights.recovery
+    if "anfäng" in text or "start" in text:
+        return (
+            "Wähle in der Trainingsplanung den Einstieg. Übe zuerst die Bewegung und protokolliere jeden Satz. "
+            + insights.training
+        )
+    if any(w in text for w in ("kraft", "steig", "muskel", "gewicht")):
+        return (
+            "Vergleiche die letzten beiden Trainingstage derselben Übung unter Trainingspläne. Erhöhe nur eine Größe auf einmal. "
+            + insights.recovery
+        )
+    return insights.training + " " + insights.recovery
