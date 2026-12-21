@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -12,7 +13,7 @@ const labels = {
   fat: "Fett (g)",
 };
 type Nutrients = Record<keyof typeof labels, number>;
-type Report = {
+export type Report = {
   profile:
     | (Partial<Nutrients> & {
         steps: number;
@@ -64,19 +65,38 @@ function Meter({
 }
 export function Daily({ steps = false }) {
   const [day, setDay] = useState(toInputDate());
+  function shift(n: number) {
+    const d = new Date(day + "T12:00");
+    d.setDate(d.getDate() + n);
+    setDay(toInputDate(d));
+  }
   if (!isAuthenticated()) return <Navigate to="/login" replace />;
   return (
     <div className="fitness">
       <div className="flex flex-wrap justify-between gap-3">
         <h1>{steps ? "Schritte & Distanz" : "Ernährung"}</h1>
-        <label>
-          Tag
+        <div className="flex items-center gap-1">
+          <button
+            className="secondary"
+            aria-label="Vorheriger Tag"
+            onClick={() => shift(-1)}
+          >
+            <ChevronLeft size={16} />
+          </button>
           <input
+            aria-label="Tag"
             type="date"
             value={day}
             onChange={(e) => e.target.value && setDay(e.target.value)}
           />
-        </label>
+          <button
+            className="secondary"
+            aria-label="Nächster Tag"
+            onClick={() => shift(1)}
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
       <Entries key={day + steps} day={day} steps={steps} />
     </div>
@@ -151,7 +171,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
   return (
     <>
       <ErrorBanner message={error} />
-      <p className="text-emerald-400" role="status">
+      <p className="empty:hidden text-emerald-400" role="status">
         {busy ? "Wird gespeichert …" : notice}
       </p>
       {steps ? (
@@ -209,7 +229,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
       ) : (
         <>
           <section className="panel">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="nutrients grid gap-5 sm:grid-cols-2">
               {keys.map((k) => (
                 <Meter
                   key={k}

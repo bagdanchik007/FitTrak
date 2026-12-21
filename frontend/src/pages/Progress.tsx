@@ -1,3 +1,4 @@
+import { send } from "../hooks/useResource";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -46,6 +47,75 @@ function Bars({ values, unit }: { values: Series; unit: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+function RecordCheck({ record: r }: { record: RecordEntry }) {
+  const [result, show] = useState("");
+  const [busy, wait] = useState(false);
+  return (
+    <details>
+      <summary className="py-3 text-sm text-brand-500">
+        Gewichtsrekord prüfen
+      </summary>
+      <form
+        className="space-y-3"
+        onChange={() => show("")}
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          wait(true);
+          try {
+            const check = await send<{
+              is_personal_record: boolean;
+              candidate_kg: number;
+              margin_kg: number | null;
+            }>("/progress/personal-record/check", "POST", {
+              exercise_name: r.exercise_name,
+              weight_kg: Number(form.get("kg")),
+              reps: Number(form.get("reps")),
+              previous_best_kg: r.max_weight_kg,
+            });
+            show(
+              formatKg(check.candidate_kg) +
+                (check.is_personal_record
+                  ? " wäre ein neuer Rekord" +
+                    (check.margin_kg != null
+                      ? " (+" + formatKg(check.margin_kg) + ")"
+                      : "")
+                  : " übertrifft deinen Rekord nicht."),
+            );
+          } catch {
+            show("Prüfung fehlgeschlagen. Prüfe Gewicht und Wiederholungen.");
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <p className="muted">
+          Vorschau ohne Speichern. Verglichen wird nur das Gewicht.
+        </p>
+        <div className="fields">
+          <label>
+            Gewicht (kg)
+            <input required type="number" step=".01" min=".01" name="kg" />
+          </label>
+          <label>
+            Wiederholungen
+            <input
+              required
+              type="number"
+              min="1"
+              defaultValue="1"
+              name="reps"
+            />
+          </label>
+        </div>
+        <button className="secondary" disabled={busy}>
+          {busy ? "Wird geprüft …" : "Vergleichen"}
+        </button>
+        <p role="status">{result}</p>
+      </form>
+    </details>
   );
 }
 export function Progress() {
@@ -186,6 +256,7 @@ export function Progress() {
                   </>
                 )}
               </p>
+              <RecordCheck record={r} />
             </div>
           ))}
         </section>

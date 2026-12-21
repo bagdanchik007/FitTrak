@@ -1,57 +1,63 @@
-import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useResource } from "../hooks/useResource";
+import { Feedback } from "../components/Feedback";
+import { apiFetch } from "../api/client";
+import { displayDate } from "../lib/dates";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
 import { fetchConsistency, fetchStreak } from "../api/streaks";
 import { isAuthenticated } from "../lib/auth";
-import { ErrorBanner } from "../components/ErrorBanner";
-import { LoadingBlock } from "../components/LoadingBlock";
 import { StatCard } from "../components/StatCard";
 
 export function Streaks() {
   useDocumentTitle("Trainingsserie");
-  const navigate = useNavigate();
-  const [streak, setStreak] = useState<Record<string, unknown> | null>(null);
-  const [consistency, setConsistency] = useState<Record<
-    string,
-    unknown
-  > | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    Promise.all([fetchStreak(), fetchConsistency()])
-      .then(([s, c]) => {
-        setStreak(s);
-        setConsistency(c);
-      })
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed"));
-  }, [navigate]);
-
+  return isAuthenticated() ? <Summary /> : <Navigate to="/login" replace />;
+}
+function Summary() {
+  const state = useResource(() =>
+    Promise.all([
+      fetchStreak(),
+      fetchConsistency(),
+      apiFetch<{ last_workout_date: string | null; rest_days: number | null }>(
+        "/streaks/me/recovery",
+      ),
+    ]),
+  );
+  if (!state.data) return <Feedback state={state} />;
+  const [s, c, r] = state.data;
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Trainingsserie</h1>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
-      {!streak && !error && <LoadingBlock label="Serie wird geladen …" />}
+    <div className="fitness">
+      <h1>Trainingsserie</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
           label="Aktuelle Serie (Tage)"
-          value={String(streak?.current_streak_days ?? "—")}
+          value={String(s.current_streak_days)}
+        />
+        <StatCard
+          label="Längste Serie (Tage)"
+          value={String(s.longest_streak_days)}
+        />
+        <StatCard
+          label="Trainingstage insgesamt"
+          value={String(s.total_workout_days)}
         />
         <StatCard
           label="Anteil der Trainingstage"
-          value={
-            consistency?.score != null
-              ? Math.round(Number(consistency.score) * 100) + " %"
-              : "—"
-          }
+          value={Math.round(Number(c.score) * 100) + " %"}
           hint="Letzte 28 Tage"
         />
       </div>
+      <section className="panel">
+        <h2>Trainingspause</h2>
+        {r.last_workout_date ? (
+          <p>
+            Letztes Training am {displayDate(r.last_workout_date)} · vergangene
+            Tage {r.rest_days}. Das ist eine zeitliche Orientierung für deine
+            Erholung.
+          </p>
+        ) : (
+          <p>Noch kein Training erfasst.</p>
+        )}
+      </section>
     </div>
   );
 }

@@ -18,7 +18,8 @@ export function Workouts() {
   const [revision, refresh] = useState(0);
   const [notice, notify] = useState("");
   const [loading, wait] = useState(true);
-  const [expanded, expand] = useState(!!useLocation().state?.plan);
+  const initial = useLocation().state;
+  const [expanded, expand] = useState(!!(initial?.plan || initial?.create));
   const [error, setError] = useState<string | null>(null);
   const plan = useLocation().state?.plan as Template | undefined;
   const [title, setTitle] = useState(plan?.name ?? "");
@@ -39,7 +40,7 @@ export function Workouts() {
     edit(sets.map((x, i) => (i === index ? { ...x, ...patch } : x)));
   }
   const [performedAt, setPerformedAt] = useState(toInputDate());
-  const [duration, setDuration] = useState("45");
+  const [duration, setDuration] = useState(String(initial?.minutes ?? 45));
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -77,7 +78,7 @@ export function Workouts() {
       });
       edit([]);
       setTitle("");
-      if (plan) navigate("/workouts", { replace: true, state: null });
+      if (initial) navigate("/workouts", { replace: true, state: null });
       setNotes("");
       setPerformedAt(toInputDate());
       refresh((x) => x + 1);

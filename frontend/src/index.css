@@ -10,7 +10,14 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    "Manrope Variable",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   background-color: #020617;
   color: #f1f5f9;
   -webkit-tap-highlight-color: transparent;
@@ -46,20 +53,119 @@ textarea {
 }
 
 @layer components {
-  .panel { @apply space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5; }
-  .fitness { @apply space-y-5; }
-  .fitness h1 { @apply text-2xl font-bold tracking-tight; }
-  .fitness h2 { @apply text-lg font-semibold; }
-  .fitness label, .muted { @apply block min-w-0 text-sm text-slate-400; }
-  .fitness input, .fitness select, .field { @apply mt-1 block min-w-0 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-brand-500; }
-  .action { @apply rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50; }
-  .fields { @apply grid grid-cols-2 gap-3 md:grid-cols-3; }
-  .fitness progress { @apply mt-2 block h-2 w-full overflow-hidden rounded-full accent-emerald-400; }
+  .panel {
+    @apply space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5;
+  }
+  .fitness {
+    @apply space-y-5;
+  }
+  .fitness h1 {
+    @apply text-2xl font-bold tracking-tight;
+  }
+  .fitness h2 {
+    @apply text-lg font-semibold;
+  }
+  .fitness label,
+  .muted {
+    @apply block min-w-0 text-sm text-slate-400;
+  }
+  .fitness input,
+  .fitness select,
+  .field {
+    @apply mt-1 block min-w-0 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-brand-500;
+  }
+  .action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-200 disabled:opacity-50;
+  }
+  .fields {
+    @apply grid grid-cols-2 gap-3 md:grid-cols-3;
+  }
+  .fitness progress {
+    @apply mt-2 block h-2 w-full overflow-hidden rounded-full accent-emerald-400;
+  }
 }
 
 @layer components {
- .row { @apply flex flex-wrap items-center justify-between gap-3; }
- .secondary { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800; }
- .danger { @apply min-h-11 px-2 text-sm font-medium text-rose-300; }
- .fitness {overflow-wrap:anywhere}
+  .row {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800;
+  }
+  .danger {
+    @apply min-h-11 px-2 text-sm font-medium text-rose-300;
+  }
+  .fitness {
+    overflow-wrap: anywhere;
+  }
+}
+
+html {
+  color-scheme: dark;
+  scroll-padding-block: 5rem 7rem;
+}
+main {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+main :is(input, textarea, select, fieldset, form, article, section) {
+  min-width: 0;
+  max-width: 100%;
+}
+main
+  :is(button, summary, select, input:not([type="checkbox"], [type="radio"])) {
+  min-height: 44px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 2px solid #58e3c2;
+  outline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+}
+summary.flex::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 639px) {
+  main :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  header nav a {
+    padding-inline: 0.4rem !important;
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 374px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fitness progress {
+  appearance: none;
+  background: #293b52;
+  border: none;
+}
+.fitness progress::-webkit-progress-bar {
+  background: #293b52;
+}
+.fitness progress::-webkit-progress-value {
+  background: var(--meter, #58e3c2);
+  border-radius: 1rem;
+}
+.fitness progress::-moz-progress-bar {
+  background: var(--meter, #58e3c2);
+}
+.fitness .nutrients > :first-child {
+  --meter: #ffb57d;
+}
+.fitness .nutrients > :nth-child(3) {
+  --meter: #bda6ff;
+}
+.fitness .nutrients > :nth-child(4) {
+  --meter: #79beff;
 }

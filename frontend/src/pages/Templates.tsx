@@ -1,6 +1,6 @@
 import { send } from "../hooks/useResource";
 import { FormEvent, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import { fetchExercises, type Exercise, de, equipment } from "../api/exercises";
 import { fetchTemplates, type Template } from "../api/templates";
@@ -8,6 +8,7 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 export function Templates() {
+  const navigate = useNavigate();
   const [plans, set] = useState<Template[]>([]);
   const [all, catalog] = useState<Exercise[]>([]);
   const [tips, advise] = useState<Record<string, string>>({});
@@ -192,13 +193,26 @@ export function Templates() {
               >
                 Kopieren
               </button>
-              <Link
-                to="/workouts"
-                state={{ plan: p }}
-                className="text-emerald-400"
+              <button
+                disabled={busy}
+                className="secondary"
+                onClick={async () => {
+                  wait(true);
+                  fail("");
+                  try {
+                    const plan = await apiFetch<Template>("/templates/" + p.id);
+                    navigate("/workouts", { state: { plan } });
+                  } catch {
+                    fail(
+                      "Plan nicht mehr verfügbar. Bitte lade die Seite neu.",
+                    );
+                  } finally {
+                    wait(false);
+                  }
+                }}
               >
                 Training starten
-              </Link>
+              </button>
               <button
                 disabled={busy}
                 className="text-rose-300"

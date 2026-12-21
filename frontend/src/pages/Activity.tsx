@@ -1,41 +1,37 @@
+import { Navigate } from "react-router-dom";
+import { useResource } from "../hooks/useResource";
+import { Feedback } from "../components/Feedback";
+import { useState } from "react";
+import { fetchActivity } from "../api/activity";
 import { displayDate } from "../lib/dates";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { fetchActivity, type ActivityItem } from "../api/activity";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { isAuthenticated } from "../lib/auth";
 import { EmptyState } from "../components/EmptyState";
-import { ErrorBanner } from "../components/ErrorBanner";
 
 export function Activity() {
   useDocumentTitle("Verlauf");
-  const navigate = useNavigate();
-  const [items, setItems] = useState<ActivityItem[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    fetchActivity()
-      .then(setItems)
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Laden fehlgeschlagen"),
-      );
-  }, [navigate]);
-
+  return isAuthenticated() ? <Feed /> : <Navigate to="/login" replace />;
+}
+function Feed() {
+  const [filter, choose] = useState("");
+  const s = useResource(() => fetchActivity(20, filter), filter);
+  const items = s.data ?? [];
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Verlauf</h1>
-      <p className="text-sm text-slate-400">
-        Letzte Trainings und Gewichtseinträge.
-      </p>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
+    <div className="fitness">
+      <div className="row">
+        <h1>Verlauf</h1>
+        <label>
+          Einträge
+          <select value={filter} onChange={(e) => choose(e.target.value)}>
+            <option value="">Alle</option>
+            <option value="workout">Trainings</option>
+            <option value="body_weight">Körpergewicht</option>
+          </select>
+        </label>
+      </div>
+      <Feedback state={s} />
       <ul className="space-y-2">
-        {items.length === 0 && !error && (
+        {items.length === 0 && !s.error && !s.pending && (
           <li>
             <EmptyState
               title="Noch keine Einträge"

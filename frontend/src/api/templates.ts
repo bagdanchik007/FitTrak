@@ -15,5 +15,5 @@ export type Template = {
 };
 
 export function fetchTemplates(): Promise<Template[]> {
-  return apiFetch<Template[]>("/templates?limit=30");
+  return apiFetch<Template[]>("/templates");
 }

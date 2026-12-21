@@ -18,6 +18,27 @@ async function profile() {
   ]);
   return { user, summary, status, version };
 }
+async function downloadProfile(id: string) {
+  const user = await apiFetch("/users/" + id);
+  const goals: unknown[] = [];
+  for (;;) {
+    const page = await apiFetch<unknown[]>(
+      "/goals?limit=100&skip=" + goals.length,
+    );
+    goals.push(...page);
+    if (page.length < 100) break;
+  }
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify({ user, goals }, null, 2)], {
+      type: "application/json",
+    }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "fittrack-profil-ziele.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 export function Account() {
   const s = useResource(profile);
   const nav = useNavigate();
@@ -36,6 +57,16 @@ export function Account() {
             {d.summary.workouts_last_7_days} in sieben Tagen · FitTrack{" "}
             {d.version.version}
           </p>
+          <button
+            type="button"
+            className="secondary"
+            disabled={s.saving}
+            onClick={() =>
+              s.act(() => downloadProfile(d.user.id), "Download gestartet.")
+            }
+          >
+            Profil und Ziele als JSON laden
+          </button>
           <form
             className="row"
             onSubmit={(e) => {
@@ -91,6 +122,16 @@ export function Account() {
                   Lokaler Testcode eingesetzt. Es wurde keine E-Mail verschickt.
                 </p>
               )}
+              <button
+                type="button"
+                className="secondary"
+                disabled={s.saving}
+                onClick={() =>
+                  s.act(() => downloadProfile(d.user.id), "Download gestartet.")
+                }
+              >
+                Profil und Ziele als JSON laden
+              </button>
               <form
                 className="row"
                 onSubmit={(e) => {

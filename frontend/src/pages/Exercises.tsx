@@ -61,8 +61,29 @@ function Catalog() {
   const [gear, choose] = useState("");
   const [only, toggle] = useState(false);
   const [id, open] = useState("");
+  const [name, check] = useState("");
+  const matches = useResource(
+    async () =>
+      name.length >= 3
+        ? apiFetch<Exercise[]>(
+            "/exercises/search?limit=5&q=" + encodeURIComponent(name),
+          )
+        : [],
+    name,
+  );
   const [editing, edit] = useState(false);
-  const x = all.find((e) => e.id === id);
+  const detail = useResource(
+    async () =>
+      id
+        ? Promise.all([
+            apiFetch<Exercise>("/exercises/" + id),
+            apiFetch<{ is_favorite: boolean }>("/favorites/exists/" + id),
+          ])
+        : null,
+    id,
+  );
+  const latest = detail.data?.[0].id === id ? detail.data : null;
+  const x = latest?.[0] ?? all.find((e) => e.id === id);
   const groups = [
     ...new Set([
       ...muscles,
@@ -114,12 +135,16 @@ function Catalog() {
         ).id;
       }, "Übung gespeichert.")
     ) {
+      if (key === id) await detail.reload();
       open(key);
       edit(false);
     }
   }
   function star(item: Exercise) {
-    const active = data?.stars.has(item.id);
+    const active =
+      item.id === id && latest
+        ? latest[1].is_favorite
+        : data?.stars.has(item.id);
     return (
       <button
         type="button"
@@ -134,7 +159,9 @@ function Catalog() {
                 ? send("/favorites/" + item.id, "DELETE")
                 : send("/favorites", "POST", { exercise_id: item.id }),
             active ? "Favorit entfernt." : "Favorit gespeichert.",
-          )
+          ).then((ok) => {
+            if (ok && id === item.id) detail.reload();
+          })
         }
       >
         {active ? "★" : "☆"}
@@ -164,7 +191,13 @@ function Catalog() {
             ← Zur Liste
           </button>
         ) : (
-          <button className="action" onClick={() => edit(true)}>
+          <button
+            className="action"
+            onClick={() => {
+              check("");
+              edit(true);
+            }}
+          >
             + Eigene Übung
           </button>
         )}
@@ -189,8 +222,21 @@ function Catalog() {
               required
               maxLength={120}
               defaultValue={x?.name}
+              onBlur={(e) => check(e.target.value.trim())}
             />
           </label>
+          {matches.error && (
+            <p role="alert">Ähnliche Übungen konnten nicht geladen werden.</p>
+          )}
+          {matches.data?.some((item) => item.id !== id) && (
+            <p className="muted">
+              Ähnliche Namen im Katalog ·{" "}
+              {matches.data
+                .filter((item) => item.id !== id)
+                .map((item) => de(item.name))
+                .join(", ")}
+            </p>
+          )}
           <div className="fields">
             <label>
               Hauptmuskel
@@ -234,6 +280,15 @@ function Catalog() {
       ) : x ? (
         <>
           <article className="panel">
+            {detail.pending && (
+              <p role="status">Details werden aktualisiert …</p>
+            )}
+            {detail.error && (
+              <p role="alert">
+                Aktualisierung fehlgeschlagen. Letzter geladener Stand wird
+                angezeigt.
+              </p>
+            )}
             <div className="grid gap-5 md:grid-cols-2">
               <div>
                 <div className="h-52 md:h-72">
@@ -298,12 +353,30 @@ function Catalog() {
                   }}
                 >
                   Training starten
+                </Link>{" "}
+                <Link
+                  className="secondary"
+                  to="/calculators"
+                  state={{
+                    exercise: {
+                      name: x.name,
+                      muscle_group: x.muscle_group ?? "",
+                    },
+                  }}
+                >
+                  Verbrauch schätzen
                 </Link>
               </div>
             </div>
             {x.created_by && (
               <div className="row">
-                <button className="secondary" onClick={() => edit(true)}>
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    check("");
+                    edit(true);
+                  }}
+                >
                   Bearbeiten
                 </button>
                 <button

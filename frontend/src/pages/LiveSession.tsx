@@ -1,135 +1,180 @@
-import { useEffect, useRef, useState } from "react";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
-import { openLiveSessionSocket } from "../api/live";
+import { useEffect, useState, useRef } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
-import { Badge } from "../components/Badge";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { fetchExercises, de } from "../api/exercises";
+import { fetchLiveStatus, openLiveSessionSocket } from "../api/live";
 import { formatMmss } from "../lib/formatMmss";
+import { useResource } from "../hooks/useResource";
+import { Feedback } from "../components/Feedback";
 
 export function LiveSession() {
-  useDocumentTitle("Live");
-  const navigate = useNavigate();
-  const [exercise, select] = useState("Bankdrücken");
+  useDocumentTitle("Live-Training");
+  return isAuthenticated() ? <Session /> : <Navigate to="/login" replace />;
+}
+type Snapshot = {
+  started_at: string;
+  last_event: string;
+  set_count: number;
+  exercise_name?: string;
+};
+function Session() {
+  const state = useResource(() =>
+    Promise.all([fetchExercises(), fetchLiveStatus()]),
+  );
+  const [status, change] = useState("Verbindung wird aufgebaut …");
+  const [session, set] = useState<Snapshot>();
   const [seconds, tick] = useState(0);
-  const events: Record<string, string> = {
-    started: "Gestartet",
-    set_logged: "Satz erfasst",
-    ended: "Beendet",
-    exercise_changed: "Übung gewechselt",
-    connected: "Verbunden",
-  };
-  const [status, setStatus] = useState("disconnected");
-  const [session, setSession] = useState<Record<string, unknown> | null>(null);
-  const [log, setLog] = useState<string[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
-
+  const [exercise, choose] = useState("");
+  const [logged, log] = useState<string[]>([]);
+  const [error, fail] = useState("");
+  const socket = useRef<WebSocket | null>(null);
+  const ended = session?.last_event === "ended";
+  const catalog = state.data?.[0] ?? [];
   useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
+    if (!state.data) return;
+    let active = true;
     const ws = openLiveSessionSocket();
     if (!ws) return;
-    wsRef.current = ws;
-    ws.onopen = () => setStatus("connected");
-    ws.onclose = () => setStatus("disconnected");
-    ws.onmessage = (ev) => {
+    socket.current = ws;
+    ws.onclose = () => {
+      if (active) change("Verbindung getrennt");
+    };
+    ws.onmessage = (e) => {
+      if (!active) return;
       try {
-        const data = JSON.parse(ev.data);
-        setLog((prev) =>
-          [
-            events[data.session?.last_event] ??
-              events[data.type] ??
-              "Aktualisiert",
-            ...prev,
-          ].slice(0, 20),
-        );
-        if (data.session) setSession(data.session);
+        const { type, session: s } = JSON.parse(e.data);
+        if (!s) throw Error();
+        change("Verbunden");
+        set(s);
+        if (type === "ack" && s.last_event === "set_logged")
+          log((prev) => [...prev, s.exercise_name]);
+        if (s.last_event === "ended") ws.close();
       } catch {
-        /* ignore */
+        fail(
+          "Antwort konnte nicht gelesen werden. Bitte prüfe die Satzanzahl.",
+        );
       }
     };
-    return () => ws.close();
-  }, [navigate]);
-
+    return () => {
+      active = false;
+      ws.close();
+    };
+  }, [state.data]);
   useEffect(() => {
-    if (status !== "connected" || session?.last_event === "ended") return;
-    const timer = setInterval(() => tick((x) => x + 1), 1000);
+    if (!session?.started_at || ended || status !== "Verbunden") return;
+    const start = Date.parse(session.started_at);
+    const update = () =>
+      tick(Math.max(0, Math.floor((Date.now() - start) / 1000)));
+    update();
+    const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
-  }, [status, session?.last_event]);
-  function send(event: string, extra: Record<string, unknown> = {}) {
-    wsRef.current?.send(JSON.stringify({ event, ...extra }));
+  }, [session?.started_at, ended, status]);
+  function send(event: string) {
+    if (socket.current?.readyState !== WebSocket.OPEN) {
+      fail("Keine Verbindung.");
+      return;
+    }
+    socket.current.send(
+      JSON.stringify({ event, exercise_name: exercise.trim() }),
+    );
   }
-
+  const items = logged.map((title, i) => ({
+    exercise_id: catalog.find((x) => de(x.name) === title)?.id ?? "",
+    target_sets: 1,
+    target_reps: null,
+    sort_order: i,
+  }));
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Live-Training</h1>
-        <p className="text-sm text-slate-400">
-          Verbindung{" "}
-          <span className="text-brand-500">
-            <Badge tone={status === "connected" ? "success" : "muted"}>
-              {status === "connected" ? "Verbunden" : "Getrennt"}
-            </Badge>{" "}
-            · Dauer {formatMmss(seconds)}
-          </span>
-        </p>
-      </div>
-      <p className="muted">
-        Live-Anzeige für diese Sitzung. Dauerhaft speicherst du deine Sätze
-        unter Trainings.
-      </p>
-      <label>
-        Übung
-        <input
-          className="field"
-          value={exercise}
-          onChange={(e) => select(e.target.value)}
-        />
-      </label>
-      <fieldset
-        disabled={status !== "connected" || !exercise.trim()}
-        className="flex flex-wrap gap-2 disabled:opacity-50"
-      >
-        <button
-          type="button"
-          className="rounded-lg bg-brand-600 px-3 py-2 text-sm"
-          onClick={() => send("set_logged", { exercise_name: exercise })}
-        >
-          Satz zählen
-        </button>
-        <button
-          type="button"
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm"
-          onClick={() => send("exercise_changed", { exercise_name: exercise })}
-        >
-          Übung wechseln
-        </button>
-        <button
-          type="button"
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm"
-          onClick={() => send("ended")}
-        >
-          Training beenden
-        </button>
-      </fieldset>
-      {session && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm">
-          <p>Sätze {String(session.set_count ?? 0)}</p>
-          <p>Übung {String(session.exercise_name ?? "—")}</p>
-          <p>Zuletzt {events[String(session.last_event)] ?? "—"}</p>
-        </div>
+    <div className="fitness">
+      <h1>Live-Training</h1>
+      <Feedback state={state} />
+      {state.data && (
+        <section className="panel">
+          <div className="row">
+            <strong className="text-3xl">{formatMmss(seconds)}</strong>
+            <span role="status" className="text-brand-500">
+              {ended ? "Training beendet" : status}
+            </span>
+          </div>
+          {state.data[1].active && (
+            <p className="muted">
+              Du bist einer laufenden Sitzung beigetreten.
+            </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <p aria-live="polite">
+            Sätze in der Sitzung · {session?.set_count ?? 0}{" "}
+            {session?.exercise_name && " · " + session.exercise_name}
+          </p>
+          {!ended && (
+            <fieldset className="space-y-4" disabled={status !== "Verbunden"}>
+              <label>
+                Übung
+                <input
+                  list="exercises"
+                  maxLength={120}
+                  value={exercise}
+                  onChange={(e) => choose(e.target.value)}
+                  placeholder="Übung suchen oder eingeben"
+                />
+              </label>
+              <datalist id="exercises">
+                {catalog.map((x) => (
+                  <option key={x.id} value={de(x.name)} />
+                ))}
+              </datalist>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className="action"
+                  disabled={!exercise.trim()}
+                  onClick={() => send("set_logged")}
+                >
+                  Satz zählen
+                </button>
+                <button
+                  className="secondary"
+                  disabled={!exercise.trim()}
+                  onClick={() => send("exercise_changed")}
+                >
+                  Übung wechseln
+                </button>
+                <button className="secondary" onClick={() => send("ended")}>
+                  Training beenden
+                </button>
+              </div>
+            </fieldset>
+          )}
+          <h2>Auf diesem Gerät bestätigt</h2>
+          <p className="muted">
+            Nur die hier gezählten Sätze werden ins Formular übernommen. Ergänze
+            dort Wiederholungen, Gewicht und gegebenenfalls die Übung. Erst beim
+            Speichern entsteht ein Training. Beim Verlassen geht der Entwurf
+            verloren.
+          </p>
+          {logged.length ? (
+            <>
+              <ol className="list-decimal pl-6">
+                {logged.map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
+              </ol>
+              <Link
+                className="action"
+                to="/workouts"
+                state={{
+                  minutes: Math.max(1, Math.round(seconds / 60)),
+                  plan: { name: "Live-Training", items },
+                }}
+              >
+                Sätze ins Protokoll übernehmen
+              </Link>
+            </>
+          ) : (
+            <p>Noch keine Sätze gezählt.</p>
+          )}
+        </section>
       )}
-      <div>
-        <p className="text-xs uppercase text-slate-500 mb-2">Verlauf</p>
-        <ul className="space-y-1 font-mono text-xs text-slate-400">
-          {log.map((line, i) => (
-            <li key={i} className="truncate">
-              {line}
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

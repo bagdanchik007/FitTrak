@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
@@ -9,6 +10,21 @@ import { displayDate } from "../lib/dates";
 
 export function Goals() {
   return isAuthenticated() ? <Tracker /> : <Navigate to="/login" replace />;
+}
+function CurrentProgress({ id }: { id: string }) {
+  const s = useResource(() => apiFetch<Goal>("/goals/" + id + "/progress"), id);
+  return s.data ? (
+    <p className="muted">
+      Gespeicherter Stand ·{" "}
+      {s.data.is_completed
+        ? "Erreicht"
+        : s.data.percent_complete != null
+          ? s.data.percent_complete.toLocaleString("de-DE") + " %"
+          : "Ohne Zielwert"}
+    </p>
+  ) : (
+    <Feedback state={s} />
+  );
 }
 function Tracker() {
   const s = useResource(fetchGoalsWithProgress);
@@ -54,6 +70,7 @@ function Tracker() {
       <Feedback state={s} />
       {edit && (
         <form key={edit.id} className="panel" onSubmit={save}>
+          {edit.id && <CurrentProgress id={edit.id} />}
           <label>
             Titel
             <input
