@@ -1,7 +1,7 @@
 from datetime import UTC
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Query, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 
 from app.application.services.catalog_service import seed_catalog, visible
@@ -137,11 +137,33 @@ async def delete_exercise(
         .select_from(WorkoutSetModel)
         .where(WorkoutSetModel.exercise_id == exercise_id)
     )
-    if (used.scalar() or 0) > 0:
+    from sqlalchemy import delete
+
+    from app.infrastructure.database.models.favorite import ExerciseFavoriteModel
+    from app.infrastructure.database.models.template import (
+        WorkoutTemplateItemModel,
+        WorkoutTemplateModel,
+    )
+
+    planned = await db.scalar(
+        select(WorkoutTemplateItemModel.id)
+        .join(WorkoutTemplateModel)
+        .where(
+            WorkoutTemplateItemModel.exercise_id == exercise_id,
+            WorkoutTemplateModel.deleted_at.is_(None),
+        )
+    )
+    if planned or (used.scalar() or 0) > 0:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Exercise is referenced in workout sets and cannot be deleted",
         )
+    await db.execute(
+        delete(ExerciseFavoriteModel).where(
+            ExerciseFavoriteModel.user_id == user_id,
+            ExerciseFavoriteModel.exercise_id == exercise_id,
+        )
+    )
     exercise.deleted_at = datetime.now(UTC)
     await db.flush()
 
@@ -166,6 +188,11 @@ async def update_exercise(
     exercise = result.scalar_one_or_none()
     if not exercise:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=EXERCISE_NOT_FOUND)
+    if any(
+        getattr(data, k) is not None and getattr(data, k) != getattr(exercise, k)
+        for k in ("name", "equipment", "muscle_group")
+    ):
+        exercise.guide_key = None
     if data.name is not None:
         exercise.name = data.name
     if data.description is not None:

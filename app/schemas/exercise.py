@@ -1,10 +1,13 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.domain.exercise.guides import GUIDES
 
 
 class ExerciseBase(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(..., min_length=1, max_length=120)
     description: str | None = None
     muscle_group: str | None = Field(None, max_length=80)
@@ -16,10 +19,19 @@ class ExerciseCreate(ExerciseBase):
 
 
 class ExerciseUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
     muscle_group: str | None = Field(None, max_length=80)
     equipment: str | None = Field(None, max_length=80)
+
+
+class ExerciseGuide(BaseModel):
+    secondary: str
+    image: str | None = None
+    source: str | None = None
+    author: str | None = None
+    license: str | None = None
 
 
 class ExerciseRead(ExerciseBase):
@@ -28,3 +40,14 @@ class ExerciseRead(ExerciseBase):
     id: UUID
     created_by: UUID | None = None
     created_at: datetime
+
+    guide_key: str | None = Field(default=None, exclude=True)
+    guide: ExerciseGuide | None = None
+
+    @model_validator(mode="after")
+    def attach_guide(self):
+        info = GUIDES.get(self.guide_key)
+        if info:
+            self.guide = ExerciseGuide(**info)
+            self.description = self.description or info["description"]
+        return self

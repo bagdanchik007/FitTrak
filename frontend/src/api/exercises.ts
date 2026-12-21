@@ -1,6 +1,15 @@
 import { apiFetch } from "./client";
 
 export type Exercise = {
+  created_by: string | null;
+  description: string | null;
+  guide?: {
+    secondary: string;
+    image?: string;
+    author?: string;
+    source?: string;
+    license?: string;
+  } | null;
   id: string;
   name: string;
   muscle_group?: string | null;
@@ -11,6 +20,8 @@ export const equipment: Record<string, string> = {
   dumbbell: "Kurzhantel",
   barbell: "Langhantel",
   cable: "Kabelzug",
+  machine: "Gerät",
+  band: "Widerstandsband",
 };
 const names: Record<string, string> = {
   ...equipment,

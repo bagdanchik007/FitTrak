@@ -66,7 +66,7 @@ async def remove_favorite(exercise_id: UUID, user_id: CurrentUserId, db: DbSessi
 
 
 @router.get("/count")
-async def favorites_count(user_id: CurrentUserId, db: DbSession) -> dict[str, int]:
+async def favorites_count(user_id: CurrentUserId, db: DbSession) -> dict[str, int | str]:
     from sqlalchemy import func
 
     stmt = (

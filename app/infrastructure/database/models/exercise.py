@@ -18,6 +18,8 @@ class ExerciseModel(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
     muscle_group: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
     equipment: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
+    guide_key: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
     # Owner (null = system/default exercise)
     created_by: Mapped[UUID | None] = mapped_column(
         UUID(as_uuid=True),

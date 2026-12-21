@@ -39,6 +39,6 @@ class PlanRequest(BaseModel):
     goal: Literal["Kraft", "Muskelaufbau", "Kraftausdauer"]
     level: Literal["Einstieg", "Geübt", "Fortgeschritten"]
     days: int = Field(ge=1, le=7)
-    equipment: list[Literal["bodyweight", "barbell", "dumbbell", "cable"]] = Field(
-        min_length=1, max_length=4
+    equipment: list[Literal["bodyweight", "barbell", "dumbbell", "cable", "machine", "band"]] = (
+        Field(min_length=1, max_length=6)
     )
