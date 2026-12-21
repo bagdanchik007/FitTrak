@@ -9,11 +9,8 @@ from app.core.dependencies import CurrentUserId, DbSession
 from app.core.messages import GOAL_NOT_FOUND
 from app.domain.goal.entities import Goal
 from app.domain.goal.progress import (
-    days_until_deadline,
-    goal_status_label,
     is_overdue,
     percent_complete,
-    remaining_to_target,
 )
 from app.infrastructure.database.models.goal import GoalModel
 from app.schemas.goal import GoalCreate, GoalRead, GoalUpdate
@@ -48,6 +45,12 @@ def _to_domain(model: GoalModel) -> Goal:
 @router.post("", response_model=GoalRead, status_code=status.HTTP_201_CREATED)
 async def create_goal(data: GoalCreate, user_id: CurrentUserId, db: DbSession) -> GoalRead:
     goal = GoalModel(id=uuid4(), user_id=user_id, **data.model_dump())
+    if (
+        goal.current_value is not None
+        and goal.target_value is not None
+        and goal.current_value >= goal.target_value
+    ):
+        goal.is_completed = True
     db.add(goal)
     await db.flush()
     await db.refresh(goal)
@@ -102,6 +105,8 @@ async def update_goal(
     if not goal:
         raise HTTPException(status_code=404, detail=GOAL_NOT_FOUND)
     for k, v in data.model_dump(exclude_unset=True).items():
+        if k in {"title", "is_completed"} and v is None:
+            raise HTTPException(422, "Ungültiges Ziel")
         setattr(goal, k, v)
     # auto-complete when current reaches target
     if (
@@ -184,12 +189,12 @@ async def list_goals_with_progress(
 
     from app.domain.goal.entities import Goal
     from app.domain.goal.progress import (
-    days_until_deadline,
-    goal_status_label,
-    is_overdue,
-    percent_complete,
-    remaining_to_target,
-)
+        days_until_deadline,
+        goal_status_label,
+        is_overdue,
+        percent_complete,
+        remaining_to_target,
+    )
 
     stmt = select(GoalModel).where(GoalModel.user_id == user_id, GoalModel.deleted_at.is_(None))
     if completed is not None:

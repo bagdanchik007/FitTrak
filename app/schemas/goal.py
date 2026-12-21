@@ -22,7 +22,7 @@ class GoalUpdate(BaseModel):
     description: str | None = None
     target_value: float | None = None
     current_value: float | None = None
-    unit: str | None = None
+    unit: str | None = Field(None, max_length=40)
     deadline: date | None = None
     is_completed: bool | None = None
 

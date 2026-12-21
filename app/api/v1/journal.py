@@ -32,9 +32,9 @@ async def list_entries(
     stmt = (
         select(JournalEntryModel)
         .where(JournalEntryModel.user_id == user_id, JournalEntryModel.deleted_at.is_(None))
-        .order_by(JournalEntryModel.created_at.desc())
+        .order_by(JournalEntryModel.created_at.desc(), JournalEntryModel.id)
         .offset(skip)
-        .limit(min(limit, MAX_PAGE_SIZE))
+        .limit(max(1, min(limit, MAX_PAGE_SIZE)))
     )
     result = await db.execute(stmt)
     return [JournalRead.model_validate(e) for e in result.scalars().all()]
@@ -53,7 +53,9 @@ async def update_entry(
     if not entry:
         raise HTTPException(status_code=404, detail=JOURNAL_NOT_FOUND)
     for k, v in data.model_dump(exclude_unset=True).items():
-        setattr(entry, k, v)
+        if k in {"title", "body"} and not (v or "").strip():
+            raise HTTPException(422, "Titel und Text sind erforderlich.")
+        setattr(entry, k, normalize_mood(v) if k == "mood" else v)
     await db.flush()
     await db.refresh(entry)
     return JournalRead.model_validate(entry)
@@ -83,6 +85,7 @@ async def search_journal(
     user_id: CurrentUserId,
     db: DbSession,
     q: str = "",
+    skip: int = 0,
     limit: int = DEFAULT_PAGE_SIZE,
 ) -> list[JournalRead]:
     stmt = select(JournalEntryModel).where(
@@ -90,9 +93,16 @@ async def search_journal(
         JournalEntryModel.deleted_at.is_(None),
     )
     if q.strip():
-        pattern = f"%{q.strip()}%"
-        stmt = stmt.where(JournalEntryModel.title.ilike(pattern))
-    stmt = stmt.order_by(JournalEntryModel.created_at.desc()).limit(min(limit, MAX_PAGE_SIZE))
+        stmt = stmt.where(
+            JournalEntryModel.title.icontains(q.strip(), autoescape=True)
+            | JournalEntryModel.body.icontains(q.strip(), autoescape=True)
+            | JournalEntryModel.mood.icontains(q.strip(), autoescape=True)
+        )
+    stmt = (
+        stmt.order_by(JournalEntryModel.created_at.desc(), JournalEntryModel.id)
+        .offset(max(0, skip))
+        .limit(max(1, min(limit, MAX_PAGE_SIZE)))
+    )
     rows = (await db.execute(stmt)).scalars().all()
     return [JournalRead.model_validate(r) for r in rows]
 
@@ -115,9 +125,13 @@ async def journal_mood_stats(user_id: CurrentUserId, db: DbSession) -> dict:
 async def journal_count(user_id: CurrentUserId, db: DbSession) -> dict[str, int]:
     from sqlalchemy import func
 
-    stmt = select(func.count()).select_from(JournalEntryModel).where(
-        JournalEntryModel.user_id == user_id,
-        JournalEntryModel.deleted_at.is_(None),
+    stmt = (
+        select(func.count())
+        .select_from(JournalEntryModel)
+        .where(
+            JournalEntryModel.user_id == user_id,
+            JournalEntryModel.deleted_at.is_(None),
+        )
     )
     total = (await db.execute(stmt)).scalar_one()
     return {"count": int(total)}
@@ -135,6 +149,20 @@ async def mood_polarity_breakdown(user_id: CurrentUserId, db: DbSession) -> dict
         JournalEntryModel.mood.is_not(None),
     )
     moods = [r[0] for r in (await db.execute(stmt)).all()]
-    counts = Counter(mood_polarity(m) for m in moods)
-    return {"positive": counts.get("positive", 0), "neutral": counts.get("neutral", 0), "negative": counts.get("negative", 0)}
-
+    aliases = {
+        "motiviert": "motivated",
+        "zufrieden": "good",
+        "erholt": "good",
+        "glücklich": "great",
+        "stolz": "great",
+        "entspannt": "good",
+        "müde": "tired",
+        "schlecht": "bad",
+        "unruhig": "low",
+    }
+    counts = Counter(mood_polarity(aliases.get(m.lower(), m)) for m in moods)
+    return {
+        "positive": counts.get("positive", 0),
+        "neutral": counts.get("neutral", 0),
+        "negative": counts.get("negative", 0),
+    }

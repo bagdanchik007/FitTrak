@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.core.dependencies import CurrentUserId, DbSession
-from app.domain.preference.services import normalize_theme,  clamp_weekly_goal, normalize_weight_unit
+from app.domain.preference.services import clamp_weekly_goal, normalize_weight_unit
 from app.infrastructure.database.models.preference import UserPreferenceModel
 from app.schemas.preference import PreferenceRead, PreferenceUpdate
 
@@ -18,11 +18,14 @@ async def _get_or_create(db: DbSession, user_id) -> UserPreferenceModel:
     pref = (await db.execute(stmt)).scalar_one_or_none()
     if pref:
         return pref
-    pref = UserPreferenceModel(id=uuid4(), user_id=user_id)
-    db.add(pref)
-    await db.flush()
-    await db.refresh(pref)
-    return pref
+    from sqlalchemy.dialects.postgresql import insert
+
+    await db.execute(
+        insert(UserPreferenceModel)
+        .values(id=uuid4(), user_id=user_id)
+        .on_conflict_do_nothing(index_elements=["user_id"])
+    )
+    return (await db.execute(stmt)).scalar_one()
 
 
 @router.get("/me", response_model=PreferenceRead)
@@ -36,7 +39,7 @@ async def update_preferences(
     data: PreferenceUpdate, user_id: CurrentUserId, db: DbSession
 ) -> PreferenceRead:
     pref = await _get_or_create(db, user_id)
-    payload = data.model_dump(exclude_unset=True)
+    payload = data.model_dump(exclude_unset=True, exclude_none=True)
     if "weight_unit" in payload:
         payload["weight_unit"] = normalize_weight_unit(payload["weight_unit"])
     if "weekly_goal_workouts" in payload and payload["weekly_goal_workouts"] is not None:
@@ -65,10 +68,9 @@ async def reset_preferences(user_id: CurrentUserId, db: DbSession) -> Preference
 
 @router.get("/me/effective")
 async def effective_preferences(user_id: CurrentUserId, db: DbSession) -> dict:
-    pref = await _get_or_create(user_id, db)
+    pref = await _get_or_create(db, user_id)
     return {
         "weekly_goal_workouts": pref.weekly_goal_workouts or 3,
         "weight_unit": pref.weight_unit or "kg",
         "language": pref.language or "en",
     }
-

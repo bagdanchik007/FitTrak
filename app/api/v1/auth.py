@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Body, APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.application.services.auth_service import AuthService
@@ -108,12 +108,27 @@ async def request_email_verification(
 
 
 @router.post("/verify-email")
-async def verify_email(token: str, db: DbSession) -> dict:
+async def verify_email(
+    db: DbSession, token: str | None = None,
+    code: str | None = Body(default=None, embed=True, max_length=64),
+) -> dict:
     from app.application.services.email_verification_service import verify_email_token
 
-    ok = await verify_email_token(db, token)
+    ok = await verify_email_token(db, code or token or "")
     if not ok:
         raise HTTPException(status_code=400, detail="Invalid or expired verification token")
     await db.commit()
     return {"status": "verified"}
 
+
+@router.get("/verification-status")
+async def verification_status(user_id: CurrentUserId, db: DbSession) -> dict[str, bool]:
+    from sqlalchemy import select
+    from app.infrastructure.database.models.user import UserModel
+
+    verified = await db.scalar(select(UserModel.email_verified).where(
+        UserModel.id == user_id, UserModel.deleted_at.is_(None)
+    ))
+    if verified is None:
+        raise HTTPException(404, "Konto nicht gefunden")
+    return {"verified": verified}

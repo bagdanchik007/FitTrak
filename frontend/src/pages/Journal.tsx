@@ -1,128 +1,174 @@
-import { displayDate } from "../lib/dates";
-import { FormEvent, useEffect, useState } from "react";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
-import {
-  createJournalEntry,
-  fetchJournal,
-  type JournalEntry,
-} from "../api/journal";
+import { useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
-import { EmptyState } from "../components/EmptyState";
-import { ErrorBanner } from "../components/ErrorBanner";
-
+import { apiFetch } from "../api/client";
+import { useResource, send } from "../hooks/useResource";
+import { type JournalEntry } from "../api/journal";
+import { Feedback, Pager } from "../components/Feedback";
+import { displayDate } from "../lib/dates";
 export function Journal() {
-  useDocumentTitle("Tagebuch");
-  const navigate = useNavigate();
-  const [items, setItems] = useState<JournalEntry[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [mood, setMood] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  function load() {
-    fetchJournal()
-      .then(setItems)
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed"));
-  }
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    load();
-  }, [navigate]);
-
-  async function onCreate(e: FormEvent) {
+  return isAuthenticated() ? <Diary /> : <Navigate to="/login" replace />;
+}
+function Diary() {
+  const [edit, select] = useState<JournalEntry>();
+  const [q, query] = useState("");
+  const [page, move] = useState(0);
+  const s = useResource(
+    () =>
+      Promise.all([
+        apiFetch<JournalEntry[]>(
+          "/journal" +
+            (q ? "/search" : "") +
+            "?limit=11&skip=" +
+            page * 10 +
+            "&q=" +
+            encodeURIComponent(q),
+        ),
+        apiFetch<{ count: number }>("/journal/count"),
+        apiFetch<{ counts: Record<string, number> }>("/journal/mood-stats"),
+        apiFetch<{ positive: number; negative: number; neutral: number }>(
+          "/journal/mood-polarity",
+        ),
+      ]),
+    page + ":" + q,
+  );
+  const entries = s.data?.[0];
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
-    setSaving(true);
-    try {
-      await createJournalEntry({
-        title: title.trim(),
-        body: body.trim(),
-        mood: mood.trim() || null,
-      });
-      setTitle("");
-      setBody("");
-      setMood("");
-      load();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Eintrag konnte nicht gespeichert werden",
-      );
-    } finally {
-      setSaving(false);
-    }
+    const f = new FormData(e.currentTarget);
+    if (
+      await s.act(
+        () =>
+          send(
+            "/journal" + (edit?.id ? "/" + edit.id : ""),
+            edit?.id ? "PATCH" : "POST",
+            {
+              title: f.get("title"),
+              body: f.get("body"),
+              mood: f.get("mood") || null,
+            },
+          ),
+        "Eintrag gespeichert.",
+      )
+    )
+      select(undefined);
   }
-
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Tagebuch</h1>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+    <div className="fitness">
+      <div className="row">
+        <h1>Tagebuch</h1>
+        <button className="action" onClick={() => select({ id: "" })}>
+          + Neuer Eintrag
+        </button>
+      </div>
+      <Feedback state={s} />
+      {edit && (
+        <form className="panel" key={edit.id} onSubmit={save}>
+          <label>
+            Titel
+            <input
+              name="title"
+              required
+              maxLength={150}
+              defaultValue={edit.title}
+            />
+          </label>
+          <label>
+            Wie war dein Training?
+            <textarea
+              className="field"
+              name="body"
+              required
+              rows={4}
+              defaultValue={edit.body}
+            />
+          </label>
+          <label>
+            Stimmung
+            <input name="mood" maxLength={40} defaultValue={edit.mood ?? ""} />
+          </label>
+          <div className="row">
+            <button className="action" disabled={s.saving}>
+              Eintrag speichern
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => select(undefined)}
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      )}
+      {s.data && (
+        <details className="panel">
+          <summary>Stimmungen · {s.data[1].count} Einträge</summary>
+          <p>
+            {Object.entries(s.data[2].counts)
+              .sort((a, b) => b[1] - a[1])
+              .map(([a, b]) => a + " (" + b + ")")
+              .join(" · ") || "Keine Angaben"}
+          </p>
+          <p className="muted">
+            Nach Stichworten geschätzt · {s.data[3].positive} positiv ·{" "}
+            {s.data[3].neutral} neutral oder unbekannt · {s.data[3].negative}{" "}
+            negativ
+          </p>
+        </details>
       )}
       <form
-        onSubmit={onCreate}
-        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+        className="flex items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          query(String(new FormData(e.currentTarget).get("q")).trim());
+          move(0);
+        }}
       >
-        <h2 className="text-sm font-medium text-slate-300">Neuer Eintrag</h2>
-        <input
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-          placeholder="Titel"
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <textarea
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-          placeholder="Wie hat sich das Training angefühlt?"
-          required
-          rows={3}
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-        />
-        <input
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-          placeholder="Stimmung (optional)"
-          value={mood}
-          onChange={(e) => setMood(e.target.value)}
-        />
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
-        >
-          {saving ? "Speichern …" : "Eintrag speichern"}
-        </button>
+        <label className="flex-1">
+          Titel, Text oder Stimmung
+          <input type="search" name="q" />
+        </label>
+        <button className="secondary">Suchen</button>
       </form>
-      <ul className="space-y-2">
-        {items.length === 0 && !error && (
-          <li>
-            <EmptyState
-              title="Noch keine Einträge"
-              hint="Halte fest, wie sich das Training angefühlt hat."
-            />
-          </li>
-        )}
-        {items.map((e) => (
-          <li
-            key={e.id}
-            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-          >
-            <p className="text-xs text-slate-500">
-              {e.created_at && displayDate(e.created_at)}
-            </p>
-            <p className="font-medium">{e.title}</p>
-            {e.mood && <p className="text-sm text-brand-500">{e.mood}</p>}
-            <p className="text-sm text-slate-300">{e.body || "—"}</p>
-          </li>
-        ))}
-      </ul>
+      {entries && !entries.length && <p>Keine passenden Einträge.</p>}
+      {entries?.slice(0, 10).map((item) => (
+        <article key={item.id} className="panel">
+          <span className="muted">
+            {item.created_at && displayDate(item.created_at)} ·{" "}
+            {item.mood || "Ohne Stimmung"}
+          </span>
+          <h2>{item.title}</h2>
+          <p className="whitespace-pre-wrap">{item.body}</p>
+          <div className="row">
+            <button
+              className="secondary"
+              onClick={() => {
+                select(item);
+                window.scrollTo(0, 0);
+              }}
+            >
+              Bearbeiten
+            </button>
+            <button
+              className="danger"
+              disabled={s.saving}
+              onClick={() => {
+                if (confirm("Eintrag entfernen?")) {
+                  select(undefined);
+                  s.act(
+                    () => send("/journal/" + item.id, "DELETE"),
+                    "Eintrag entfernt.",
+                  );
+                }
+              }}
+            >
+              Löschen
+            </button>
+          </div>
+        </article>
+      ))}
+      <Pager page={page} move={move} more={(entries?.length ?? 0) > 10} />
     </div>
   );
 }

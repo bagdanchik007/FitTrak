@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
@@ -29,7 +29,7 @@ async def list_weights(
     stmt = (
         select(BodyWeightModel)
         .where(BodyWeightModel.user_id == user_id)
-        .order_by(BodyWeightModel.recorded_at.desc())
+        .order_by(BodyWeightModel.recorded_at.desc(), BodyWeightModel.created_at.desc())
         .offset(skip)
         .limit(min(limit, MAX_PAGE_SIZE))
     )
@@ -65,7 +65,7 @@ async def latest_body_weight(user_id: CurrentUserId, db: DbSession) -> BodyWeigh
     stmt = (
         select(BodyWeightModel)
         .where(BodyWeightModel.user_id == user_id)
-        .order_by(BodyWeightModel.recorded_at.desc())
+        .order_by(BodyWeightModel.recorded_at.desc(), BodyWeightModel.created_at.desc())
         .limit(1)
     )
     row = (await db.execute(stmt)).scalar_one_or_none()
@@ -114,3 +114,29 @@ async def body_weight_week_delta(user_id: CurrentUserId, db: DbSession) -> dict:
         "from": str(rows[0].recorded_at),
         "to": str(rows[-1].recorded_at),
     }
+
+
+async def owned_weight(key: UUID, user_id: UUID, db: DbSession) -> BodyWeightModel:
+    entry = await db.scalar(
+        select(BodyWeightModel).where(BodyWeightModel.id == key, BodyWeightModel.user_id == user_id)
+    )
+    if not entry:
+        raise HTTPException(404, "Gewichtseintrag nicht gefunden")
+    return entry
+
+
+@router.put("/{entry_id:uuid}")
+async def edit_weight(
+    entry_id: UUID, data: BodyWeightCreate, user_id: CurrentUserId, db: DbSession
+) -> BodyWeightRead:
+    entry = await owned_weight(entry_id, user_id, db)
+    for k, v in data.model_dump().items():
+        setattr(entry, k, v)
+    await db.flush()
+    return BodyWeightRead.model_validate(entry)
+
+
+@router.delete("/{entry_id:uuid}", status_code=204)
+async def delete_weight(entry_id: UUID, user_id: CurrentUserId, db: DbSession) -> None:
+    await db.delete(await owned_weight(entry_id, user_id, db))
+    await db.flush()

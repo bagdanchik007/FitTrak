@@ -1,130 +1,165 @@
-import { displayDate } from "../lib/dates";
-import { FormEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  createBodyWeight,
-  fetchBodyWeights,
-  fetchWeekDelta,
-  type BodyWeight as BW,
-} from "../api/bodyWeights";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { toInputDate } from "../lib/dates";
+import { useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
-import { ErrorBanner } from "../components/ErrorBanner";
-
+import { apiFetch } from "../api/client";
+import { useResource, send } from "../hooks/useResource";
+import { type BodyWeight as BW, fetchWeekDelta } from "../api/bodyWeights";
+import { Feedback, Pager } from "../components/Feedback";
+import { displayDate, toInputDate } from "../lib/dates";
+import { formatKg } from "../lib/format";
+import { StatCard } from "../components/StatCard";
+type Weight = BW & { note?: string | null };
 export function BodyWeight() {
-  useDocumentTitle("Körpergewicht");
-  const navigate = useNavigate();
-  const [items, setItems] = useState<BW[]>([]);
-  const [delta, setDelta] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [kg, setKg] = useState("");
-  const [day, setDay] = useState(toInputDate());
-  const [saving, setSaving] = useState(false);
-
-  function load() {
-    Promise.all([fetchBodyWeights(), fetchWeekDelta()])
-      .then(([list, d]) => {
-        setItems(list);
-        setDelta(d.delta_kg);
-      })
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed"));
-  }
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    load();
-  }, [navigate]);
-
-  async function onCreate(e: FormEvent) {
+  return isAuthenticated() ? <Weights /> : <Navigate to="/login" replace />;
+}
+function Weights() {
+  const [edit, select] = useState<Weight>();
+  const [page, move] = useState(0);
+  const [revision, reset] = useState(0);
+  const s = useResource(async () => {
+    const [items, count, week, total] = await Promise.all([
+      apiFetch<Weight[]>("/body-weights?limit=11&skip=" + page * 10),
+      apiFetch<{ count: number }>("/body-weights/count"),
+      fetchWeekDelta(),
+      apiFetch<{ delta_kg: number | null }>("/body-weights/delta"),
+    ]);
+    const last = count.count
+      ? await apiFetch<Weight>("/body-weights/latest")
+      : null;
+    return {
+      items,
+      count: count.count,
+      week: week.delta_kg,
+      total: total.delta_kg,
+      last,
+    };
+  }, String(page));
+  const d = s.data;
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
-    setSaving(true);
-    try {
-      await createBodyWeight({ weight_kg: Number(kg), recorded_at: day });
-      setKg("");
-      load();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Gewicht konnte nicht gespeichert werden",
-      );
-    } finally {
-      setSaving(false);
+    const f = new FormData(e.currentTarget);
+    if (
+      await s.act(
+        () =>
+          send(
+            "/body-weights" + (edit ? "/" + edit.id : ""),
+            edit ? "PUT" : "POST",
+            {
+              weight_kg: Number(f.get("weight")),
+              recorded_at: f.get("day"),
+              note: f.get("note") || null,
+            },
+          ),
+        "Gewicht gespeichert.",
+      )
+    ) {
+      reset(revision + 1);
+      select(undefined);
     }
   }
-
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Körpergewicht</h1>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
-      <form
-        onSubmit={onCreate}
-        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-      >
-        <h2 className="text-sm font-medium text-slate-300">Gewicht erfassen</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="number"
-            required
-            min={1}
-            max={500}
-            step="0.1"
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            placeholder="kg"
-            value={kg}
-            onChange={(e) => setKg(e.target.value)}
+    <div className="fitness">
+      <h1>Körpergewicht</h1>
+      <Feedback state={s} />
+      {d && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Zuletzt"
+            value={formatKg(d.last?.weight_kg)}
+            hint={
+              (d.last && displayDate(d.last.recorded_at)) ||
+              "Noch keine Messung"
+            }
           />
-          <input
-            type="date"
-            required
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
+          <StatCard label="Änderung · 7 Tage" value={formatKg(d.week)} />
+          <StatCard
+            label="Änderung · Gesamt"
+            value={formatKg(d.total)}
+            hint={d.count + " Einträge"}
           />
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
-        >
-          {saving ? "Speichern …" : "Gewicht speichern"}
-        </button>
+      )}
+      <form onSubmit={save} key={edit?.id ?? revision} className="panel">
+        <h2>{edit ? "Eintrag bearbeiten" : "Gewicht erfassen"}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label>
+            Gewicht (kg)
+            <input
+              name="weight"
+              type="number"
+              step="any"
+              min="0.01"
+              max="500"
+              required
+              defaultValue={edit?.weight_kg}
+            />
+          </label>
+          <label>
+            Datum
+            <input
+              name="day"
+              type="date"
+              required
+              defaultValue={edit?.recorded_at ?? toInputDate()}
+            />
+          </label>
+        </div>
+        <label>
+          Notiz
+          <input name="note" maxLength={255} defaultValue={edit?.note ?? ""} />
+        </label>
+        <div className="row">
+          <button disabled={s.saving} className="action">
+            Gewicht speichern
+          </button>
+          {edit && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => select(undefined)}
+            >
+              Abbrechen
+            </button>
+          )}
+        </div>
       </form>
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <p className="text-xs uppercase text-slate-500">
-          Veränderung in sieben Tagen
-        </p>
-        <p className="text-2xl font-semibold text-brand-500">
-          {delta == null
-            ? "—"
-            : `${delta > 0 ? "+" : ""}${delta.toLocaleString("de-DE")} kg`}
-        </p>
-      </div>
-      <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800">
-        {items.length === 0 && !error && (
-          <li className="px-4 py-3 text-sm text-slate-500">
-            Noch kein Gewicht erfasst.
-          </li>
-        )}
-        {items.map((w) => (
-          <li
-            key={w.id}
-            className="flex justify-between bg-slate-900/40 px-4 py-3 text-sm"
-          >
-            <span className="text-slate-400">{displayDate(w.recorded_at)}</span>
-            <span className="font-medium">
-              {w.weight_kg.toLocaleString("de-DE")} kg
-            </span>
-          </li>
-        ))}
-      </ul>
+      {d?.items.slice(0, 10).map((item) => (
+        <div key={item.id} className="row border-b border-slate-800 pb-2">
+          <div>
+            <strong>{formatKg(item.weight_kg)}</strong>
+            <p className="muted">
+              {displayDate(item.recorded_at)} {item.note}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="secondary"
+              onClick={() => {
+                select(item);
+                window.scrollTo(0, 0);
+              }}
+            >
+              Bearbeiten
+            </button>
+            <button
+              className="danger"
+              disabled={s.saving}
+              onClick={() => {
+                if (confirm("Diesen Gewichtseintrag endgültig löschen?")) {
+                  select(undefined);
+                  s.act(
+                    () => send("/body-weights/" + item.id, "DELETE"),
+                    "Eintrag entfernt.",
+                  );
+                }
+              }}
+            >
+              Löschen
+            </button>
+          </div>
+        </div>
+      ))}
+      <Pager page={page} move={move} more={(d?.items.length ?? 0) > 10} />
     </div>
   );
 }

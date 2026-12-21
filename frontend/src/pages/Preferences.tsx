@@ -1,3 +1,4 @@
+import { Account } from "../components/Account";
 import { Link } from "react-router-dom";
 import { fetchInsights, type Insights } from "../api/ai";
 import { FormEvent, useEffect, useState } from "react";
@@ -23,6 +24,7 @@ export function Preferences() {
   const [status, notify] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loaded, ready] = useState(false);
   const [unit, setUnit] = useState("kg");
   const [language, setLanguage] = useState("en");
   const [weeklyGoal, setWeeklyGoal] = useState(3);
@@ -37,6 +39,7 @@ export function Preferences() {
       .catch(() => setError("Verbindungsstatus nicht verfügbar."));
     fetchPreferences()
       .then((p) => {
+        ready(true);
         setUnit(String(p.weight_unit ?? "kg"));
         setLanguage(String(p.language ?? "en"));
         setWeeklyGoal(Number(p.weekly_goal_workouts ?? 3));
@@ -77,6 +80,7 @@ export function Preferences() {
   }
 
   async function onReset() {
+    if (!confirm("Einstellungen zurücksetzen?")) return;
     setError(null);
     setSaving(true);
     notify("");
@@ -133,82 +137,87 @@ export function Preferences() {
         <ErrorBanner message={error} onDismiss={() => setError(null)} />
       )}
 
+      <Account />
       <Link to="/nutrition" className="block text-emerald-400">
         Körperdaten & Tagesziele bearbeiten →
       </Link>
       <p role="status">{status}</p>
-      <form
-        onSubmit={onSave}
-        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-      >
-        <h2 className="text-sm font-medium text-slate-300">
-          Trainingseinstellungen
-        </h2>
-        <p className="muted">
-          Sprache und Einheit sind gespeicherte Präferenzen. Diese Oberfläche
-          verwendet Deutsch und Kilogramm.
-        </p>
-        <label className="block text-sm">
-          <span className="text-slate-400">Gewichtseinheit</span>
-          <select
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-          >
-            <option value="kg">kg</option>
-            <option value="lbs">lbs</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-slate-400">Sprache</span>
-          <select
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-          >
-            <option value="en">Englisch</option>
-            <option value="de">Deutsch</option>
-            <option value="uk">Українська</option>
-            <option value="pl">Polski</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-slate-400">Trainingsziel pro Woche</span>
-          <input
-            type="number"
-            min={1}
-            max={14}
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-            value={weeklyGoal}
-            onChange={(e) => setWeeklyGoal(Number(e.target.value))}
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm text-slate-300">
-          <input
-            type="checkbox"
-            checked={reminders}
-            onChange={(e) => setReminders(e.target.checked)}
-          />
-          Erinnerungen per E-Mail
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
-          >
-            {saving ? "Speichern …" : "Einstellungen speichern"}
-          </button>
-          <button
-            type="button"
-            onClick={onReset}
-            disabled={saving}
-            className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
-          >
-            Zurücksetzen
-          </button>
-        </div>
-      </form>
+      {!loaded ? (
+        <p role="status">Einstellungen werden geladen …</p>
+      ) : (
+        <form
+          onSubmit={onSave}
+          className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+        >
+          <h2 className="text-sm font-medium text-slate-300">
+            Trainingseinstellungen
+          </h2>
+          <p className="muted">
+            Sprache und Einheit sind gespeicherte Präferenzen. Diese Oberfläche
+            verwendet Deutsch und Kilogramm.
+          </p>
+          <label className="block text-sm">
+            <span className="text-slate-400">Gewichtseinheit</span>
+            <select
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+            >
+              <option value="kg">kg</option>
+              <option value="lbs">lbs</option>
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="text-slate-400">Sprache</span>
+            <select
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+            >
+              <option value="en">Englisch</option>
+              <option value="de">Deutsch</option>
+              <option value="uk">Українська</option>
+              <option value="pl">Polski</option>
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="text-slate-400">Trainingsziel pro Woche</span>
+            <input
+              type="number"
+              min={1}
+              max={14}
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+              value={weeklyGoal}
+              onChange={(e) => setWeeklyGoal(Number(e.target.value))}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={reminders}
+              onChange={(e) => setReminders(e.target.checked)}
+            />
+            Erinnerungen per E-Mail
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
+            >
+              {saving ? "Speichern …" : "Einstellungen speichern"}
+            </button>
+            <button
+              type="button"
+              onClick={onReset}
+              disabled={saving}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
+            >
+              Zurücksetzen
+            </button>
+          </div>
+        </form>
+      )}
 
       <form
         onSubmit={onChangePassword}

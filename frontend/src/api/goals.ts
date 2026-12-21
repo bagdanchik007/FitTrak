@@ -8,6 +8,10 @@ export type Goal = {
   unit?: string | null;
   percent_complete?: number | null;
   status?: string;
+  description?: string | null;
+  deadline?: string | null;
+  is_overdue?: boolean;
+  remaining_to_target?: number | null;
   is_completed?: boolean;
   [key: string]: unknown;
 };

@@ -1,145 +1,212 @@
-import { FormEvent, useEffect, useState } from "react";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
-import { createGoal, fetchGoalsWithProgress } from "../api/goals";
+import { useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
-import { Badge } from "../components/Badge";
-import { EmptyState } from "../components/EmptyState";
+import { useResource, send } from "../hooks/useResource";
+import { fetchGoalsWithProgress, type Goal } from "../api/goals";
+import { Feedback } from "../components/Feedback";
 import { ProgressBar } from "../components/ProgressBar";
-import { ErrorBanner } from "../components/ErrorBanner";
+import { displayDate } from "../lib/dates";
 
 export function Goals() {
-  useDocumentTitle("Ziele");
-  const navigate = useNavigate();
-  const [items, setItems] = useState<Record<string, unknown>[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [target, setTarget] = useState("");
-  const [unit, setUnit] = useState("kg");
-  const [saving, setSaving] = useState(false);
-
-  function load() {
-    fetchGoalsWithProgress()
-      .then(setItems)
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Laden fehlgeschlagen"),
-      );
-  }
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    load();
-  }, [navigate]);
-
-  async function onCreate(e: FormEvent) {
+  return isAuthenticated() ? <Tracker /> : <Navigate to="/login" replace />;
+}
+function Tracker() {
+  const s = useResource(fetchGoalsWithProgress);
+  const [edit, select] = useState<Goal>();
+  const [filter, show] = useState("Alle");
+  const shown = s.data?.filter(
+    (g) => filter === "Alle" || (filter === "Erreicht") === g.is_completed,
+  );
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
-    setSaving(true);
-    try {
-      const parsed = target ? Number(target) : null;
-      await createGoal({
-        title: title.trim(),
-        target_value: parsed != null && !Number.isNaN(parsed) ? parsed : null,
-        unit: unit.trim() || null,
-      });
-      setTitle("");
-      setTarget("");
-      load();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Ziel konnte nicht gespeichert werden",
-      );
-    } finally {
-      setSaving(false);
+    const f = new FormData(e.currentTarget);
+    const body = {
+      title: String(f.get("title")).trim(),
+      description: f.get("description") || null,
+      unit: f.get("unit") || null,
+      deadline: f.get("deadline") || null,
+      target_value: f.get("target") ? Number(f.get("target")) : null,
+      current_value: f.get("current") ? Number(f.get("current")) : null,
+    };
+    if (
+      await s.act(
+        () =>
+          send(
+            "/goals" + (edit?.id ? "/" + edit.id : ""),
+            edit?.id ? "PATCH" : "POST",
+            body,
+          ),
+        "Ziel gespeichert.",
+      )
+    ) {
+      select(undefined);
+      show("Alle");
     }
   }
-
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Ziele</h1>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
-      <form
-        onSubmit={onCreate}
-        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
-      >
-        <h2 className="text-sm font-medium text-slate-300">Neues Ziel</h2>
-        <input
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-          placeholder="Titel"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="number"
-            min={0}
-            step="0.1"
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            placeholder="Zielwert"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          />
-          <input
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            placeholder="Einheit"
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
-        >
-          {saving ? "Speichern …" : "Ziel speichern"}
+    <div className="fitness">
+      <div className="row">
+        <h1>Ziele</h1>
+        <button className="action" onClick={() => select({ id: "" })}>
+          + Neues Ziel
         </button>
-      </form>
-      <ul className="space-y-3">
-        {items.length === 0 && !error && (
-          <li>
-            <EmptyState
-              title="Noch keine Ziele"
-              hint="Lege oben dein erstes Ziel an."
+      </div>
+      <Feedback state={s} />
+      {edit && (
+        <form key={edit.id} className="panel" onSubmit={save}>
+          <label>
+            Titel
+            <input
+              name="title"
+              defaultValue={edit.title}
+              required
+              maxLength={150}
             />
-          </li>
-        )}
-        {items.map((g) => (
-          <li
-            key={String(g.id)}
-            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+          </label>
+          <div className="fields">
+            <label>
+              Aktueller Wert
+              <input
+                type="number"
+                step="any"
+                name="current"
+                defaultValue={edit.current_value ?? 0}
+              />
+            </label>
+            <label>
+              Zielwert
+              <input
+                name="target"
+                type="number"
+                step="any"
+                defaultValue={edit.target_value ?? ""}
+              />
+            </label>
+            <label>
+              Einheit
+              <input
+                name="unit"
+                maxLength={40}
+                defaultValue={edit.unit ?? ""}
+                placeholder="z. B. kg"
+              />
+            </label>
+          </div>
+          <label>
+            Frist
+            <input
+              type="date"
+              name="deadline"
+              defaultValue={edit.deadline ?? ""}
+            />
+          </label>
+          <label>
+            Beschreibung
+            <textarea
+              className="field"
+              name="description"
+              defaultValue={edit.description ?? ""}
+            />
+          </label>
+          <div className="row">
+            <button disabled={s.saving} className="action">
+              Ziel speichern
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => select(undefined)}
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {["Alle", "Offen", "Erreicht"].map((f) => (
+          <button
+            key={f}
+            className={filter === f ? "action" : "secondary"}
+            onClick={() => show(f)}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-medium">{String(g.title)}</p>
-                <p className="text-xs text-slate-500">
-                  {String(g.current_value ?? 0)} /{" "}
-                  {String(g.target_value ?? "—")} {String(g.unit ?? "")}
-                </p>
-              </div>
-              <Badge tone={g.is_completed ? "success" : "brand"}>
-                {g.is_completed
-                  ? "Erreicht"
-                  : g.is_overdue
-                    ? "Überfällig"
-                    : "Offen"}
-              </Badge>
-            </div>
-            {typeof g.percent_complete === "number" && (
-              <div className="mt-3">
-                <ProgressBar value={Number(g.percent_complete)} />
-              </div>
-            )}
-          </li>
+            {f}
+          </button>
         ))}
-      </ul>
+      </div>
+      {shown && !shown.length && <p>Noch keine passenden Ziele.</p>}
+      {shown?.map((g) => (
+        <article key={g.id} className="panel">
+          <div className="row">
+            <h2>{g.title}</h2>
+            <span
+              className={g.is_overdue ? "text-rose-300" : "text-emerald-300"}
+            >
+              {g.is_completed
+                ? "Erreicht"
+                : g.is_overdue
+                  ? "Überfällig"
+                  : "Offen"}{" "}
+              {g.deadline && " · " + displayDate(g.deadline)}
+            </span>
+          </div>
+          {g.description && <p>{g.description}</p>}
+          {g.target_value != null && (
+            <p>
+              {(g.current_value ?? 0).toLocaleString("de-DE")} /{" "}
+              {g.target_value.toLocaleString("de-DE")} {g.unit}{" "}
+              {g.percent_complete != null &&
+                " · " + g.percent_complete.toLocaleString("de-DE") + " %"}
+            </p>
+          )}
+          {g.percent_complete != null && (
+            <ProgressBar value={g.percent_complete} />
+          )}
+          <div className="row">
+            <button
+              className="secondary"
+              onClick={() => {
+                select(g);
+                window.scrollTo(0, 0);
+              }}
+            >
+              Bearbeiten
+            </button>
+            <button
+              disabled={s.saving}
+              className="secondary"
+              onClick={() =>
+                s.act(
+                  () =>
+                    send(
+                      "/goals/" +
+                        g.id +
+                        (g.is_completed ? "/reopen" : "/complete"),
+                      "POST",
+                    ),
+                  "Zielstatus geändert.",
+                )
+              }
+            >
+              {g.is_completed ? "Wieder öffnen" : "Abschließen"}
+            </button>
+            <button
+              disabled={s.saving}
+              className="danger"
+              onClick={() => {
+                if (confirm("Ziel entfernen?")) {
+                  select(undefined);
+                  s.act(
+                    () => send("/goals/" + g.id, "DELETE"),
+                    "Ziel entfernt.",
+                  );
+                }
+              }}
+            >
+              Löschen
+            </button>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
