@@ -197,7 +197,7 @@ export function Preferences() {
               checked={reminders}
               onChange={(e) => setReminders(e.target.checked)}
             />
-            Erinnerungen per E-Mail
+            Erinnerungen per E-Mail (Wunsch speichern)
           </label>
           <div className="flex flex-wrap gap-2">
             <button

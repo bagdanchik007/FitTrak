@@ -11,6 +11,8 @@ import { isAuthenticated } from "../lib/auth";
 export function Coach() {
   useDocumentTitle("Coach");
   const [info, setInfo] = useState<Insights>();
+  const [focus, choose] = useState("");
+  const [experience, level] = useState("intermediate");
   const [external, allow] = useState(false);
   const [suggestion, setSuggestion] = useState<WorkoutSuggestion | null>(null);
   const [message, setMessage] = useState("");
@@ -34,7 +36,7 @@ export function Coach() {
     setError(null);
     setLoading(true);
     try {
-      const s = await suggestWorkout({ experience: "intermediate" });
+      const s = await suggestWorkout({ experience, focus: focus || undefined });
       setSuggestion(s);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Vorschlag nicht verfügbar");
@@ -90,6 +92,43 @@ export function Coach() {
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
         <h2 className="font-medium">Trainingsvorschlag</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="muted">
+            Erfahrung
+            <select
+              disabled={loading}
+              className="field"
+              value={experience}
+              onChange={(e) => {
+                level(e.target.value);
+                setSuggestion(null);
+              }}
+            >
+              <option value="beginner">Einstieg</option>
+              <option value="intermediate">Mit Erfahrung</option>
+              <option value="advanced">Fortgeschritten</option>
+            </select>
+          </label>
+          <label className="muted">
+            Schwerpunkt
+            <select
+              className="field"
+              disabled={loading}
+              value={focus}
+              onChange={(e) => {
+                choose(e.target.value);
+                setSuggestion(null);
+              }}
+            >
+              <option value="">Automatisch</option>
+              {["push", "pull", "legs", "upper", "full_body"].map((key) => (
+                <option key={key} value={key}>
+                  {terms[key]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <button
           type="button"
           disabled={loading}
@@ -114,8 +153,10 @@ export function Coach() {
               ))}
             </ul>
             <p className="text-slate-500 text-xs">
-              Vorschlag nach Trainingsschwerpunkt, soweit aus früheren Titeln
-              erkennbar. Plane ein bis zwei Wiederholungen Reserve ein.
+              {focus
+                ? "Dein gewählter Schwerpunkt."
+                : "Automatische Auswahl anhand erkennbarer Trainingstitel, sonst nach fester Reihenfolge."}{" "}
+              Plane ein bis zwei Wiederholungen Reserve ein.
             </p>
           </div>
         )}

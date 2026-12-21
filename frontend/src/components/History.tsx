@@ -22,14 +22,26 @@ export function SetHint({
     const t = setTimeout(async () => {
       try {
         const query = "reps=" + Number(reps) + "&weight_kg=" + Number(kg);
-        const [volume, pause] = await Promise.all([
+        const [volume, pause, intensity] = await Promise.all([
           apiFetch<{ volume_kg: number }>("/meta/set-volume?" + query),
           rpe
             ? fetchRestSuggestion(+rpe).then((r) => r.rest_seconds)
             : apiFetch<{ suggested_rest_seconds: number }>(
                 "/workouts/rest-suggestion?" + query,
               ).then((r) => r.suggested_rest_seconds),
+          rpe
+            ? apiFetch<{ zone: string }>(
+                "/meta/intensity-zone?rpe=" + Number(rpe),
+              ).catch(() => null)
+            : null,
         ]);
+        const zones: Record<string, string> = {
+          easy: "leicht",
+          moderate: "mittel",
+          hard: "hoch",
+          maximal: "maximal",
+        };
+        const zone = intensity && zones[intensity.zone];
         if (live)
           set(
             "Letzter Satz · " +
@@ -38,7 +50,8 @@ export function SetHint({
               pause +
               " s (" +
               (rpe ? "nach Belastung" : "nach Wiederholungen und Gewicht") +
-              ")",
+              ")" +
+              (zone ? " · Belastung " + zone : ""),
           );
       } catch {
         if (live) set("Pausenvorschlag nicht verfügbar.");

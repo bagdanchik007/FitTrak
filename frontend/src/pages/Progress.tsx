@@ -1,3 +1,5 @@
+import { fetchVolumeSummary } from "../api/statsMeta";
+import { useResource } from "../hooks/useResource";
 import { send } from "../hooks/useResource";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
@@ -28,6 +30,22 @@ type RecordEntry = {
   max_reps: number;
   estimated_1rm: number | null;
 };
+function PeriodStats({ values }: { values: Series }) {
+  const s = useResource(
+    () => fetchVolumeSummary(Object.values(values)),
+    JSON.stringify(values),
+  );
+  if (s.error)
+    return <p className="muted">Vergleich der Abschnitte nicht verfügbar.</p>;
+  return s.data ? (
+    <p className="text-sm text-brand-500">
+      Pro Abschnitt inklusive Pausen · Mittelwert {formatKg(s.data.avg)} ·
+      Höchster Wert {formatKg(s.data.max)}
+    </p>
+  ) : (
+    <p role="status">Mittelwert wird berechnet …</p>
+  );
+}
 function Bars({ values, unit }: { values: Series; unit: string }) {
   const max = Math.max(1, ...Object.values(values));
   return (
@@ -184,6 +202,7 @@ export function Progress() {
                 letzte Abschnitt endet heute. Sätze ohne Gewicht zählen mit 0
                 kg.
               </p>
+              <PeriodStats values={data.volume} />
               <Bars values={data.volume} unit="kg" />
             </section>
             <section className="panel">
