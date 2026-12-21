@@ -22,8 +22,8 @@ Auth, workouts, goals, streaks, live WebSocket, soft-delete, Redis/SMTP options.
 ## 1.1.0 — Responsive shell
 Hamburger menu, slide-over nav, touch targets, `viewport-fit=cover`.
 
-## 1.1.1 — Installable PWA
-`manifest.webmanifest`, `sw.js`, theme-color, offline app shell (API not cached).
+## 1.1.1 — Web app manifest and service worker
+`manifest.webmanifest`, `sw.js`, theme-color, static asset cache (API excluded). See [current verification status](download-app.md).
 
 ## 1.2.0 — AI Coach
 `POST /ai/suggest-workout`, `POST /ai/coach`, SPA Coach screen, `OPENAI_API_KEY` optional.

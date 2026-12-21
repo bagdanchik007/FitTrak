@@ -141,3 +141,18 @@ Nach der Einrichtung im Backend `alembic upgrade head` ausführen. Die neuen Sei
 benötigen PostgreSQL und ein angemeldetes Konto. Unter **Ernährung** Tagesziele
 einrichten und Mahlzeiten erfassen, unter **Aktivität** die Schrittzahl speichern.
 [Bedienung, Berechnungen und Grenzen](docs/fitness.md)
+
+## Übungskatalog und mobile Bedienung
+
+Vor dem Upgrade die bestehende PostgreSQL-Datenbank mit pg_dump sichern und
+die Wiederherstellung in einer separaten Datenbank prüfen. Nach dem Upgrade
+auf Revision 008 im gewünschten Konto unter **Trainingsplanung → Übungssuche**
+einmal **Standardübungen ergänzen** wählen. Eigene Übungen bleiben erhalten.
+Die Migration ordnet passenden vorhandenen Standards einen Katalogschlüssel zu.
+Neue Übungen werden erst über die Schaltfläche ergänzt.
+
+- [Einrichtung und Tests des Frontends](docs/frontend.md)
+- [Bedienung und mobile Navigation](docs/app-shell.md)
+- [API und zugehörige Nutzeraktionen](docs/api-views.md)
+- [Übungsbilder und Lizenzen](docs/exercise-images.md)
+- [Status der Web-App und Voraussetzungen für eine Installation](docs/download-app.md)
