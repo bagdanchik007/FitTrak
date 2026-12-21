@@ -1,6 +1,6 @@
 import { getAccessToken } from "../lib/auth";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000/api/v1";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "/api/v1";
 
 /** Download workouts CSV via authenticated fetch (blob). */
 export async function downloadWorkoutsCsv(): Promise<void> {
@@ -9,7 +9,7 @@ export async function downloadWorkoutsCsv(): Promise<void> {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
-    throw new Error(`Export failed (${res.status})`);
+    throw new Error(`Export fehlgeschlagen (${res.status})`);
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

@@ -106,7 +106,7 @@ async def list_workouts(
     if to_date:
         stmt = stmt.where(WorkoutModel.performed_at <= to_date)
     stmt = (
-        stmt.order_by(WorkoutModel.performed_at.desc())
+        stmt.order_by(WorkoutModel.performed_at.desc(), WorkoutModel.created_at.desc(), WorkoutModel.id)
         .offset(skip)
         .limit(min(limit, MAX_PAGE_SIZE))
     )
@@ -116,7 +116,7 @@ async def list_workouts(
 
 
 @router.get(
-    "/{workout_id}",
+    "/{workout_id:uuid}",
     response_model=WorkoutRead,
     summary="Get a single workout",
 )
@@ -142,7 +142,7 @@ async def get_workout(
 
 
 @router.delete(
-    "/{workout_id}",
+    "/{workout_id:uuid}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Soft-delete a workout",
 )
@@ -167,7 +167,7 @@ async def delete_workout(
 
 
 @router.patch(
-    "/{workout_id}",
+    "/{workout_id:uuid}",
     response_model=WorkoutRead,
     summary="Update workout metadata",
 )
@@ -196,7 +196,7 @@ async def update_workout(
         workout.notes = data.notes
     if data.performed_at is not None:
         workout.performed_at = data.performed_at
-    if data.duration_minutes is not None:
+    if "duration_minutes" in data.model_fields_set:
         workout.duration_minutes = data.duration_minutes
     await db.flush()
     await db.refresh(workout)

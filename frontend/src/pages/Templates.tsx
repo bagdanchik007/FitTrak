@@ -1,3 +1,4 @@
+import { send } from "../hooks/useResource";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -10,6 +11,26 @@ export function Templates() {
   const [plans, set] = useState<Template[]>([]);
   const [all, catalog] = useState<Exercise[]>([]);
   const [tips, advise] = useState<Record<string, string>>({});
+  const [notice, notify] = useState("");
+  async function modify(
+    id: string,
+    method: string,
+    suffix: string,
+    message: string,
+  ) {
+    fail("");
+    notify("");
+    wait(true);
+    try {
+      await send("/templates/" + id + suffix, method);
+      await load();
+      notify(message);
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Änderung fehlgeschlagen.");
+    } finally {
+      wait(false);
+    }
+  }
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   async function load(e?: FormEvent<HTMLFormElement>) {
@@ -33,6 +54,7 @@ export function Templates() {
             equipment: gear,
           }),
         });
+        notify("Plan gespeichert.");
       }
       set(await fetchTemplates());
       catalog(await fetchExercises());
@@ -109,6 +131,9 @@ export function Templates() {
           Wochenplan erstellen und speichern
         </button>
       </form>
+      <p role="status" className="text-emerald-300">
+        {notice}
+      </p>
       <ErrorBanner message={error} />
       {busy ? (
         <p>Pläne werden geladen …</p>
@@ -141,7 +166,32 @@ export function Templates() {
                   {x.target_reps ?? "frei"}
                 </p>
               ))}
-            <div className="flex justify-between">
+            <div className="row">
+              <button
+                disabled={busy}
+                className="secondary"
+                onClick={() => {
+                  const n = prompt("Name des Trainingstags", p.name)?.trim();
+                  if (n)
+                    modify(
+                      p.id,
+                      "PATCH",
+                      "/rename?name=" + encodeURIComponent(n),
+                      "Name gespeichert.",
+                    );
+                }}
+              >
+                Umbenennen
+              </button>
+              <button
+                disabled={busy}
+                className="secondary"
+                onClick={() =>
+                  modify(p.id, "POST", "/duplicate", "Trainingstag kopiert.")
+                }
+              >
+                Kopieren
+              </button>
               <Link
                 to="/workouts"
                 state={{ plan: p }}
@@ -152,16 +202,9 @@ export function Templates() {
               <button
                 disabled={busy}
                 className="text-rose-300"
-                onClick={async () => {
+                onClick={() => {
                   if (confirm("Vorlage entfernen?"))
-                    try {
-                      await apiFetch("/templates/" + p.id, {
-                        method: "DELETE",
-                      });
-                      set(plans.filter((x) => x.id !== p.id));
-                    } catch {
-                      fail("Entfernen fehlgeschlagen.");
-                    }
+                    modify(p.id, "DELETE", "", "Vorlage entfernt.");
                 }}
               >
                 Entfernen

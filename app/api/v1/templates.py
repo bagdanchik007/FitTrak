@@ -1,23 +1,22 @@
 from datetime import UTC
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.application.services.catalog_service import visible
 from app.application.services.plan_service import generate
 from app.application.services.training_history import completed_sets
-from app.domain.plan.program import progression
-from app.infrastructure.database.models.exercise import ExerciseModel
-from app.schemas.template import PlanRequest
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.messages import TEMPLATE_NOT_FOUND
+from app.domain.plan.program import progression
+from app.infrastructure.database.models.exercise import ExerciseModel
 from app.infrastructure.database.models.template import (
     WorkoutTemplateItemModel,
     WorkoutTemplateModel,
 )
-from app.schemas.template import TemplateCreate, TemplateRead
+from app.schemas.template import PlanRequest, TemplateCreate, TemplateRead
 
 router = APIRouter(prefix="/templates", tags=["Templates"])
 
@@ -128,7 +127,16 @@ async def duplicate_template(
     clone = WorkoutTemplateModel(
         id=uuid4(),
         user_id=user_id,
-        name=f"{src.name} (copy)",
+        name=f"{src.name[:142]} (Kopie)",
+        items=[
+            WorkoutTemplateItemModel(
+                exercise_id=i.exercise_id,
+                target_sets=i.target_sets,
+                target_reps=i.target_reps,
+                sort_order=i.sort_order,
+            )
+            for i in src.items
+        ],
         description=src.description,
     )
     db.add(clone)
@@ -142,7 +150,7 @@ async def rename_template(
     template_id: UUID,
     user_id: CurrentUserId,
     db: DbSession,
-    name: str,
+    name: str = Query(min_length=1, max_length=150),
 ) -> TemplateRead:
     stmt = select(WorkoutTemplateModel).where(
         WorkoutTemplateModel.id == template_id,
