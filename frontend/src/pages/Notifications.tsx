@@ -1,21 +1,24 @@
-import {Link,Navigate} from "react-router-dom"
-import {useResource} from "../hooks/useResource"
-import {Feedback} from "../components/Feedback"
-import {fetchNotifications} from "../api/notifications"
-import {useDocumentTitle} from "../hooks/useDocumentTitle"
-import {isAuthenticated} from "../lib/auth"
-import {EmptyState} from "../components/EmptyState"
+import { Link, Navigate } from "react-router-dom";
+import { useResource } from "../hooks/useResource";
+import { Feedback } from "../components/Feedback";
+import { fetchNotifications } from "../api/notifications";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { isAuthenticated } from "../lib/auth";
+import { EmptyState } from "../components/EmptyState";
 
-export function Notifications(){
- useDocumentTitle("Hinweise")
- return isAuthenticated()?<Inbox/>:<Navigate to="/login" replace/>
+export function Notifications() {
+  useDocumentTitle("Hinweise");
+  return isAuthenticated() ? <Inbox /> : <Navigate to="/login" replace />;
 }
-function Inbox(){
- const s=useResource(fetchNotifications)
- const items=s.data??[]
- return (<div className="fitness"><h1>Hinweise</h1><Feedback state={s}/>
+function Inbox() {
+  const s = useResource(fetchNotifications);
+  const items = s.data ?? [];
+  return (
+    <div className="fitness">
+      <h1>Hinweise</h1>
+      <Feedback state={s} />
       <ul className="space-y-2">
-        {items.length === 0 && !s.pending&&!s.error && (
+        {items.length === 0 && !s.pending && !s.error && (
           <li>
             <EmptyState
               title="Keine neuen Hinweise"
@@ -35,7 +38,19 @@ function Inbox(){
                   ? "Trainingsserie"
                   : "Tipp"}
             </p>
-            <Link className="inline-flex min-h-11 items-center font-bold text-brand-500" to={n.kind==="goal"?"/goals":n.kind==="streak"?"/templates":"/workouts"} state={n.kind==="tip"?{create:true}:undefined}>{n.title} →</Link>
+            <Link
+              className="inline-flex min-h-11 items-center font-bold text-brand-500"
+              to={
+                n.kind === "goal"
+                  ? "/goals"
+                  : n.kind === "streak"
+                    ? "/templates"
+                    : "/workouts"
+              }
+              state={n.kind === "tip" ? { create: true } : undefined}
+            >
+              {n.title} →
+            </Link>
             <p className="text-sm text-slate-400">{n.body}</p>
           </li>
         ))}

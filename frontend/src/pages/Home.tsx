@@ -13,7 +13,8 @@ export function Home() {
           Trainiere mit <span className="text-brand-500">FitTrack</span>
         </h1>
         <p className="mt-3 max-w-xl text-slate-400">
-          Plane dein Training, erfasse Mahlzeiten und verfolge deine Fortschritte auf dem Handy und am Computer.
+          Plane dein Training, erfasse Mahlzeiten und verfolge deine
+          Fortschritte auf dem Handy und am Computer.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {authed ? (
@@ -41,13 +42,22 @@ export function Home() {
           )}
         </div>
         <div className="mt-6 border-t border-slate-800 pt-6">
-          <p className="mb-3 text-xs uppercase tracking-wide text-slate-500">Web-App im Browser</p>
+          <p className="mb-3 text-xs uppercase tracking-wide text-slate-500">
+            Web-App im Browser
+          </p>
           <InstallAppButton />
         </div>
       </section>
       <div className="grid gap-4 sm:grid-cols-3">
-        {["Trainings & Sätze", "Trainingsserien & Coach", "Schritte & Ernährung"].map((t) => (
-          <div key={t} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300">
+        {[
+          "Trainings & Sätze",
+          "Trainingsserien & Coach",
+          "Schritte & Ernährung",
+        ].map((t) => (
+          <div
+            key={t}
+            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300"
+          >
             {t}
           </div>
         ))}

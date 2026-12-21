@@ -16,8 +16,13 @@ const DEFAULT_DOWNLOAD =
   import.meta.env.VITE_APP_DOWNLOAD_URL ||
   "https://github.com/bagdanchik007/FitTrak/releases/latest";
 
-export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOAD }: Props) {
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+export function InstallAppButton({
+  className = "",
+  downloadUrl = DEFAULT_DOWNLOAD,
+}: Props) {
+  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(
+    null,
+  );
   const [installed, setInstalled] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
 
@@ -25,7 +30,8 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       // iOS Safari
-      ("standalone" in navigator && (navigator as { standalone?: boolean }).standalone === true);
+      ("standalone" in navigator &&
+        (navigator as { standalone?: boolean }).standalone === true);
     if (isStandalone) {
       setInstalled(true);
       return;
@@ -36,11 +42,15 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
       setDeferred(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onBip);
-    const onInstalled=()=>{
+    const onInstalled = () => {
       setInstalled(true);
       setDeferred(null);
-    };window.addEventListener("appinstalled",onInstalled)
- return ()=>{window.removeEventListener("beforeinstallprompt",onBip);window.removeEventListener("appinstalled",onInstalled)}
+    };
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBip);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
   async function handleInstall() {
@@ -56,22 +66,32 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
     // iOS / browsers without beforeinstallprompt
     const ua = navigator.userAgent;
     if (/iPhone|iPad|iPod/i.test(ua)) {
-      setHint("Auf dem iPhone unter „Teilen“ nach „Zum Home-Bildschirm“ suchen.");
+      setHint(
+        "Auf dem iPhone unter „Teilen“ nach „Zum Home-Bildschirm“ suchen.",
+      );
     } else if (/Android/i.test(ua)) {
-      setHint("Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.");
+      setHint(
+        "Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.",
+      );
     } else {
-      setHint("Im Browser-Menü nach „App installieren“ suchen, sofern verfügbar.");
+      setHint(
+        "Im Browser-Menü nach „App installieren“ suchen, sofern verfügbar.",
+      );
     }
   }
 
   if (installed) {
     return (
-      <p className={`text-sm text-slate-400 ${className}`}>Web-App im eigenständigen Fenster</p>
+      <p className={`text-sm text-slate-400 ${className}`}>
+        Web-App im eigenständigen Fenster
+      </p>
     );
   }
 
   return (
-    <div className={`flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center ${className}`}>
+    <div
+      className={`flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center ${className}`}
+    >
       <button
         type="button"
         onClick={handleInstall}
