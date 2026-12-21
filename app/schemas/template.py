@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -32,3 +33,12 @@ class TemplateRead(BaseModel):
     description: str | None
     created_at: datetime
     items: list[TemplateItemRead] = []
+
+
+class PlanRequest(BaseModel):
+    goal: Literal["Kraft", "Muskelaufbau", "Kraftausdauer"]
+    level: Literal["Einstieg", "Geübt", "Fortgeschritten"]
+    days: int = Field(ge=1, le=7)
+    equipment: list[Literal["bodyweight", "barbell", "dumbbell", "cable"]] = Field(
+        min_length=1, max_length=4
+    )

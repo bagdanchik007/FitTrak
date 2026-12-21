@@ -1,9 +1,10 @@
 from datetime import UTC
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Query, HTTPException, status
 from sqlalchemy import func, select
 
+from app.application.services.catalog_service import seed_catalog, visible
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.limits import MAX_PAGE_SIZE
 from app.core.messages import EXERCISE_NOT_FOUND
@@ -47,30 +48,38 @@ async def create_exercise(
 )
 async def list_exercises(
     db: DbSession,
-    skip: int = 0,
-    limit: int = 50,
+    user_id: CurrentUserId,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=MAX_PAGE_SIZE),
     muscle_group: str | None = None,
     search: str | None = None,
     equipment: str | None = None,
     sort_by: str = "name",
     order: str = "asc",
 ) -> PaginatedResponse[ExerciseRead]:
+    filters = [visible(user_id)]
+    if search:
+        filters.append(ExerciseModel.name.icontains(search.strip(), autoescape=True))
+    for column, value in (
+        (ExerciseModel.muscle_group, muscle_group),
+        (ExerciseModel.equipment, equipment),
+    ):
+        if value:
+            filters.append(func.lower(column) == value.strip().lower())
     stmt = (
         select(ExerciseModel)
-        .where(ExerciseModel.deleted_at.is_(None))
+        .where(*filters)
         .offset(skip)
         .limit(min(limit, MAX_PAGE_SIZE))
         .order_by(
             (ExerciseModel.created_at.desc() if order == "desc" else ExerciseModel.created_at.asc())
             if sort_by == "created_at"
-            else (ExerciseModel.name.desc() if order == "desc" else ExerciseModel.name.asc())
+            else (ExerciseModel.name.desc() if order == "desc" else ExerciseModel.name.asc()),
+            ExerciseModel.id,
         )
     )
     result = await db.execute(stmt)
-    # recount with filters is approximate if we don't rebuild; simple total of page filter
-    total_result = await db.execute(
-        select(func.count()).select_from(ExerciseModel).where(ExerciseModel.deleted_at.is_(None))
-    )
+    total_result = await db.execute(select(func.count()).select_from(ExerciseModel).where(*filters))
     total = total_result.scalar() or 0
     exercises = result.scalars().all()
     items = [ExerciseRead.model_validate(e) for e in exercises]
@@ -78,17 +87,18 @@ async def list_exercises(
 
 
 @router.get(
-    "/{exercise_id}",
+    "/{exercise_id:uuid}",
     response_model=ExerciseRead,
     summary="Get a single exercise",
 )
 async def get_exercise(
+    user_id: CurrentUserId,
     exercise_id: UUID,
     db: DbSession,
 ) -> ExerciseRead:
     stmt = select(ExerciseModel).where(
         ExerciseModel.id == exercise_id,
-        ExerciseModel.deleted_at.is_(None),
+        visible(user_id),
     )
     result = await db.execute(stmt)
     exercise = result.scalar_one_or_none()
@@ -98,7 +108,7 @@ async def get_exercise(
 
 
 @router.delete(
-    "/{exercise_id}",
+    "/{exercise_id:uuid}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Soft-delete an exercise",
 )
@@ -114,6 +124,7 @@ async def delete_exercise(
     stmt = select(ExerciseModel).where(
         ExerciseModel.id == exercise_id,
         ExerciseModel.deleted_at.is_(None),
+        ExerciseModel.created_by == user_id,
     )
     result = await db.execute(stmt)
     exercise = result.scalar_one_or_none()
@@ -136,7 +147,7 @@ async def delete_exercise(
 
 
 @router.patch(
-    "/{exercise_id}",
+    "/{exercise_id:uuid}",
     response_model=ExerciseRead,
     summary="Update an exercise",
 )
@@ -149,6 +160,7 @@ async def update_exercise(
     stmt = select(ExerciseModel).where(
         ExerciseModel.id == exercise_id,
         ExerciseModel.deleted_at.is_(None),
+        ExerciseModel.created_by == user_id,
     )
     result = await db.execute(stmt)
     exercise = result.scalar_one_or_none()
@@ -167,23 +179,6 @@ async def update_exercise(
     return ExerciseRead.model_validate(exercise)
 
 
-# List endpoint returns PaginatedResponse with total count
-
-# Future: POST /exercises/seed-defaults for system exercise catalog
-
-
-DEFAULT_EXERCISES = [
-    ("Bench Press", "chest", "barbell"),
-    ("Squat", "legs", "barbell"),
-    ("Deadlift", "back", "barbell"),
-    ("Overhead Press", "shoulders", "barbell"),
-    ("Barbell Row", "back", "barbell"),
-    ("Pull-Up", "back", "bodyweight"),
-    ("Dumbbell Curl", "biceps", "dumbbell"),
-    ("Tricep Pushdown", "triceps", "cable"),
-]
-
-
 @router.post(
     "/seed-defaults",
     response_model=list[ExerciseRead],
@@ -194,48 +189,11 @@ async def seed_defaults(
     user_id: CurrentUserId,
     db: DbSession,
 ) -> list[ExerciseRead]:
-    created = []
-    for name, muscle, equipment in DEFAULT_EXERCISES:
-        existing = await db.execute(
-            select(ExerciseModel).where(
-                ExerciseModel.name == name,
-                ExerciseModel.created_by == user_id,
-                ExerciseModel.deleted_at.is_(None),
-            )
-        )
-        if existing.scalar_one_or_none():
-            continue
-        ex = ExerciseModel(
-            id=uuid4(),
-            name=name,
-            muscle_group=muscle,
-            equipment=equipment,
-            created_by=user_id,
-        )
-        db.add(ex)
-        created.append(ex)
-    await db.flush()
-    for ex in created:
-        await db.refresh(ex)
-    return [ExerciseRead.model_validate(e) for e in created]
+    return [ExerciseRead.model_validate(e) for e in await seed_catalog(db, user_id)]
 
 
 @router.get("/search")
 async def search_exercises(
-    user_id: CurrentUserId,
-    db: DbSession,
-    q: str = "",
-    limit: int = 20,
-):
-    from sqlalchemy import select
-
-    from app.infrastructure.database.models.exercise import ExerciseModel
-
-    stmt = select(ExerciseModel).where(ExerciseModel.deleted_at.is_(None))
-    if q.strip():
-        stmt = stmt.where(ExerciseModel.name.ilike(f"%{q.strip()}%"))
-    stmt = stmt.order_by(ExerciseModel.name.asc()).limit(min(limit, 50))
-    rows = (await db.execute(stmt)).scalars().all()
-    from app.schemas.exercise import ExerciseRead
-
-    return [ExerciseRead.model_validate(r) for r in rows]
+    user_id: CurrentUserId, db: DbSession, q: str = "", limit: int = Query(20, ge=1, le=50)
+) -> list[ExerciseRead]:
+    return (await list_exercises(db, user_id, skip=0, limit=limit, search=q)).items

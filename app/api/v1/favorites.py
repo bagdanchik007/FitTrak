@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
+from app.application.services.catalog_service import visible
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.messages import EXERCISE_NOT_FOUND, FAVORITE_NOT_FOUND
 from app.infrastructure.database.models.exercise import ExerciseModel
@@ -16,9 +17,7 @@ router = APIRouter(prefix="/favorites", tags=["Favorites"])
 async def add_favorite(data: FavoriteCreate, user_id: CurrentUserId, db: DbSession) -> FavoriteRead:
     ex = (
         await db.execute(
-            select(ExerciseModel).where(
-                ExerciseModel.id == data.exercise_id, ExerciseModel.deleted_at.is_(None)
-            )
+            select(ExerciseModel).where(ExerciseModel.id == data.exercise_id, visible(user_id))
         )
     ).scalar_one_or_none()
     if not ex:
@@ -77,6 +76,7 @@ async def favorites_count(user_id: CurrentUserId, db: DbSession) -> dict[str, in
     )
     total = (await db.execute(stmt)).scalar_one()
     from app.domain.favorite.services import favorites_capacity_hint
+
     total_i = int(total)
     return {"count": total_i, "capacity": favorites_capacity_hint(total_i)}
 

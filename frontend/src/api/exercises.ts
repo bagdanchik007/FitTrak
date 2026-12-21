@@ -4,8 +4,53 @@ export type Exercise = {
   id: string;
   name: string;
   muscle_group?: string | null;
+  equipment?: string | null;
 };
-
-export function fetchExercises(): Promise<Exercise[]> {
-  return apiFetch<Exercise[]>("/exercises?limit=50");
+export const equipment: Record<string, string> = {
+  bodyweight: "Körpergewicht",
+  dumbbell: "Kurzhantel",
+  barbell: "Langhantel",
+  cable: "Kabelzug",
+};
+const names: Record<string, string> = {
+  ...equipment,
+  chest: "Brust",
+  back: "Rücken",
+  core: "Rumpf",
+  legs: "Beine",
+  shoulders: "Schultern",
+  biceps: "Bizeps",
+  triceps: "Trizeps",
+  "Bench Press": "Bankdrücken",
+  Squat: "Kniebeuge",
+  Deadlift: "Kreuzheben",
+  "Overhead Press": "Schulterdrücken",
+  "Barbell Row": "Langhantelrudern",
+  "Pull-Up": "Klimmzug (Stange erforderlich)",
+  "Dumbbell Curl": "Kurzhantelbeugen",
+  "Tricep Pushdown": "Trizepsdrücken",
+};
+export const de = (name?: string | null) =>
+  name ? (names[name] ?? name) : "Ohne Angabe";
+export async function fetchExercises(): Promise<Exercise[]> {
+  const all: Exercise[] = [];
+  while (true) {
+    const page = await apiFetch<{ items: Exercise[]; total: number }>(
+      "/exercises?limit=100&skip=" + all.length,
+    );
+    all.push(...page.items);
+    if (!page.items.length || all.length >= page.total) return all;
+  }
+}
+export function seed() {
+  return apiFetch<Exercise[]>("/exercises/seed-defaults", { method: "POST" });
+}
+export function alternatives(all: Exercise[], ex: Exercise, gear: string) {
+  return all.filter(
+    (x) =>
+      x.id !== ex.id &&
+      ex.muscle_group &&
+      x.muscle_group === ex.muscle_group &&
+      (!gear || gear === x.equipment),
+  );
 }

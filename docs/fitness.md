@@ -17,3 +17,20 @@ Für den Erhaltungsbedarf multiplizieren wir mit einem pauschalen Aktivitätsfak
 (gering 1,2, mittel 1,5, hoch 1,75). Schritte und Trainings sind darin enthalten.
 Profilgewicht ist die manuelle Rechengrundlage, unabhängig vom Gewichtsverlauf.
 Ein eigenes Kalorienziel überschreibt die Schätzung. Keine medizinische Empfehlung.
+
+## Trainingsplanung
+
+Über Übungssuche die Standardübungen ergänzen oder gleich einen Plan erstellen.
+Der Generator nutzt die vorhandenen Vorlagen und ergänzt fehlende Katalogeinträge.
+Ein bis sieben Tage, zwei bis vier Sätze je nach Erfahrung, je 5 (Kraft),
+10 (Muskelaufbau) oder 15 Wiederholungen (Kraftausdauer) sind grobe Startwerte.
+Ab vier Tagen wechseln Beine/Rumpf/Rücken und Brust/Schultern/Arme, soweit verfügbar.
+Klimmzüge werden ohne explizite Stangenwahl nicht eingeplant. Die Suche zeigt
+Alternativen derselben Muskelgruppe innerhalb des Ausrüstungsfilters.
+Training starten übernimmt Sollwerte. Vor dem Speichern tatsächliche Sätze prüfen.
+
+Pro Übung zählt an jedem Tag die höchste Last, bei Gleichstand die höchste
+Wiederholungszahl. Fehlende Last zählt hier als null. Erst nach zwei Tagen
+mit mindestens einer Wiederholung wird bei stabiler oder besserer Leistung
+eine zusätzliche Wiederholung vorgeschlagen, ab zwölf mit Zusatzlast stattdessen
+der kleinste Gewichtsschritt. Gelöschte und zukünftige Trainings zählen nicht.

@@ -5,6 +5,12 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+from app.application.services.catalog_service import visible
+from app.application.services.plan_service import generate
+from app.application.services.training_history import completed_sets
+from app.domain.plan.program import progression
+from app.infrastructure.database.models.exercise import ExerciseModel
+from app.schemas.template import PlanRequest
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.messages import TEMPLATE_NOT_FOUND
 from app.infrastructure.database.models.template import (
@@ -20,6 +26,17 @@ router = APIRouter(prefix="/templates", tags=["Templates"])
 async def create_template(
     data: TemplateCreate, user_id: CurrentUserId, db: DbSession
 ) -> TemplateRead:
+    ids = {item.exercise_id for item in data.items}
+    if (
+        ids
+        and set(
+            await db.scalars(
+                select(ExerciseModel.id).where(visible(user_id), ExerciseModel.id.in_(ids))
+            )
+        )
+        != ids
+    ):
+        raise HTTPException(404, "Übung nicht gefunden")
     tmpl = WorkoutTemplateModel(
         id=uuid4(), user_id=user_id, name=data.name, description=data.description
     )
@@ -61,7 +78,7 @@ async def list_templates(user_id: CurrentUserId, db: DbSession) -> list[Template
     return [TemplateRead.model_validate(t) for t in result.scalars().all()]
 
 
-@router.get("/{template_id}", response_model=TemplateRead)
+@router.get("/{template_id:uuid}", response_model=TemplateRead)
 async def get_template(template_id: UUID, user_id: CurrentUserId, db: DbSession) -> TemplateRead:
     stmt = (
         select(WorkoutTemplateModel)
@@ -78,7 +95,7 @@ async def get_template(template_id: UUID, user_id: CurrentUserId, db: DbSession)
     return TemplateRead.model_validate(tmpl)
 
 
-@router.delete("/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{template_id:uuid}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_template(template_id: UUID, user_id: CurrentUserId, db: DbSession) -> None:
     from datetime import datetime
 
@@ -145,10 +162,28 @@ async def rename_template(
 async def templates_count(user_id: CurrentUserId, db: DbSession) -> dict[str, int]:
     from sqlalchemy import func
 
-    stmt = select(func.count()).select_from(WorkoutTemplateModel).where(
-        WorkoutTemplateModel.user_id == user_id,
-        WorkoutTemplateModel.deleted_at.is_(None),
+    stmt = (
+        select(func.count())
+        .select_from(WorkoutTemplateModel)
+        .where(
+            WorkoutTemplateModel.user_id == user_id,
+            WorkoutTemplateModel.deleted_at.is_(None),
+        )
     )
     total = (await db.execute(stmt)).scalar_one()
     return {"count": int(total)}
 
+
+@router.post("/generate", status_code=201)
+async def generate_plan(
+    body: PlanRequest, user_id: CurrentUserId, db: DbSession
+) -> list[TemplateRead]:
+    plans = await generate(db, user_id, body)
+    if any(not p.items for p in plans):
+        raise HTTPException(422, "Keine passenden Übungen verfügbar")
+    return [await create_template(p, user_id, db) for p in plans]
+
+
+@router.get("/progression")
+async def overload(user_id: CurrentUserId, db: DbSession) -> dict[UUID, str]:
+    return progression(await completed_sets(db, user_id))
