@@ -5,7 +5,7 @@ import { login } from "../api/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 export function Login() {
-  useDocumentTitle("Sign in");
+  useDocumentTitle("Anmelden");
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +20,7 @@ export function Login() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError("Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.");
     } finally {
       setLoading(false);
     }
@@ -28,13 +28,16 @@ export function Login() {
 
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold">Sign in</h1>
+      <h1 className="text-2xl font-bold">Anmelden</h1>
       <p className="mt-1 text-sm text-slate-400">
-        No account? <Link className="text-brand-500 hover:underline" to="/register">Register</Link>
+        Noch kein Konto?{" "}
+        <Link className="text-brand-500 hover:underline" to="/register">
+          Registrieren
+        </Link>
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">
-          <span className="text-slate-400">Email</span>
+          <span className="text-slate-400">E-Mail</span>
           <input
             type="email"
             required
@@ -44,7 +47,7 @@ export function Login() {
           />
         </label>
         <label className="block text-sm">
-          <span className="text-slate-400">Password</span>
+          <span className="text-slate-400">Passwort</span>
           <input
             type="password"
             required
@@ -53,13 +56,15 @@ export function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+        {error && (
+          <ErrorBanner message={error} onDismiss={() => setError(null)} />
+        )}
         <button
           type="submit"
           disabled={loading}
           className="w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold hover:bg-brand-700 disabled:opacity-50"
         >
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? "Anmeldung läuft …" : "Anmelden"}
         </button>
       </form>
     </div>

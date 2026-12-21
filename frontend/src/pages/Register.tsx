@@ -6,7 +6,7 @@ import { passwordHints } from "../lib/passwordHints";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 export function Register() {
-  useDocumentTitle("Register");
+  useDocumentTitle("Registrieren");
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,7 +23,9 @@ export function Register() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(
+        "Registrierung oder Anmeldung fehlgeschlagen. Prüfe deine Angaben.",
+      );
     } finally {
       setLoading(false);
     }
@@ -31,13 +33,16 @@ export function Register() {
 
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold">Create account</h1>
+      <h1 className="text-2xl font-bold">Konto erstellen</h1>
       <p className="mt-1 text-sm text-slate-400">
-        Already registered? <Link className="text-brand-500 hover:underline" to="/login">Sign in</Link>
+        Schon registriert?{" "}
+        <Link className="text-brand-500 hover:underline" to="/login">
+          Anmelden
+        </Link>
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">
-          <span className="text-slate-400">Full name</span>
+          <span className="text-slate-400">Vollständiger Name</span>
           <input
             className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2"
             value={fullName}
@@ -45,7 +50,7 @@ export function Register() {
           />
         </label>
         <label className="block text-sm">
-          <span className="text-slate-400">Email</span>
+          <span className="text-slate-400">E-Mail</span>
           <input
             type="email"
             required
@@ -55,7 +60,7 @@ export function Register() {
           />
         </label>
         <label className="block text-sm">
-          <span className="text-slate-400">Password</span>
+          <span className="text-slate-400">Passwort</span>
           <input
             type="password"
             required
@@ -72,13 +77,15 @@ export function Register() {
             ))}
           </ul>
         )}
-        {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+        {error && (
+          <ErrorBanner message={error} onDismiss={() => setError(null)} />
+        )}
         <button
           type="submit"
           disabled={loading}
           className="w-full rounded-lg bg-brand-600 py-2 text-sm font-semibold hover:bg-brand-700 disabled:opacity-50"
         >
-          {loading ? "Creating…" : "Register"}
+          {loading ? "Konto wird erstellt …" : "Registrieren"}
         </button>
       </form>
     </div>

@@ -1,7 +1,7 @@
 export function softDeleteWarning(): string {
-  return "Your account will be deactivated and can no longer sign in.";
+  return "Dein Konto wird deaktiviert. Danach kannst du dich nicht mehr anmelden.";
 }
 
 export function softDeleteConfirmLabel(): string {
-  return "Deactivate account";
+  return "Konto deaktivieren";
 }
