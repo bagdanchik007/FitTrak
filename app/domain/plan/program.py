@@ -9,7 +9,7 @@ def schedule(options, exercises):
     sets = {"Einstieg": 2, "Geübt": 3, "Fortgeschritten": 4}[options.level]
     reps = {"Kraft": 5, "Muskelaufbau": 10, "Kraftausdauer": 15}[options.goal]
     groups = ["legs", "chest", "back", "core", "shoulders", "biceps", "triceps"]
-    groups = [g for g in groups if pool[g]] or sorted(pool)
+    groups = [g for g in groups if pool[g]] or sorted(g for g in pool if pool[g])
     for i in range(options.days):
         # Alternate lower body / upper body if both have enough movements.
         split = [["legs", "core", "back"], ["chest", "shoulders", "triceps", "biceps"]]

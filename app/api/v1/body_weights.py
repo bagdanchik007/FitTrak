@@ -43,13 +43,14 @@ async def weight_delta(user_id: CurrentUserId, db: DbSession) -> dict:
     stmt = (
         select(BodyWeightModel)
         .where(BodyWeightModel.user_id == user_id)
-        .order_by(BodyWeightModel.recorded_at.asc())
+        .order_by(BodyWeightModel.recorded_at.asc(), BodyWeightModel.created_at.asc())
     )
     rows = (await db.execute(stmt)).scalars().all()
     if len(rows) < 2:
         return {"delta_kg": None, "samples": len(rows), "trend": "unknown"}
     delta = round(rows[-1].weight_kg - rows[0].weight_kg, 2)
     from app.domain.body_weight.services import trend_direction
+
     return {
         "delta_kg": delta,
         "trend": trend_direction(delta),
@@ -92,19 +93,24 @@ async def body_weight_week_delta(user_id: CurrentUserId, db: DbSession) -> dict:
 
     from app.infrastructure.database.models.body_weight import BodyWeightModel
 
-    since = date.today() - timedelta(days=7)
+    today = date.today()
+    since = today - timedelta(days=6)
     stmt = (
         select(BodyWeightModel)
         .where(
             BodyWeightModel.user_id == user_id,
-            BodyWeightModel.deleted_at.is_(None),
+            BodyWeightModel.recorded_at <= today,
             BodyWeightModel.recorded_at >= since,
         )
-        .order_by(BodyWeightModel.recorded_at.asc())
+        .order_by(BodyWeightModel.recorded_at.asc(), BodyWeightModel.created_at.asc())
     )
     rows = (await db.execute(stmt)).scalars().all()
     if len(rows) < 2:
         return {"delta_kg": None, "samples": len(rows)}
     delta = round(float(rows[-1].weight_kg) - float(rows[0].weight_kg), 2)
-    return {"delta_kg": delta, "samples": len(rows), "from": str(rows[0].recorded_at), "to": str(rows[-1].recorded_at)}
-
+    return {
+        "delta_kg": delta,
+        "samples": len(rows),
+        "from": str(rows[0].recorded_at),
+        "to": str(rows[-1].recorded_at),
+    }

@@ -41,3 +41,11 @@ async def test_planning(client):
         assert (await client.post("/api/v1/workouts", headers=a, json=payload)).status_code == 201
     assert "Gewichtsstufe" in (await client.get(tpl + "/progression", headers=a)).json()[key]
     assert not (await client.get(tpl + "/progression", headers=b)).json()
+
+
+def test_empty_equipment_pool_does_not_select_empty_groups():
+    from app.domain.plan.program import schedule
+    from app.schemas.template import PlanRequest
+
+    options = PlanRequest(goal="Kraft", level="Einstieg", days=1, equipment=["dumbbell"])
+    assert list(schedule(options, [])) == [[]]
