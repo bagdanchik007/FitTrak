@@ -13,10 +13,12 @@ def steps_from_distance_km(*, distance_km: float, height_cm: float = 170.0) -> i
     return int(round((distance_km * 1000.0) / stride_m))
 
 
-def distance_km_from_steps(*, steps: int, height_cm: float = 170.0) -> float:
+def distance_km_from_steps(
+    *, steps: int, height_cm: float = 170.0, stride_cm: float | None = None
+) -> float:
     if steps <= 0 or height_cm <= 0:
         return 0.0
-    stride_m = (height_cm / 100.0) * STRIDE_FACTOR
+    stride_m = (stride_cm if stride_cm is not None else height_cm * STRIDE_FACTOR) / 100
     return round((steps * stride_m) / 1000.0, 3)
 
 

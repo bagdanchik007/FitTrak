@@ -44,3 +44,15 @@ textarea {
     font-size: inherit;
   }
 }
+
+@layer components {
+  .panel { @apply space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5; }
+  .fitness { @apply space-y-5; }
+  .fitness h1 { @apply text-2xl font-bold tracking-tight; }
+  .fitness h2 { @apply text-lg font-semibold; }
+  .fitness label, .muted { @apply block min-w-0 text-sm text-slate-400; }
+  .fitness input, .fitness select, .field { @apply mt-1 block min-w-0 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-brand-500; }
+  .action { @apply rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50; }
+  .fields { @apply grid grid-cols-2 gap-3 md:grid-cols-3; }
+  .fitness progress { @apply mt-2 block h-2 w-full overflow-hidden rounded-full accent-emerald-400; }
+}

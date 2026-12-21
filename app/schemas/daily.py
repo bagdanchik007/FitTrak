@@ -1,0 +1,44 @@
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Profile(BaseModel):
+    weight: float = Field(ge=30, le=400)
+    height: int = Field(ge=100, le=250)
+    age: int = Field(ge=18, le=110)
+    sex: Literal["m", "w"]
+    activity: Literal["low", "medium", "high"]
+    steps: int = Field(gt=0, le=200000)
+    kcal: int | None = Field(default=None, gt=0, le=20000)
+    protein: int = Field(gt=0, le=1000)
+    carbs: int = Field(gt=0, le=2000)
+    fat: int = Field(gt=0, le=1000)
+
+
+class Steps(BaseModel):
+    steps: int = Field(ge=0, le=200000)
+    stride_cm: float = Field(ge=10, le=200)
+
+
+class Meal(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, from_attributes=True)
+    name: str = Field(min_length=1, max_length=120)
+    kcal: int = Field(ge=0, le=20000)
+    protein: float = Field(ge=0, le=1000)
+    carbs: float = Field(ge=0, le=2000)
+    fat: float = Field(ge=0, le=1000)
+
+
+class MealEntry(Meal):
+    id: UUID
+
+
+class DailyReport(BaseModel):
+    profile: Profile | None
+    estimate: int | None
+    log: Steps | None
+    distance: float | None
+    meals: list[MealEntry]
+    totals: dict[str, float]

@@ -10,7 +10,7 @@ export function ErrorBanner({ message, onDismiss }: Props) {
       <span>{message}</span>
       {onDismiss && (
         <button type="button" className="text-xs text-red-400 hover:text-red-200" onClick={onDismiss}>
-          Dismiss
+          Schließen
         </button>
       )}
     </div>

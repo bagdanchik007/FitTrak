@@ -6,11 +6,28 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { StatCard } from "../components/StatCard";
 
+const sport: Record<string, string> = {
+  general: "Allgemein",
+  strength: "Krafttraining",
+  walking: "Gehen",
+  jogging: "Joggen",
+  running: "Laufen",
+  cycling: "Radfahren",
+  hiit: "Intervalltraining",
+  yoga: "Yoga",
+  rowing: "Rudern",
+  swimming: "Schwimmen",
+};
+
 export function Calculators() {
-  useDocumentTitle("Calculators");
+  useDocumentTitle("Rechner");
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const [activities, setActivities] = useState<string[]>(["general", "strength", "walking"]);
+  const [activities, setActivities] = useState<string[]>([
+    "general",
+    "strength",
+    "walking",
+  ]);
   const [weight, setWeight] = useState(75);
   const [duration, setDuration] = useState(45);
   const [activity, setActivity] = useState("strength");
@@ -29,7 +46,9 @@ export function Calculators() {
       return;
     }
     listCalcActivities()
-      .then((r) => setActivities(r.activities?.length ? r.activities : activities))
+      .then((r) =>
+        setActivities(r.activities?.length ? r.activities : activities),
+      )
       .catch(() => undefined);
   }, [navigate]);
 
@@ -48,7 +67,11 @@ export function Calculators() {
     e.preventDefault();
     setError(null);
     try {
-      const r = await calcSteps({ steps, height_cm: height, weight_kg: weight });
+      const r = await calcSteps({
+        steps,
+        height_cm: height,
+        weight_kg: weight,
+      });
       setStepResult(r);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Steps calc failed");
@@ -57,16 +80,23 @@ export function Calculators() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Calorie & step calculators</h1>
+      <h1 className="text-2xl font-bold">Kalorien- und Schrittrechner</h1>
       <p className="text-sm text-slate-400">
-        Rule-based estimates for portfolio demos — not medical advice.
+        Schätzungen zur Orientierung. Eingaben werden nicht gespeichert.
       </p>
-      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+      {error && (
+        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+      )}
 
-      <form onSubmit={onCalories} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <h2 className="text-sm font-medium text-slate-300">Session calories</h2>
+      <form
+        onSubmit={onCalories}
+        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+      >
+        <h2 className="text-sm font-medium text-slate-300">
+          Kalorienverbrauch beim Training
+        </h2>
         <label className="block text-sm text-slate-400">
-          Body weight (kg)
+          Gewicht (kg)
           <input
             type="number"
             min={30}
@@ -77,7 +107,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Duration (minutes)
+          Dauer (Minuten)
           <input
             type="number"
             min={1}
@@ -88,7 +118,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Activity
+          Aktivität
           <select
             className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
             value={activity}
@@ -96,7 +126,7 @@ export function Calculators() {
           >
             {activities.map((a) => (
               <option key={a} value={a}>
-                {a}
+                {sport[a] ?? a}
               </option>
             ))}
           </select>
@@ -105,19 +135,26 @@ export function Calculators() {
           type="submit"
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Estimate kcal
+          Kalorien schätzen
         </button>
         {kcal != null && (
           <div className="pt-2">
-            <StatCard label="Estimated burn" value={`${kcal} kcal`} hint={activity} />
+            <StatCard
+              label="Geschätzter Verbrauch"
+              value={`${kcal} kcal`}
+              hint={sport[activity]}
+            />
           </div>
         )}
       </form>
 
-      <form onSubmit={onSteps} className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <h2 className="text-sm font-medium text-slate-300">Steps</h2>
+      <form
+        onSubmit={onSteps}
+        className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
+      >
+        <h2 className="text-sm font-medium text-slate-300">Schritte</h2>
         <label className="block text-sm text-slate-400">
-          Steps
+          Schritte
           <input
             type="number"
             min={0}
@@ -127,7 +164,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Height (cm)
+          Größe (cm)
           <input
             type="number"
             min={100}
@@ -141,13 +178,19 @@ export function Calculators() {
           type="submit"
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Estimate distance & kcal
+          Strecke und Verbrauch schätzen
         </button>
         {stepResult && (
           <div className="grid gap-3 sm:grid-cols-3 pt-2">
-            <StatCard label="Steps" value={stepResult.steps} />
-            <StatCard label="Distance" value={`${stepResult.distance_km} km`} />
-            <StatCard label="kcal (approx)" value={stepResult.kcal_estimate} />
+            <StatCard label="Schritte" value={stepResult.steps} />
+            <StatCard
+              label="Strecke (geschätzt)"
+              value={`${stepResult.distance_km} km`}
+            />
+            <StatCard
+              label="kcal (geschätzt)"
+              value={stepResult.kcal_estimate}
+            />
           </div>
         )}
       </form>

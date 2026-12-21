@@ -1,3 +1,4 @@
+from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog  # noqa: F401
 from app.infrastructure.database.models.body_weight import BodyWeightModel
 from app.infrastructure.database.models.exercise import ExerciseModel
 from app.infrastructure.database.models.favorite import ExerciseFavoriteModel

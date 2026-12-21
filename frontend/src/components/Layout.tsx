@@ -7,27 +7,33 @@ const RELEASES_URL =
   import.meta.env.VITE_APP_DOWNLOAD_URL ||
   "https://github.com/bagdanchik007/FitTrak/releases/latest";
 
-/** Primary destinations — bottom bar on mobile, top of sidebar on desktop */
-const primaryNav = [
-  { to: "/dashboard", label: "Home", short: "Home" },
-  { to: "/workouts", label: "Workouts", short: "Train" },
-  { to: "/coach", label: "Coach", short: "Coach" },
-  { to: "/live", label: "Live", short: "Live" },
+const groups = [
+  ["Übersicht", ["dashboard", "Wochenbericht"], ["goals","Ziele"], ["notifications","Hinweise"]],
+  ["Aktivität", ["steps","Schritte & Distanz"], ["workouts","Trainings"], ["live","Live-Training"], ["activity","Verlauf"], ["calculators","Rechner"]],
+  ["Ernährung", ["nutrition","Mahlzeiten & Tagesziele"]],
+  ["Trainingsplanung", ["exercises","Übungssuche"], ["templates","Trainingspläne"]],
+  ["Fortschritt", ["streaks","Trainingsserie"], ["body-weight","Körpergewicht"], ["journal","Tagebuch"]],
+  ["Coach", ["coach","Persönlicher Coach"]],
+  ["Profil", ["preferences","Einstellungen"]],
 ] as const;
 
-/** Secondary — sidebar (desktop) / “More” drawer (mobile) */
-const moreNav = [
-  { to: "/goals", label: "Goals" },
-  { to: "/streaks", label: "Streaks" },
-  { to: "/journal", label: "Journal" },
-  { to: "/body-weight", label: "Weight" },
-  { to: "/exercises", label: "Exercises" },
-  { to: "/calculators", label: "Calculators" },
-  { to: "/notifications", label: "Alerts" },
-  { to: "/preferences", label: "Settings" },
-  { to: "/templates", label: "Templates" },
-  { to: "/activity", label: "Activity" },
-] as const;
+const primaryNav = [
+  { to: "/dashboard", short: "Übersicht", icon: "⌂" },
+  { to: "/steps", short: "Aktivität", icon: "◈" },
+  { to: "/nutrition", short: "Ernährung", icon: "◒" },
+  { to: "/coach", short: "Coach", icon: "✦" },
+];
+
+function Sections({close}: {close?: () => void}) {
+  const {pathname} = useLocation();
+  return <>{groups.map(([label, ...links]) =>
+    <details key={label} open={links.some(([path]) => pathname === "/" + path)}>
+      <summary className="cursor-pointer rounded-lg px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800">{label}</summary>
+      <div className="ml-3 border-l border-slate-700 pl-2">
+        {links.map(([path,text]) => <NavLink key={path} to={"/"+path} onClick={close} className={sideLink}>{text}</NavLink>)}
+      </div>
+    </details>)}</>
+}
 
 const sideLink = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
@@ -69,30 +75,15 @@ export function Layout() {
     <div className="min-h-screen min-h-[100dvh] flex bg-slate-950 text-slate-100">
       {/* ——— Desktop sidebar (laptop / computer) ——— */}
       {authed && (
-        <aside className="hidden lg:flex lg:w-56 xl:w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/90">
+        <aside className="sticky top-0 h-screen hidden lg:flex lg:w-56 xl:w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/90">
           <div className="px-4 py-5">
             <Link to="/dashboard" className="text-xl font-semibold text-brand-500">
               FitTrack
             </Link>
-            <p className="mt-1 text-xs text-slate-500">Desktop app shell</p>
+            <p className="mt-1 text-xs text-slate-500">Dein Training im Blick</p>
           </div>
           <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
-            <p className="px-3 py-2 text-[10px] uppercase tracking-wider text-slate-500">
-              Main
-            </p>
-            {primaryNav.map((item) => (
-              <NavLink key={item.to} to={item.to} className={sideLink}>
-                {item.label}
-              </NavLink>
-            ))}
-            <p className="px-3 pt-4 py-2 text-[10px] uppercase tracking-wider text-slate-500">
-              More
-            </p>
-            {moreNav.map((item) => (
-              <NavLink key={item.to} to={item.to} className={sideLink}>
-                {item.label}
-              </NavLink>
-            ))}
+            <Sections />
           </nav>
           <div className="border-t border-slate-800 p-3">
             <a
@@ -101,14 +92,14 @@ export function Layout() {
               rel="noopener noreferrer"
               className="mb-2 block w-full rounded-lg px-3 py-2 text-left text-sm text-brand-500 hover:bg-slate-800"
             >
-              Download / releases
+              App herunterladen
             </a>
             <button
               type="button"
               onClick={handleLogout}
               className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-400 hover:bg-slate-800 hover:text-white"
             >
-              Logout
+              Abmelden
             </button>
           </div>
         </aside>
@@ -128,10 +119,10 @@ export function Layout() {
             {!authed && (
               <nav className="flex gap-1">
                 <NavLink to="/login" className={sideLink}>
-                  Login
+                  Anmelden
                 </NavLink>
                 <NavLink to="/register" className={sideLink}>
-                  Register
+                  Registrieren
                 </NavLink>
               </nav>
             )}
@@ -140,32 +131,13 @@ export function Layout() {
                 type="button"
                 className="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 lg:hidden"
                 onClick={() => setMoreOpen(true)}
-                aria-label="Open more menu"
+                aria-label="Menü öffnen"
               >
-                More
+                Mehr
               </button>
             )}
           </div>
         </header>
-
-        {/* Guest desktop top bar */}
-        {!authed && (
-          <header className="hidden lg:block sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
-            <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-              <Link to="/" className="text-lg font-semibold text-brand-500">
-                FitTrack
-              </Link>
-              <nav className="flex gap-1">
-                <NavLink to="/login" className={sideLink}>
-                  Login
-                </NavLink>
-                <NavLink to="/register" className={sideLink}>
-                  Register
-                </NavLink>
-              </nav>
-            </div>
-          </header>
-        )}
 
         <main
           className={`mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8 ${
@@ -179,18 +151,12 @@ export function Layout() {
         {authed && (
           <nav
             className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-800 bg-slate-900/95 backdrop-blur safe-bottom lg:hidden"
-            aria-label="Primary"
+            aria-label="Hauptnavigation"
           >
             {primaryNav.map((item) => (
               <NavLink key={item.to} to={item.to} className={bottomLink}>
                 <span className="text-base leading-none" aria-hidden>
-                  {item.short === "Home"
-                    ? "⌂"
-                    : item.short === "Train"
-                      ? "◈"
-                      : item.short === "Coach"
-                        ? "✦"
-                        : "●"}
+                  {item.icon}
                 </span>
                 {item.short}
               </NavLink>
@@ -205,7 +171,7 @@ export function Layout() {
               <span className="text-base leading-none" aria-hidden>
                 ☰
               </span>
-              More
+              Mehr
             </button>
           </nav>
         )}
@@ -220,27 +186,23 @@ export function Layout() {
             />
             <div className="fixed inset-x-0 bottom-0 z-50 max-h-[75dvh] overflow-y-auto rounded-t-2xl border border-slate-700 bg-slate-900 p-4 safe-bottom lg:hidden">
               <div className="mb-3 flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-200">More</p>
+                <p className="text-sm font-medium text-slate-200">Alle Bereiche</p>
                 <button
                   type="button"
                   className="rounded-lg px-2 py-1 text-sm text-slate-400"
                   onClick={() => setMoreOpen(false)}
                 >
-                  Close
+                  Schließen
                 </button>
               </div>
               <nav className="space-y-0.5">
-                {moreNav.map((item) => (
-                  <NavLink key={item.to} to={item.to} className={sideLink}>
-                    {item.label}
-                  </NavLink>
-                ))}
+                <Sections close={() => setMoreOpen(false)} />
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="mt-2 w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-400 hover:bg-slate-800"
                 >
-                  Logout
+                  Abmelden
                 </button>
               </nav>
             </div>
@@ -248,7 +210,7 @@ export function Layout() {
         )}
 
         <footer className="hidden border-t border-slate-800 py-3 text-center text-xs text-slate-500 lg:block">
-          FitTrack · same API · desktop sidebar + mobile app shell · v1.3
+          FitTrack
         </footer>
       </div>
     </div>

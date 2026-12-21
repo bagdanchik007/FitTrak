@@ -128,3 +128,10 @@ See [docs/releases.md](docs/releases.md): **1.0.0** → **1.1.0** (responsive) �
 
 
 **Version 2.4.0**
+
+## FitTrack auf Deutsch
+
+Nach der Einrichtung im Backend `alembic upgrade head` ausführen. Die neuen Seiten
+benötigen PostgreSQL und ein angemeldetes Konto. Unter **Ernährung** Tagesziele
+einrichten und Mahlzeiten erfassen, unter **Aktivität** die Schrittzahl speichern.
+[Bedienung, Berechnungen und Grenzen](docs/fitness.md)
