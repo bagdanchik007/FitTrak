@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
 from app.api.deps import get_user_service
@@ -43,8 +43,11 @@ async def update_me(
 )
 async def get_public_profile(
     user_id: UUID,
+    current_user_id: CurrentUserId,
     service: UserService = Depends(get_user_service),
 ) -> UserRead:
+    if user_id != current_user_id:
+        raise HTTPException(status_code=404, detail="User not found")
     return await service.get_by_id(user_id)
 
 

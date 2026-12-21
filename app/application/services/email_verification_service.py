@@ -1,6 +1,7 @@
 """Email verification token helpers (store token; send mail is out of band)."""
 
 import secrets
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
@@ -20,6 +21,7 @@ async def issue_verification_token(db: AsyncSession, user_id: UUID) -> str | Non
         return None
     token = generate_verification_token()
     user.email_verification_token = token
+    user.email_verification_token_expires_at = datetime.now(UTC) + timedelta(hours=24)
     await db.flush()
     return token
 
@@ -27,6 +29,7 @@ async def issue_verification_token(db: AsyncSession, user_id: UUID) -> str | Non
 async def verify_email_token(db: AsyncSession, token: str) -> bool:
     stmt = select(UserModel).where(
         UserModel.email_verification_token == token,
+        UserModel.email_verification_token_expires_at > datetime.now(UTC),
         UserModel.deleted_at.is_(None),
     )
     user = (await db.execute(stmt)).scalar_one_or_none()
@@ -34,6 +37,7 @@ async def verify_email_token(db: AsyncSession, token: str) -> bool:
         return False
     user.email_verified = True
     user.email_verification_token = None
+    user.email_verification_token_expires_at = None
     await db.flush()
     return True
 

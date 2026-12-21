@@ -41,7 +41,7 @@ export function Home() {
           )}
         </div>
         <div className="mt-6 border-t border-slate-800 pt-6">
-          <p className="mb-3 text-xs uppercase tracking-wide text-slate-500">App herunterladen</p>
+          <p className="mb-3 text-xs uppercase tracking-wide text-slate-500">Web-App im Browser</p>
           <InstallAppButton />
         </div>
       </section>

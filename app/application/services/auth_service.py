@@ -1,8 +1,13 @@
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.services.refresh_token_service import (
+    rotate_refresh_token,
+    store_refresh_token,
+)
 from app.core.config import get_settings
 from app.core.messages import EMAIL_TAKEN, INVALID_CREDENTIALS
 from app.core.security import (
@@ -18,18 +23,9 @@ from app.schemas.user import Token, UserCreate, UserRead
 
 
 class AuthService:
-    def __init__(self, user_repo: UserRepository) -> None:
+    def __init__(self, user_repo: UserRepository, db: AsyncSession | None = None) -> None:
         self._user_repo = user_repo
-
-    def _build_token_response(self, user_id: str, remember_me: bool = False) -> Token:
-        settings = get_settings()
-        refresh_days = 30 if remember_me else settings.refresh_token_expire_days
-        return Token(
-            access_token=create_access_token(subject=user_id),
-            refresh_token=create_refresh_token(subject=user_id),
-            access_expires_in=settings.access_token_expire_minutes * 60,
-            refresh_expires_in=refresh_days * 24 * 3600,
-        )
+        self._db = db
 
     async def register(self, data: UserCreate) -> UserRead:
         existing = await self._user_repo.get_by_email(data.email)
@@ -72,14 +68,16 @@ class AuthService:
         await self._user_repo.update(user)
 
         settings = get_settings()
-        return Token(
+        refresh_days = 30 if remember_me else settings.refresh_token_expire_days
+        response = Token(
             access_token=create_access_token(subject=str(user.id)),
             refresh_token=create_refresh_token(subject=str(user.id)),
             access_expires_in=settings.access_token_expire_minutes * 60,
-            refresh_expires_in=(30 if remember_me else settings.refresh_token_expire_days)
-            * 24
-            * 3600,
+            refresh_expires_in=refresh_days * 24 * 3600,
         )
+        if self._db is not None:
+            await store_refresh_token(self._db, user.id, response.refresh_token, days=refresh_days)
+        return response
 
     # Passwords are hashed with bcrypt via passlib before persistence
 
@@ -97,16 +95,34 @@ class AuthService:
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid refresh token",
             )
-        user = await self._user_repo.get_by_id(__import__("uuid").UUID(user_id))
+        try:
+            parsed_user_id = UUID(user_id)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+                headers={"WWW-Authenticate": "Bearer"},
+            ) from exc
+        user = await self._user_repo.get_by_id(parsed_user_id)
         if not user or not user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="User not found or inactive",
             )
+        if self._db is None:
+            raise RuntimeError("Refresh-token rotation requires a database session")
         settings = get_settings()
+        next_refresh = create_refresh_token(subject=str(user.id))
+        rotated_user_id = await rotate_refresh_token(self._db, refresh_token, next_refresh)
+        if rotated_user_id != user.id:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh token is revoked, expired, or unknown",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return Token(
             access_token=create_access_token(subject=str(user.id)),
-            refresh_token=create_refresh_token(subject=str(user.id)),
+            refresh_token=next_refresh,
             access_expires_in=settings.access_token_expire_minutes * 60,
             refresh_expires_in=settings.refresh_token_expire_days * 24 * 3600,
         )
@@ -122,10 +138,3 @@ class AuthService:
             )
         user.hashed_password = get_password_hash(new_password)
         await self._user_repo.update(user)
-
-
-# remember_me extends refresh lifetime; consider refresh rotation in production
-
-# Prefer _build_token_response to avoid duplicating token construction
-
-# Production: store refresh jti in DB and rotate on each use

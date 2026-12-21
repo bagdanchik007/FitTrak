@@ -39,6 +39,19 @@ async function downloadProfile(id: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function Connection(){
+ const [message,show]=useState("")
+ const [busy,wait]=useState(false)
+ async function check(){
+ wait(true);show("")
+ try{
+ const [health,ready,version,build,features]=await Promise.all([apiFetch<{status:string}>("/health"),apiFetch<{status:string}>("/health/ready"),apiFetch<{version:string}>("/health/version"),apiFetch<{api:string}>("/meta/build"),apiFetch<{live_session:boolean}>("/meta/features")])
+ show((health.status==="healthy"&&ready.status==="ready"?"Server und Datenbank erreichbar":"Verbindung eingeschränkt")+" · Version "+version.version+" · API "+build.api+" · Live-Training "+(features.live_session?"unterstützt":"nicht verfügbar"))
+ }catch{show("Verbindung zu Server und Datenbank konnte nicht bestätigt werden.")}
+ finally{wait(false)}
+ }
+ return <div><button className="secondary" disabled={busy} onClick={check} type="button">Verbindung prüfen</button><p className="muted" role="status">{busy?"Prüfung läuft …":message}</p></div>
+}
 export function Account() {
   const s = useResource(profile);
   const nav = useNavigate();
@@ -48,7 +61,7 @@ export function Account() {
   const d = s.data;
   return (
     <section className="fitness panel">
-      <Feedback state={s} />
+      <Connection/><Feedback state={s} />
       {d && (
         <>
           <h2>{d.user.email}</h2>

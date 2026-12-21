@@ -47,7 +47,7 @@ cp .env.example .env
 Edit `.env`: set a strong `SECRET_KEY` (32+ chars). For local Postgres:
 
 ```env
-DATABASE_URL=postgresql+asyncpg://fittrack:fittrack_secret@localhost:5432/fittrack
+DATABASE_URL=postgresql+asyncpg://fittrack_app:fittrack_app_secret@localhost:5432/fittrack
 ```
 
 ### 2. Database
@@ -55,6 +55,12 @@ DATABASE_URL=postgresql+asyncpg://fittrack:fittrack_secret@localhost:5432/fittra
 ```bash
 docker compose up -d db
 ```
+
+The Compose setup creates a restricted `fittrack_app` role for the API and
+migrations. `POSTGRES_ADMIN_USER` is only used by PostgreSQL during initial
+database creation; the API does not connect with that account. The init script
+runs only for a new Docker data volume. For an existing volume, create the app
+role once and set `DATABASE_URL` to that role before starting the API.
 
 ### 3. Backend
 

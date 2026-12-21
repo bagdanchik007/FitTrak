@@ -1,7 +1,7 @@
 """Journal pure helpers."""
 
 ALLOWED_MOODS = frozenset(
-    {"great", "good", "ok", "low", "bad", "tired", "energized", "sore"}
+    {"great", "good", "ok", "low", "bad", "tired", "energized", "sore", "motivated"}
 )
 
 
@@ -25,7 +25,7 @@ def word_count(text: str | None) -> int:
 def mood_polarity(mood: str | None) -> str:
     if not mood:
         return "neutral"
-    positive = {"great", "good", "energized"}
+    positive = {"great", "good", "energized", "motivated"}
     negative = {"bad", "low", "tired", "sore"}
     m = mood.lower()
     if m in positive:

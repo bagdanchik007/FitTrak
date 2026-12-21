@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from app.core.config import get_settings
+
 
 class RedisLiveBackend:
     """Thin wrapper; imports redis only when used."""
@@ -30,8 +32,6 @@ class RedisLiveBackend:
 
 
 def get_redis_backend():
-    from app.core.config import get_settings
-
     settings = get_settings()
     if not settings.redis_url:
         return None

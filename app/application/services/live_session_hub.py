@@ -5,9 +5,11 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import defaultdict
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
+
 from fastapi import WebSocket
 
 from app.domain.live.services import normalize_live_event
@@ -37,9 +39,23 @@ class LiveSessionHub:
         async with self._lock:
             self._connections[user_id].add(websocket)
             if user_id not in self._sessions:
-                self._sessions[user_id] = LiveSessionState(
-                    user_id=user_id,
-                    started_at=datetime.now(UTC).isoformat(),
+                state = None
+                backend = get_redis_backend()
+                if backend is not None:
+                    try:
+                        snapshot = backend.load_session(user_id)
+                        if snapshot:
+                            state = LiveSessionState(
+                                user_id=user_id,
+                                started_at=snapshot.get("started_at") or datetime.now(UTC).isoformat(),
+                                exercise_name=snapshot.get("exercise_name"),
+                                set_count=int(snapshot.get("set_count", 0)),
+                                last_event=snapshot.get("last_event", "started"),
+                            )
+                    except Exception:
+                        state = None
+                self._sessions[user_id] = state or LiveSessionState(
+                    user_id=user_id, started_at=datetime.now(UTC).isoformat()
                 )
 
     async def disconnect(self, user_id: str, websocket: WebSocket) -> None:
@@ -84,10 +100,8 @@ class LiveSessionHub:
             }
         backend = get_redis_backend()
         if backend is not None:
-            try:
+            with suppress(Exception):
                 backend.save_session(user_id, snapshot)
-            except Exception:
-                pass
         await self.broadcast(user_id, {"type": "session_update", "session": snapshot})
         return snapshot
 

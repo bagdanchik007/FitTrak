@@ -9,7 +9,7 @@ class PreferenceUpdate(BaseModel):
         None, pattern="^(kg|lbs)$", description="Normalized to kg|lbs on write"
     )
     language: str | None = Field(None, min_length=2, max_length=10)
-    weekly_goal_workouts: int | None = Field(None, ge=1, le=14)
+    weekly_goal_workouts: int | None = Field(None, ge=1)
     email_reminders: bool | None = None
 
 

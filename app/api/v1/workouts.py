@@ -8,9 +8,10 @@ from sqlalchemy.orm import selectinload
 
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.limits import MAX_PAGE_SIZE, MAX_SETS_PER_WORKOUT
-from app.core.messages import WORKOUT_NOT_FOUND
+from app.core.messages import EXERCISE_NOT_FOUND, WORKOUT_NOT_FOUND
 from app.domain.workout.services import calculate_session_volume
 from app.domain.workout.title import normalize_workout_title
+from app.infrastructure.database.models.exercise import ExerciseModel
 from app.infrastructure.database.models.workout import WorkoutModel, WorkoutSetModel
 from app.schemas.workout import WorkoutCreate, WorkoutRead, WorkoutUpdate
 
@@ -39,6 +40,17 @@ async def create_workout(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"A workout may contain at most {MAX_SETS_PER_WORKOUT} sets",
         )
+    exercise_ids = {item.exercise_id for item in data.sets}
+    if exercise_ids:
+        available = await db.execute(
+            select(ExerciseModel.id).where(
+                ExerciseModel.id.in_(exercise_ids),
+                ExerciseModel.deleted_at.is_(None),
+                (ExerciseModel.created_by.is_(None) | (ExerciseModel.created_by == user_id)),
+            )
+        )
+        if set(available.scalars().all()) != exercise_ids:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=EXERCISE_NOT_FOUND)
     workout = WorkoutModel(
         id=uuid4(),
         user_id=user_id,
@@ -227,7 +239,6 @@ async def export_workouts_csv(
     )
     result = await db.execute(stmt)
     workouts = result.scalars().all()
-    from app.application.services.export_service import format_csv_row, workout_csv_header
     # summary-level export (one row per workout)
     lines = ["date,title,duration_minutes,sets_count,total_volume_kg"]
     for w in workouts:

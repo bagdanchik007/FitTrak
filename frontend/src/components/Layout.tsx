@@ -163,8 +163,8 @@ export function Layout() {
     };
   }, [moreOpen]);
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     setMoreOpen(false);
     navigate("/login");
   }

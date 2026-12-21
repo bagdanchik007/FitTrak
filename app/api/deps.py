@@ -13,7 +13,7 @@ from app.infrastructure.repositories.workout_repository import SQLAlchemyWorkout
 
 
 def get_auth_service(db: DbSession) -> AuthService:
-    return AuthService(user_repo=SQLAlchemyUserRepository(db))
+    return AuthService(user_repo=SQLAlchemyUserRepository(db), db=db)
 
 
 def get_user_service(db: DbSession) -> UserService:

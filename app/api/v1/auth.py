@@ -11,7 +11,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 def get_auth_service(db: DbSession) -> AuthService:
-    return AuthService(user_repo=SQLAlchemyUserRepository(db))
+    return AuthService(user_repo=SQLAlchemyUserRepository(db), db=db)
 
 
 @router.post(
@@ -67,14 +67,12 @@ async def change_password(
     await service.change_password(user_id, body.current_password, body.new_password)
 
 
-@router.post(
-    "/logout",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Logout (client should discard tokens)",
-)
-async def logout() -> None:
-    """Stateless JWT logout – client discards tokens. Server-side blacklist can be added later."""
-    return None
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Revoke the current refresh token")
+async def logout(db: DbSession, body: RefreshTokenRequest | None = None) -> None:
+    if body is not None:
+        from app.application.services.refresh_token_service import revoke_refresh_token
+
+        await revoke_refresh_token(db, body.refresh_token)
 
 
 # change-password is rate-limited to reduce brute-force risk
@@ -83,9 +81,10 @@ async def logout() -> None:
 
 
 @router.post("/logout-all", status_code=204)
-async def logout_all_devices() -> None:
-    """Placeholder for global refresh-token invalidation across devices."""
-    return None
+async def logout_all_devices(user_id: CurrentUserId, db: DbSession) -> None:
+    from app.application.services.refresh_token_service import revoke_all_for_user
+
+    await revoke_all_for_user(db, user_id)
 
 
 @router.post("/request-verification")
@@ -94,17 +93,21 @@ async def request_email_verification(
     db: DbSession,
 ) -> dict:
     """Issue a verification token (email delivery is application-configured)."""
+    from sqlalchemy import select
+
     from app.application.services.email_verification_service import issue_and_deliver_verification
     from app.infrastructure.database.models.user import UserModel
-    from sqlalchemy import select
 
     user = (await db.execute(select(UserModel).where(UserModel.id == user_id))).scalar_one_or_none()
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     result = await issue_and_deliver_verification(db, user_id, user.email)
     await db.commit()
-    # Token returned in non-production for testing only
-    return {"status": "issued", "token": result.get("token"), "delivery": result.get("delivery")}
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    dev_token = result.get("token") if settings.is_development and not settings.smtp_host else None
+    return {"status": "issued", "token": dev_token, "delivery": result.get("delivery")}
 
 
 @router.post("/verify-email")

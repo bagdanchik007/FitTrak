@@ -33,3 +33,17 @@ def normalize_muscle_group(value: str | None) -> str | None:
         return None
     key = value.strip().lower()
     return _MUSCLE_ALIASES.get(key, key)
+
+
+def is_known_muscle_group(value: str) -> bool:
+    normalized = normalize_muscle_group(value)
+    return normalized in set(_MUSCLE_ALIASES.values())
+
+
+_KNOWN_EQUIPMENT = frozenset(
+    {"barbell", "dumbbell", "kettlebell", "cable", "machine", "bodyweight", "band", "other"}
+)
+
+
+def is_known_equipment(value: str) -> bool:
+    return value.strip().lower() in _KNOWN_EQUIPMENT

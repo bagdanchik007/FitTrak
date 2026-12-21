@@ -60,3 +60,15 @@ Thumbs.db
 migrations/versions/*_local.py
 frontend/tsconfig.tsbuildinfo
 frontend/node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+
+# Local database initialization
+scripts/db_init/
+
+# Local data
+*.db
+*.sqlite
+*.sqlite3

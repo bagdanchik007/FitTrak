@@ -1,6 +1,6 @@
 import { apiFetch } from "./client";
 import type { TokenResponse, UserMe } from "../types/api";
-import { setTokens, clearTokens } from "../lib/auth";
+import { setTokens, clearTokens, getRefreshToken } from "../lib/auth";
 
 export async function login(email: string, password: string): Promise<TokenResponse> {
   const body = new URLSearchParams();
@@ -32,6 +32,17 @@ export async function me(): Promise<UserMe> {
   return apiFetch<UserMe>("/users/me");
 }
 
-export function logout(): void {
-  clearTokens();
+export async function logout(): Promise<void> {
+  const refresh = getRefreshToken();
+  try {
+    if (refresh) {
+      await fetch(`${import.meta.env.VITE_API_BASE ?? "/api/v1"}/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refresh }),
+      });
+    }
+  } finally {
+    clearTokens();
+  }
 }

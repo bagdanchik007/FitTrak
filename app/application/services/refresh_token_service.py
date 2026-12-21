@@ -37,7 +37,11 @@ async def rotate_refresh_token(
     """Revoke old token, store new one; return user_id if valid."""
     settings = get_settings()
     th = hash_token(raw_token)
-    stmt = select(RefreshTokenModel).where(RefreshTokenModel.token_hash == th)
+    stmt = (
+        select(RefreshTokenModel)
+        .where(RefreshTokenModel.token_hash == th)
+        .with_for_update()
+    )
     row = (await db.execute(stmt)).scalar_one_or_none()
     if row is None or row.revoked_at is not None:
         return None
@@ -67,3 +71,17 @@ async def revoke_all_for_user(db: AsyncSession, user_id: UUID) -> int:
         r.revoked_at = now
     await db.flush()
     return len(rows)
+
+
+async def revoke_refresh_token(db: AsyncSession, raw_token: str) -> bool:
+    stmt = (
+        select(RefreshTokenModel)
+        .where(RefreshTokenModel.token_hash == hash_token(raw_token))
+        .with_for_update()
+    )
+    row = (await db.execute(stmt)).scalar_one_or_none()
+    if row is None or row.revoked_at is not None:
+        return False
+    row.revoked_at = datetime.now(UTC)
+    await db.flush()
+    return True

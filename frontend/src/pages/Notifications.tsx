@@ -1,37 +1,21 @@
-import { useEffect, useState } from "react";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useNavigate } from "react-router-dom";
-import { fetchNotifications, type Notification } from "../api/notifications";
-import { isAuthenticated } from "../lib/auth";
-import { EmptyState } from "../components/EmptyState";
-import { ErrorBanner } from "../components/ErrorBanner";
+import {Link,Navigate} from "react-router-dom"
+import {useResource} from "../hooks/useResource"
+import {Feedback} from "../components/Feedback"
+import {fetchNotifications} from "../api/notifications"
+import {useDocumentTitle} from "../hooks/useDocumentTitle"
+import {isAuthenticated} from "../lib/auth"
+import {EmptyState} from "../components/EmptyState"
 
-export function Notifications() {
-  useDocumentTitle("Hinweise");
-  const navigate = useNavigate();
-  const [items, setItems] = useState<Notification[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-      return;
-    }
-    fetchNotifications()
-      .then(setItems)
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Laden fehlgeschlagen"),
-      );
-  }, [navigate]);
-
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Hinweise</h1>
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
+export function Notifications(){
+ useDocumentTitle("Hinweise")
+ return isAuthenticated()?<Inbox/>:<Navigate to="/login" replace/>
+}
+function Inbox(){
+ const s=useResource(fetchNotifications)
+ const items=s.data??[]
+ return (<div className="fitness"><h1>Hinweise</h1><Feedback state={s}/>
       <ul className="space-y-2">
-        {items.length === 0 && !error && (
+        {items.length === 0 && !s.pending&&!s.error && (
           <li>
             <EmptyState
               title="Keine neuen Hinweise"
@@ -51,7 +35,7 @@ export function Notifications() {
                   ? "Trainingsserie"
                   : "Tipp"}
             </p>
-            <p className="font-medium">{n.title}</p>
+            <Link className="inline-flex min-h-11 items-center font-bold text-brand-500" to={n.kind==="goal"?"/goals":n.kind==="streak"?"/templates":"/workouts"} state={n.kind==="tip"?{create:true}:undefined}>{n.title} →</Link>
             <p className="text-sm text-slate-400">{n.body}</p>
           </li>
         ))}

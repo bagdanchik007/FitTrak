@@ -1,11 +1,11 @@
 {
   "name": "FitTrack",
   "short_name": "FitTrack",
-  "description": "Fitness tracking — workouts, goals, streaks",
+  "description": "Training, Ernährung und Fortschritt",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#0ea5e9",
+  "background_color": "#090f19",
+  "theme_color": "#090f19",
   "orientation": "portrait-primary",
   "icons": [
     {

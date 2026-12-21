@@ -36,11 +36,11 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
       setDeferred(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onBip);
-    window.addEventListener("appinstalled", () => {
+    const onInstalled=()=>{
       setInstalled(true);
       setDeferred(null);
-    });
-    return () => window.removeEventListener("beforeinstallprompt", onBip);
+    };window.addEventListener("appinstalled",onInstalled)
+ return ()=>{window.removeEventListener("beforeinstallprompt",onBip);window.removeEventListener("appinstalled",onInstalled)}
   }, []);
 
   async function handleInstall() {
@@ -48,7 +48,7 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
       await deferred.prompt();
       const { outcome } = await deferred.userChoice;
       if (outcome === "accepted") {
-        setInstalled(true);
+        setHint("Anfrage angenommen. Bitte prüfe den Status im Browser.");
       }
       setDeferred(null);
       return;
@@ -56,17 +56,17 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
     // iOS / browsers without beforeinstallprompt
     const ua = navigator.userAgent;
     if (/iPhone|iPad|iPod/i.test(ua)) {
-      setHint("Auf dem iPhone: Teilen → „Zum Home-Bildschirm“ tippen.");
+      setHint("Auf dem iPhone unter „Teilen“ nach „Zum Home-Bildschirm“ suchen.");
     } else if (/Android/i.test(ua)) {
       setHint("Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.");
     } else {
-      setHint("Im Browser-Menü nach „App installieren“ suchen — oder unten die Release-Datei laden.");
+      setHint("Im Browser-Menü nach „App installieren“ suchen, sofern verfügbar.");
     }
   }
 
   if (installed) {
     return (
-      <p className={`text-sm text-slate-400 ${className}`}>App ist installiert ✓</p>
+      <p className={`text-sm text-slate-400 ${className}`}>Web-App im eigenständigen Fenster</p>
     );
   }
 
@@ -77,7 +77,7 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
         onClick={handleInstall}
         className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 touch-target"
       >
-        {deferred ? "App installieren" : "App herunterladen / installieren"}
+        {deferred ? "Web-App installieren" : "Hinweise zur Web-App"}
       </button>
       <a
         href={downloadUrl}
@@ -85,7 +85,7 @@ export function InstallAppButton({ className = "", downloadUrl = DEFAULT_DOWNLOA
         rel="noopener noreferrer"
         className="rounded-lg border border-slate-600 px-4 py-2.5 text-center text-sm text-slate-200 hover:bg-slate-800"
       >
-        Release / ZIP herunterladen
+        Projektversionen
       </a>
       {hint && <p className="w-full text-xs text-slate-400">{hint}</p>}
     </div>
