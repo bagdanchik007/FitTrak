@@ -1,5 +1,6 @@
+import { synchronize } from "./src/activity";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { AppState, ActivityIndicator, Text, View } from "react-native";
 import { DarkTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -150,7 +151,7 @@ function Home() {
                   value={d[0].log.steps}
                   goal={d[0].profile?.steps}
                 />
-                <Hint>{fmt(d[0].distance!)} km geschätzt · manuell</Hint>
+                <Hint>{fmt(d[0].distance!)} km · Details unter Schritte</Hint>
               </>
             ) : (
               <Hint>Heute fehlen noch Schritte.</Hint>
@@ -275,7 +276,9 @@ function Profile() {
             {d[2].wearable.connected ? (
               <T>{d[2].wearable.provider}</T>
             ) : (
-              <Hint>Nicht verbunden. Schritte werden manuell erfasst.</Hint>
+              <Hint>
+                Verbindung und Berechtigungen unter Schritte verwalten.
+              </Hint>
             )}
           </Card>
         </>
@@ -288,6 +291,21 @@ export default function App() {
   const [signed, sign] = useState<boolean>(),
     [error, fail] = useState(false);
   const api = useMemo(() => session(sign), []);
+  useEffect(() => {
+    if (!signed) return;
+    const sync = () => {
+      void synchronize(api).catch(() => {});
+    };
+    sync();
+    const timer = setInterval(sync, 15 * 60 * 1000);
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") sync();
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [api, signed]);
   useEffect(() => {
     api
       .restore()

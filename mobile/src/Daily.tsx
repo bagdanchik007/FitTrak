@@ -1,3 +1,4 @@
+import { Devices, sources } from "./Devices";
 import React, { useState, useRef } from "react";
 import { Alert, Image, Linking, Platform, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -44,7 +45,14 @@ type Report = {
   estimate: number | null;
   remaining: number | null;
   distance: number | null;
-  log: { steps: number; stride_cm: number } | null;
+  activity_kcal: number | null;
+  log: {
+    steps: number;
+    stride_cm: number;
+    source: string;
+    synced_at: string | null;
+    distance_m: number | null;
+  } | null;
   totals: Values;
   meals: (Values & {
     id: string;
@@ -92,6 +100,7 @@ function Day({ steps = false }: { steps?: boolean }) {
       {s.data && (
         <Entries key={day} steps={steps} d={s.data} path={path} save={s.save} />
       )}
+      {steps && <Devices day={day} reload={s.reload} />}
     </Page>
   );
 }
@@ -130,8 +139,24 @@ function Entries({
         <Card title="Schritte & Distanz">
           {d.log ? (
             <>
-              <Meter label="Manuell" value={d.log.steps} goal={p?.steps} />
-              <T>{fmt(d.distance!)} km geschätzt</T>
+              <Meter
+                label={sources[d.log.source]}
+                value={d.log.steps}
+                goal={p?.steps}
+              />
+              <T>
+                {fmt(d.distance!)} km{" "}
+                {d.log.distance_m == null ? "geschätzt" : "übernommen"}
+              </T>
+              {d.activity_kcal != null && (
+                <Hint>Aktivität · ca. {fmt(d.activity_kcal)} kcal</Hint>
+              )}
+              {!!d.log.synced_at && (
+                <Hint>
+                  Synchronisiert am{" "}
+                  {new Date(d.log.synced_at).toLocaleString("de-DE")}
+                </Hint>
+              )}
             </>
           ) : (
             <Hint>Noch keine Schritte eingetragen.</Hint>

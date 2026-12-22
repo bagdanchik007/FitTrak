@@ -17,11 +17,19 @@ module.exports = ({ config }) => {
       supportsTablet: true,
       bundleIdentifier: "de.fittrak.fittrack",
       infoPlist: {
+        NSMotionUsageDescription:
+          "FitTrack zählt deine Schritte, wenn du den Bewegungssensor wählst.",
         NSLocalNetworkUsageDescription:
           "FitTrack verbindet sich im WLAN mit deinem lokalen Server.",
       },
     },
     android: {
+      permissions: [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+      ],
       package: "de.fittrak.fittrack",
       adaptiveIcon: {
         foregroundImage: "./assets/foreground.png",
@@ -29,6 +37,17 @@ module.exports = ({ config }) => {
       },
     },
     plugins: [
+      "expo-background-task",
+      "react-native-health-connect",
+      "./withHealth",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          NSHealthShareUsageDescription:
+            "FitTrack liest deine Tagesschritte und Gehstrecke für dein Aktivitätsprotokoll.",
+          NSHealthUpdateUsageDescription: false,
+        },
+      ],
       "expo-secure-store",
       [
         "expo-camera",

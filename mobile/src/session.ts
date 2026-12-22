@@ -24,7 +24,10 @@ export function session(changed: (signed: boolean) => void) {
             SecureStore.setItemAsync(key, value, {
               keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
             }),
-          clear: () => SecureStore.deleteItemAsync(key),
+          clear: async () => {
+            await SecureStore.deleteItemAsync(key);
+            await (await import("./activity")).disconnect();
+          },
         },
     changed,
     expoFetch as unknown as typeof fetch,
