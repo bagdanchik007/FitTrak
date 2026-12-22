@@ -1,5 +1,7 @@
 # FitTrack für iOS und Android
 
+Für den internen [iPhone-Build mit späterer Serverwahl](iphone-build.md) das Profil `iphone` verwenden. Die App öffnet zunächst die HTTPS-Einrichtung. Die Signierung und Registrierung des iPhones sind separate Schritte.
+
 Die Expo-App im Ordner `mobile/` nutzt React Native, TypeScript und React Navigation. Web-App und mobile App verwenden dasselbe Konto und dieselbe FastAPI unter `/api/v1`. Die gemeinsame Datenbank benötigt Migration 013. Die lizenzierten Bilder aus `frontend/public/exercises` müssen beim Build mit im Checkout liegen. Quellen siehe [Übungsbilder](exercise-images.md).
 
 ## Testinstallation
