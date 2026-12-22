@@ -41,6 +41,7 @@ module.exports = ({ config }) => {
       },
     },
     plugins: [
+      ["expo-build-properties", { android: { minSdkVersion: 26 } }],
       "expo-notifications",
       "expo-background-task",
       "react-native-health-connect",
