@@ -35,6 +35,12 @@ async def test_device_steps(client):
         await sync({**sample, "steps": 3, "observed_at": (now - timedelta(hours=1)).isoformat()})
     ).json() == {"updated": 0}
     assert (await client.get(path + day, headers=b)).json()["log"] is None
+    assert (await client.delete(path + "sync/steps", headers=b)).status_code == 204
+    yesterday = str(now.date() - timedelta(days=1))
+    assert (await sync({**sample, "day": yesterday})).json() == {"updated": 1}
+    assert (await client.delete(path + "sync/steps", headers=a)).status_code == 204
+    assert (await client.get(path + yesterday, headers=a)).json()["log"] is None
+    assert (await sync(sample)).json() == {"updated": 1}
     assert (await client.get(path + day, headers=a)).json()["distance"] == 0.78
     assert (await client.get(path + day + "/activity", headers=a)).json()["week"]["steps"] == 1024
     await client.put(path + day + "/steps", headers=a, json={"steps": 5, "stride_cm": 70})
