@@ -24,12 +24,8 @@ Backendtests nur mit isolierter Testdatenbank ausführen. `pytest tests/integrat
 ## Wearables
 
 
-Derzeit kein Anbieter und keine Synchronisierung. Die Schnittstelle WearableProvider
-in app/application/interfaces/wearable.py trennt Verbindung pro Konto und
-gemessene Schritte pro Datum. None steht für fehlende Daten, null Schritte sind
-ein Messwert. Vor einem Import fehlen Plattformwahl, Anbieteradapter, registrierte
-Anwendung mit Weiterleitungsadresse, Zugangs- und Leserechte, Einwilligung,
-sichere Tokenverwaltung und Regeln für Überschneidungen mit manuellen Einträgen.
+Die [mobile App](device-activity.md) importiert nach Freigabe Tagessummen aus Apple Health oder Health Connect.
+Die API kennt die zuletzt übertragene Quelle. Nur das Gerät kennt den aktuellen Berechtigungsstatus.
 Ein API-Schlüssel allein aktiviert keinen Import.
 
 

@@ -1,6 +1,21 @@
 # FitTrack für iOS und Android
 
-Die Expo-App im Ordner `mobile/` nutzt React Native, TypeScript und React Navigation. Web-App und mobile App verwenden dasselbe Konto und dieselbe FastAPI unter `/api/v1`. Es gibt keine zusätzliche Datenbank oder Migration. Die lizenzierten Bilder aus `frontend/public/exercises` müssen beim Build mit im Checkout liegen. Quellen siehe [Übungsbilder](exercise-images.md).
+Die Expo-App im Ordner `mobile/` nutzt React Native, TypeScript und React Navigation. Web-App und mobile App verwenden dasselbe Konto und dieselbe FastAPI unter `/api/v1`. Die gemeinsame Datenbank benötigt Migration 013. Die lizenzierten Bilder aus `frontend/public/exercises` müssen beim Build mit im Checkout liegen. Quellen siehe [Übungsbilder](exercise-images.md).
+
+## Testinstallation
+
+Prüfstand des Testbranches vom 22.12.2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| PostgreSQL 19 | Leere Datenbank bis 013 migriert, Sicherung von 010 separat wiederhergestellt, bestehende Datenbank bis 013 aktualisiert |
+| API und Domäne | 259 Tests bestanden, einschließlich Kontotrennung, Tokenablauf, Rate-Limits, Push-Zeitfenstern und Schrittimport |
+| Web | 3 Tests und Produktionsbuild bestanden, Chat mit Edge bei 320, 390, 768 und 1280 Pixeln geprüft |
+| Mobile | 10 Tests bestanden, Systemzugriffe simuliert. TypeScript, Lint, Android- und iOS-Export erfolgreich. Navigation im Web-Export mit isolierter API bei 320, 390, 768 und 1200 Pixeln geprüft |
+| Android | [Development-Build 7a64b08](https://github.com/bagdanchik007/FitTrak/actions/runs/51031148608) erfolgreich. Manifest, DEX und beide Architekturverzeichnisse lokal geprüft |
+| Ausstehend | Installation auf Smartphone, reale Sensoren, Uhr, Hintergrundläufe, Push-Zustellung, iOS-Kompilierung, signierte Store-Builds |
+
+Unter GitHub Actions den erfolgreichen Lauf „Android development APK“ öffnen, das Artefakt FitTrack-development innerhalb von sieben Tagen herunterladen und entpacken. Die APK ist für arm64-v8a und x86_64 ab API 26 gebaut. Nur auf einem Testgerät installieren und die Installationsfreigabe für die Dateiverwaltung anschließend zurücknehmen. Eine abweichende Debug-Signatur verhindert Updates über eine vorhandene Installation. Vor dem Entfernen einer Installation alle Offline-Daten synchronisieren. Debug-Builds benötigen Metro und ein vertrauenswürdiges Netz. Das API-Ziel wird beim Metro-Start gesetzt. Ohne EAS- und Firebase-Konfiguration kann die Test-APK keine echten Pushs empfangen.
 
 ## Start unter Windows
 
@@ -8,9 +23,10 @@ Vorausgesetzt sind Node.js 24 mit npm, der vollständige Checkout und die laufen
 
 ```powershell
 cd mobile
-npm ci
-npx expo install --check
-npx expo start --dev-client
+npm.cmd ci
+npx.cmd expo install --check
+$env:EXPO_PUBLIC_API_URL = "https://api.example.org/api/v1" # eigene API einsetzen
+npx.cmd expo start --dev-client
 ```
 
 Der letzte Befehl startet Metro. Er setzt einen installierten Development-Build auf dem Zielgerät voraus. Beim ersten lokalen Android-Start mit Android Studio, Android SDK, passendem JDK, eingerichtetem Emulator oder per USB verbundenem Telefon stattdessen `npx expo run:android --device` verwenden. Auf einem Mac mit Xcode, Simulator und CocoaPods geht das entsprechend mit `npx expo run:ios --device`. Das erzeugt die ignorierten nativen Projektordner. Nach Änderungen an nativen Abhängigkeiten oder Plugins neu bauen. Windows kann iOS weder lokal kompilieren noch simulieren.
@@ -29,7 +45,7 @@ SecureStore hält die Tokens gerätegebunden für die jeweilige API-Adresse. Bei
 
 Bei Netzausfall sind zuletzt geladene Ansichten nur innerhalb der laufenden Sitzung verfügbar (bis 40 Einträge im Arbeitsspeicher, geleert bei erfolgreicher Änderung oder Abmeldung). Änderungen werden nicht zur späteren Übertragung gespeichert. Nach einem Verbindungsabbruch beim Speichern erst neu laden und den Serverstand prüfen.
 
-Unter Ernährung sind manuelle Eingabe, Open Food Facts und Kamerascan möglich. Nur der Barcode wird zur Suche verwendet. Kamera auf einem echten Gerät prüfen. Das Live-Training zählt Sätze während der Verbindung. Dauerhafte Einträge erfolgen im Trainingsprotokoll. Hinweise sind kontobezogene In-App-Benachrichtigungen. Push und Fitnessuhren sind nicht angebunden. Für den KI-Chat ist ein serverseitiger Anbieter erforderlich. Siehe [Coach](ai-coach.md). Nach Hinzufügen von expo-clipboard einen neuen Development-Build erstellen. Keine geheimen Schlüssel in EXPO_PUBLIC-Variablen.
+Unter Ernährung sind manuelle Eingabe, Open Food Facts und Kamerascan möglich. Nur der Barcode wird zur Suche verwendet. Kamera auf einem echten Gerät prüfen. Das Live-Training zählt Sätze während der Verbindung. Dauerhafte Einträge erfolgen im Trainingsprotokoll. [Geräteaktivität](device-activity.md) und [Push-Einrichtung](operations.md) benötigen einen nativen Build. Für den KI-Chat ist ein serverseitiger Anbieter erforderlich. Siehe [Coach](ai-coach.md). Keine geheimen Schlüssel in EXPO_PUBLIC-Variablen.
 
 ## Builds vorbereiten
 

@@ -1,6 +1,8 @@
 # FitTrack
 
-[KI-Chat einrichten](docs/ai-coach.md) · Migration 010 und serverseitiger Schlüssel für Gemini oder OpenAI erforderlich.
+[KI-Chat einrichten](docs/ai-coach.md) · Für Antworten einen serverseitigen Schlüssel für Gemini oder OpenAI konfigurieren.
+
+Der Testbranch `mobile/device-test` ergänzt [automatische Schritte und Uhren](docs/device-activity.md) sowie [Push, Datensicherung und HTTPS](docs/operations.md). Die Prüfung auf echten Geräten steht aus.
 
 ## Mobile App für iOS und Android
 
@@ -142,7 +144,7 @@ MIT — see [LICENSE](LICENSE).
 See [docs/releases.md](docs/releases.md): **1.0.0** → **1.1.0** (responsive) → **1.1.1** (PWA) → **1.3.0** (AI coach).
 
 
-Die API, Web-App und Expo-App werden gemeinsam versioniert. Vor dem Upgrade PostgreSQL sichern und Migration 010 anwenden. Für den Chat müssen die Clients NDJSON verarbeiten.
+Die API, Web-App und Expo-App werden gemeinsam versioniert. Vor dem Upgrade PostgreSQL sichern und mit `alembic upgrade head` auf dem Testbranch bis 013 migrieren. Für den Chat müssen die Clients NDJSON verarbeiten.
 
 ## FitTrack auf Deutsch
 

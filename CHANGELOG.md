@@ -1,3 +1,10 @@
+## [Unreleased] – Testbranch mobile/device-test
+
+- 011 und 012 ergänzen optionale Plattformdaten an bestehenden Schritttagen. Die mobile App kann Apple Health, Health Connect und Bewegungssensoren lesen, offline puffern und importierte Tage löschen.
+- 013 ergänzt verschlüsselte Expo-Push-Abonnements. Zeitsteuerung und Einrichtung siehe [Betrieb](docs/operations.md).
+- Android ab API 26, Development-APK über GitHub Actions. Geräteprüfung und Store-Freigabe stehen aus.
+- PyJWT, Kontoprüfung bei API- und WebSocket-Zugriff, weniger sensible Logdaten und aktualisierte Web- und Expo-Abhängigkeiten. Neue CI-Prüfungen für Migrationen und Clients.
+
 ## [3.0.0] - 2026-12-22
 
 - Die Coach-API ersetzt Einzelantworten durch einen NDJSON-Stream mit kontogebundenem Verlauf. Web und mobile Clients gemeinsam aktualisieren.
