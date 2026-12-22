@@ -19,6 +19,10 @@ export function session(changed: (signed: boolean) => void) {
     Platform.OS === "web"
       ? { get: async () => null, store: async () => {}, clear: async () => {} }
       : {
+          device: async () =>
+            JSON.parse(
+              (await SecureStore.getItemAsync("push.subscription")) ?? "null",
+            )?.id,
           get: () => SecureStore.getItemAsync(key),
           store: (value) =>
             SecureStore.setItemAsync(key, value, {
@@ -26,6 +30,7 @@ export function session(changed: (signed: boolean) => void) {
             }),
           clear: async () => {
             await SecureStore.deleteItemAsync(key);
+            await SecureStore.deleteItemAsync("push.subscription");
             await (await import("./activity")).disconnect();
           },
         },

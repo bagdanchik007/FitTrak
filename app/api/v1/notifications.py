@@ -1,16 +1,43 @@
 """Derived in-app notifications from user training state."""
 
+import hashlib
 from datetime import date
 
 from fastapi import APIRouter
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 
+from app.application.services.push import cipher
 from app.core.dependencies import CurrentUserId, DbSession
 from app.domain.notification.services import sort_notifications
 from app.infrastructure.database.models.goal import GoalModel
+from app.infrastructure.database.models.push import PushDevice
 from app.infrastructure.database.models.workout import WorkoutModel
+from app.schemas.push import Subscription
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
+
+
+@router.put("/device")
+async def register(body: Subscription, user_id: CurrentUserId, db: DbSession):
+    fingerprint = hashlib.sha256(body.token.encode()).hexdigest()
+    values = {
+        "user_id": user_id,
+        "settings": body.model_dump(exclude={"token"}, mode="json"),
+        "encrypted": cipher().encrypt(body.token.encode()).decode(),
+    }
+    stmt = insert(PushDevice).values(fingerprint=fingerprint, **values)
+    await db.execute(stmt.on_conflict_do_update(index_elements=["fingerprint"], set_=values))
+    return {"id": fingerprint}
+
+
+@router.delete("/device/{fingerprint}", status_code=204)
+async def disable(fingerprint: str, user_id: CurrentUserId, db: DbSession):
+    await db.execute(
+        delete(PushDevice).where(
+            PushDevice.user_id == user_id, PushDevice.fingerprint == fingerprint
+        )
+    )
 
 
 @router.get("")

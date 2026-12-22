@@ -1,5 +1,6 @@
 export type Tokens = { access_token: string; refresh_token: string };
 export type Vault = {
+  device?: () => Promise<string | undefined>;
   get: () => Promise<string | null>;
   store: (s: string) => Promise<void>;
   clear: () => Promise<void>;
@@ -142,6 +143,16 @@ export class Client {
   }
   async logout() {
     const pair = this.pair;
+    if (pair && this.vault.device) {
+      const id = await this.vault.device().catch(() => undefined);
+      if (id)
+        await this.request(
+          "/notifications/device/" + id,
+          "DELETE",
+          undefined,
+          pair.access_token,
+        ).catch(() => {});
+    }
     this.generation++;
     this.pair = undefined;
     this.refreshing = undefined;

@@ -1,3 +1,4 @@
+from app.infrastructure.database.models.push import PushDevice
 from app.infrastructure.database.models.chat import Chat
 from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog  # noqa: F401
 from app.infrastructure.database.models.body_weight import BodyWeightModel
@@ -14,6 +15,7 @@ from app.infrastructure.database.models.user import UserModel
 from app.infrastructure.database.models.workout import WorkoutModel, WorkoutSetModel
 
 __all__ = [
+    "PushDevice",
     "Chat",
     "UserModel",
     "ExerciseModel",

@@ -45,6 +45,7 @@ class Settings(BaseSettings):
 
     # Server-side providers. Chat is disabled without credentials.
     openai_api_key: str | None = Field(default=None, repr=False)
+    expo_access_token: str | None = Field(default=None,repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
     gemini_model: str = "gemini-3.1-flash-lite"
 

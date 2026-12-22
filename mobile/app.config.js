@@ -10,6 +10,9 @@ module.exports = ({ config }) => {
     ...config,
     name: "FitTrack",
     slug: "fittrack-mobile",
+    extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
+      ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
+      : {},
     orientation: "default",
     userInterfaceStyle: "dark",
     backgroundColor: "#090f19",
@@ -38,6 +41,7 @@ module.exports = ({ config }) => {
       },
     },
     plugins: [
+      "expo-notifications",
       "expo-background-task",
       "react-native-health-connect",
       "./withHealth",

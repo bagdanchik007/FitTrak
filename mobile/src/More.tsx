@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+import { Push } from "./Push";
 import React, { useState } from "react";
 import {
   Button,
@@ -179,6 +181,7 @@ function Notes({ journal = false }) {
     [mood, feel] = useState("");
   return (
     <Page s={s}>
+      {!journal && Platform.OS !== "web" && <Push />}
       {journal && (
         <Card title="Neuer Eintrag">
           <Field
