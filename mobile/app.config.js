@@ -27,6 +27,9 @@ module.exports = ({ config }) => {
       },
     },
     android: {
+      ...(process.env.GOOGLE_SERVICES_JSON
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+        : {}),
       permissions: [
         "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.health.READ_STEPS",
