@@ -24,22 +24,13 @@ export function suggestWorkout(body: {
   });
 }
 
-export function askCoach(
-  message: string,
-  external = false,
-): Promise<{ reply: string; engine: string }> {
-  return apiFetch("/ai/coach", {
-    method: "POST",
-    body: JSON.stringify({ message, external }),
-  });
-}
-
 export type Insights = {
   training: string;
   steps: string;
   nutrition: string;
   recovery: string;
   external_available: boolean;
+  external_provider: string | null;
   wearable: { provider: string | null; connected: boolean };
 };
 export const fetchInsights = () => apiFetch<Insights>("/ai/insights");

@@ -2,6 +2,10 @@
 
 Base URL: `/api/v1`
 
+Die [mobile App](mobile-app.md) nutzt dieselben Endpunkte. Für den
+[Live-Handshake](live-session.md) ist eine Anmeldung mit Bearer-Header möglich.
+Die [Coach-API](ai-coach.md) meldet die verfügbare externe KI pro Server.
+
 ## Authentication
 
 | Method | Path | Description |

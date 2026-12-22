@@ -2,6 +2,9 @@
 
 ## Tagesprotokoll
 
+Ab Revision 009 ergänzt die [Lebensmittelsuche](open-food-facts.md) die
+manuelle Erfassung. Beide Eingabewege verwenden dieselben Mahlzeiten und Tageswerte.
+
 Migration 007 baut auf der lokalen Revision 006 auf. Vor dem Upgrade eine Sicherung
 erstellen. Die neuen Tabellen sind zunächst leer. GET /api/v1/daily/{YYYY-MM-DD}
 liefert die Daten des angemeldeten Kontos. PUT steps ersetzt die Tagessumme,

@@ -1,1 +1,1 @@
-"""AI coaching domain (rule-based + optional LLM)."""
+"""Training suggestions independent of conversational AI."""

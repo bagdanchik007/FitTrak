@@ -1,8 +1,19 @@
 # API und Ansichten
 
-Stand der lokalen OpenAPI-Beschreibung mit 131 HTTP-Operationen unter `/api/v1`. Zusätzlich überträgt `WS /ws/live-session` Sitzungsstatus, Übungswechsel, bestätigte Sätze und das Ende des Live-Trainings.
+Stand der lokalen OpenAPI-Beschreibung mit 134 HTTP-Operationen unter `/api/v1`. Zusätzlich überträgt `WS /ws/live-session` Sitzungsstatus, Übungswechsel, bestätigte Sätze und das Ende des Live-Trainings.
 
-Die API-Zuordnung beschreibt die Aufrufstellen. Der Lesetest mit dem Demo-Konto umfasst alle GET-Operationen. Schreibende und löschende Funktionen werden in einer getrennten Testdatenbank geprüft. Die Übersicht ist kein Nachweis eines manuellen Durchlaufs jeder möglichen Eingabe.
+Die API-Zuordnung beschreibt die Aufrufstellen. Die Lebensmittelintegration wird in einer getrennten Testdatenbank geprüft. Die Übersicht ist kein Nachweis eines manuellen Durchlaufs jeder möglichen Eingabe.
+
+## foods
+
+Die drei Endpunkte erfordern ein Zugriffstoken. Der Produktcache enthält nur öffentliche Daten.
+
+- GET `/foods/search?q=Haferflocken` liefert die Suchvorschau.
+- GET `/foods/barcode/{barcode}` liefert Produktdetails mit lokaler ID und Version.
+- GET `/foods/{food_id}` liefert das lokal gespeicherte Produkt per UUID.
+- POST `/daily/{day}/meals` akzeptiert auch food_id, version, quantity, quantity_unit,
+  meal_type und bei Bedarf confirmed. Die Antwort enthält den aktualisierten
+  Tagesbericht mit totals und remaining. [Erklärung](open-food-facts.md)
 
 ## daily
 
@@ -210,10 +221,12 @@ Live-Training · laufende Sitzung erkennen
 
 ## ai
 
-Coach und Übersicht · Hinweise, Vorschläge und Fragen, externe Übertragung nur nach Auswahl
+Coach und Übersicht · Nachrichten und jüngster Kontext gehen an den Anbieter, Fitnessdaten nur nach Auswahl. Siehe [KI-Chat](ai-coach.md).
 
 - POST `/ai/suggest-workout`
-- POST `/ai/coach`
+- POST `/ai/coach` (NDJSON-Stream)
+- GET `/ai/chats`
+- GET und DELETE `/ai/chats/{id}`
 - GET `/ai/insights`
 
 ## health

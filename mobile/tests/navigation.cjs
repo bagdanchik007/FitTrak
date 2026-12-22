@@ -1,0 +1,157 @@
+// Run against an isolated API after exporting with https://fittrack.test/api/v1.
+const { chromium } = require("../../frontend/node_modules/playwright-core");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const root = path.resolve(__dirname, "../dist/web");
+async function check() {
+  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const failures = [];
+  try {
+    for (const width of [320, 390, 768, 1200]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 820 },
+        hasTouch: true,
+      });
+      page.setDefaultTimeout(5000);
+      page.on("pageerror", (e) => failures.push(e.name));
+      await page.route("**/*", async (route) => {
+        const req = route.request(),
+          url = new URL(req.url());
+        if (url.hostname !== "fittrack.test") return route.abort();
+        if (url.pathname.startsWith("/api/v1/")) {
+          const action = url.pathname.slice(7);
+          if (
+            req.method() !== "GET" &&
+            !["/auth/login", "/auth/logout"].includes(action)
+          ) {
+            failures.push("Blocked " + action);
+            return route.abort();
+          }
+          const response = await route.fetch({
+            url: "http://127.0.0.1:8019" + url.pathname + url.search,
+            maxRedirects: 0,
+          });
+          if (!response.ok()) failures.push(action + " " + response.status());
+          return route.fulfill({ response });
+        }
+        const file = path.resolve(
+          root,
+          "." + (url.pathname === "/" ? "/index.html" : url.pathname),
+        );
+        if (
+          !file.startsWith(root + path.sep) ||
+          !require("node:fs").existsSync(file)
+        )
+          return route.abort();
+        return route.fulfill({ path: file });
+      });
+      const click = (name) =>
+        page.getByRole("button", { name, exact: true }).last().click();
+      const visible = (text) =>
+        page
+          .getByText(text, { exact: true })
+          .last()
+          .waitFor({ state: "visible" });
+      const verify = async () => {
+        await page.waitForTimeout(300);
+        assert.ok(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <= window.innerWidth &&
+              [...document.querySelectorAll("[role=button],input")].every(
+                (e) => {
+                  const r = e.getBoundingClientRect();
+                  return (
+                    !r.width ||
+                    r.left >= innerWidth ||
+                    r.right <= 0 ||
+                    r.right <= innerWidth + 1
+                  );
+                },
+              ),
+          ),
+          "Overflow " + width,
+        );
+        assert.deepEqual(failures, []);
+      };
+      const back = async () => {
+        await page
+          .locator('[aria-label$="back" i], [aria-label*="zurück" i]')
+          .last()
+          .click();
+        await page.waitForTimeout(300);
+      };
+      const visit = async (name, text) => {
+        await click(name);
+        if (text) await visible(text);
+        await verify();
+      };
+      try {
+        await page.goto("https://fittrack.test/");
+        await click("Neues Konto erstellen");
+        await visible("Konto erstellen");
+        await click("Zur Anmeldung");
+        await page
+          .getByLabel("E-Mail", { exact: true })
+          .fill(process.env.FT_TEST_MAIL);
+        await page
+          .getByLabel("Passwort", { exact: true })
+          .fill(process.env.FT_TEST_PASS);
+        await click("Anmelden");
+        await visible("Wochenbericht");
+        await verify();
+        await visit("Ernährung", "Deine Tageswerte");
+        await click("Manuell");
+        await visible("Mahlzeit speichern");
+        await back();
+        await visit("Schritte", "Schritte speichern");
+        await back();
+        await visit("Training", "Training erfassen");
+        for (const [name, text] of [
+          ["Training erfassen", "Neue Einheit"],
+          ["Übungen"],
+          ["Pläne", "Trainingsplan erstellen"],
+          ["Live"],
+        ]) {
+          await visit(name, text);
+          await back();
+        }
+        await back();
+        for (const name of [
+          "Fortschritt",
+          "Ziele",
+          "Tagebuch",
+          "Körpergewicht",
+          "Hinweise",
+          "Coach",
+        ]) {
+          await visit(name);
+          if (name === "Coach") {
+            await page.getByLabel("Nachricht").fill("Test");
+            await visible("Senden");
+          }
+          await back();
+        }
+        await visit("Profil", "Fitnessuhr");
+        await click("Abmelden");
+        await visible("Willkommen zurück");
+        console.log(width, "OK");
+      } catch (e) {
+        console.error(
+          failures,
+          e.message.split("\n")[0],
+          await page.getByRole("heading").allTextContents(),
+        );
+        throw Error("Navigation " + width);
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+check().catch((e) => {
+  console.error(e.message);
+  process.exitCode = 1;
+});

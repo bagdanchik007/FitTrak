@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Category, FoodSearch } from "../components/FoodSearch";
 import { FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -28,7 +29,15 @@ export type Report = {
   distance: number | null;
   log: { steps: number; stride_cm: number } | null;
   totals: Nutrients;
-  meals: (Nutrients & { id: string; name: string })[];
+  remaining: number | null;
+  meals: (Nutrients & {
+    id: string;
+    name: string;
+    food_id: string | null;
+    quantity: number | null;
+    quantity_unit: string | null;
+    meal_type: string | null;
+  })[];
 };
 const keys = Object.keys(labels) as (keyof Nutrients)[];
 const num = (n: number) => n.toLocaleString("de-DE");
@@ -120,11 +129,14 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
     if (form)
       new FormData(form).forEach(
         (value, k) =>
-          (body[k] = ["name", "sex", "activity"].includes(k)
-            ? String(value)
-            : value === ""
-              ? null
-              : Number(value)),
+          (body[k] =
+            k === "meal_type"
+              ? String(value) || null
+              : ["name", "sex", "activity"].includes(k)
+                ? String(value)
+                : value === ""
+                  ? null
+                  : Number(value)),
       );
     wait(true);
     fail("");
@@ -240,7 +252,10 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               ))}
             </div>
             <p className="muted">
-              Aus manuellen Einträgen ·{" "}
+              {data.remaining != null &&
+                (data.remaining < 0
+                  ? num(-data.remaining) + " kcal über dem Ziel · "
+                  : num(data.remaining) + " kcal übrig · ")}
               {p?.kcal
                 ? "Kalorienziel selbst gewählt"
                 : p
@@ -248,8 +263,19 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                   : "Tagesziele unten einrichten"}
             </p>
           </section>
+          <FoodSearch
+            url={url}
+            busy={busy}
+            wait={wait}
+            saved={(r) => {
+              set(r);
+              say("");
+              fail("");
+            }}
+          />
           <form className="panel" onSubmit={(e) => save("meals", e)}>
-            <h2>Mahlzeit eintragen</h2>
+            <h2>Mahlzeit manuell eintragen</h2>
+            <Category optional />
             <label>
               Bezeichnung
               <input
@@ -289,6 +315,15 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                 <strong>
                   {m.name} · {num(m.kcal)} kcal
                 </strong>
+                <p className="muted">
+                  {m.meal_type && m.meal_type + " · "}
+                  {m.food_id && m.quantity
+                    ? num(m.quantity) +
+                      " " +
+                      m.quantity_unit +
+                      " · Open Food Facts"
+                    : "Manuell"}
+                </p>
                 <p className="muted">
                   {num(m.protein)} g Eiweiß · {num(m.carbs)} g Kohlenhydrate ·{" "}
                   {num(m.fat)} g Fett

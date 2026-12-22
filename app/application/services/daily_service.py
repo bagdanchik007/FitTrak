@@ -25,11 +25,15 @@ async def report(db, user_id, day):
             .order_by(MealModel.id)
         )
     ).all()
+    totals = nutrients(meals)
+    estimate = maintenance(p.weight, p.height, p.age, p.sex, p.activity) if p else None
+    goal = (p.kcal or estimate) if p else None
     return DailyReport(
         profile=p,
         log=log,
         meals=meals,
-        totals=nutrients(meals),
-        estimate=maintenance(p.weight, p.height, p.age, p.sex, p.activity) if p else None,
+        totals=totals,
+        remaining=goal - totals["kcal"] if goal else None,
+        estimate=estimate,
         distance=distance_km_from_steps(**log.model_dump()) if log else None,
     )

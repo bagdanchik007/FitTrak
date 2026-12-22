@@ -1,11 +1,3 @@
-"""AI coach application service — rules always; optional OpenAI if configured."""
-
-from __future__ import annotations
-
-import json
-import logging
-import urllib.error
-import urllib.request
 from datetime import date, timedelta
 
 from sqlalchemy import select
@@ -15,18 +7,13 @@ from app.application.services.daily_service import report
 from app.application.services.recovery_hint_service import recovery_hint
 from app.application.services.summary_service import goal_for_week
 from app.core.config import get_settings
-from app.domain.ai.prompt_safety import sanitize_coach_message
 from app.domain.ai.services import (
-    coach_reply,
     infer_focuses_from_titles,
-    personal_reply,
     suggest_focus,
     suggest_session,
 )
 from app.infrastructure.database.models.workout import WorkoutModel
 from app.schemas.coach import Insights
-
-logger = logging.getLogger("fittrack.ai")
 
 
 def build_workout_suggestion(
@@ -44,53 +31,6 @@ def build_workout_suggestion(
     session["based_on_history"] = bool(recent_titles or recent_focuses)
     session["inferred_recent_focuses"] = focuses[:5]
     return session
-
-
-def answer_coach(message: str, insights=None, external=True) -> dict:
-    settings = get_settings()
-    api_key = getattr(settings, "openai_api_key", None)
-    if api_key and external:
-        try:
-            safe = sanitize_coach_message(message)
-            text = _openai_chat(api_key, safe)
-            if not text:
-                raise ValueError("Leere Antwort")
-            return {"reply": text, "engine": "openai"}
-        except Exception:
-            logger.exception("openai_coach_failed")
-    safe = sanitize_coach_message(message)
-    return {
-        "reply": personal_reply(safe, insights) if insights else coach_reply(safe),
-        "engine": "rules",
-    }
-
-
-def _openai_chat(api_key: str, message: str) -> str:
-    body = json.dumps(
-        {
-            "model": "gpt-4o-mini",
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are FitTrack coach. Short, practical fitness advice. "
-                        "No medical diagnosis. Antworte auf Deutsch."
-                    ),
-                },
-                {"role": "user", "content": message[:2000]},
-            ],
-            "max_tokens": 300,
-        }
-    ).encode()
-    req = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions",
-        data=body,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode())
-    return data["choices"][0]["message"]["content"].strip()
 
 
 async def personal_insights(db, user_id):
@@ -140,11 +80,20 @@ async def personal_insights(db, user_id):
             nutrition += f" bei einem Ziel von {daily.profile.kcal or daily.estimate} kcal und {daily.profile.protein} g Eiweiß."
         else:
             nutrition += ". Lege unter Ernährung deine Tagesziele fest."
+    settings = get_settings()
+    provider = (
+        "Google Gemini"
+        if settings.gemini_api_key
+        else "OpenAI"
+        if settings.openai_api_key
+        else None
+    )
     return Insights(
         training=training,
         recovery=recovery,
         steps=steps,
         nutrition=nutrition,
-        external_available=bool(get_settings().openai_api_key),
+        external_available=bool(provider),
+        external_provider=provider,
         wearable=await wearable_status(user_id),
     )

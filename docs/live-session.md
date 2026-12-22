@@ -2,7 +2,10 @@
 
 ## Endpoint
 
-`WS /api/v1/ws/live-session?token=<access_jwt>`
+Die native App verwendet `WS /api/v1/ws/live-session` mit
+`Authorization: Bearer <access_jwt>` im Handshake. Für bestehende Browser
+bleibt der Parameter `token` verfügbar. In Produktion WSS einsetzen,
+Header weiterleiten und Zugangsdaten sowie Querystrings aus Logs entfernen.
 
 ## Client events (JSON)
 

@@ -1,3 +1,9 @@
+## [3.0.0] - 2026-12-22
+
+- Die Coach-API ersetzt Einzelantworten durch einen NDJSON-Stream mit kontogebundenem Verlauf. Web und mobile Clients gemeinsam aktualisieren.
+- Ernährungstagebuch mit Open Food Facts und Barcode-Scanner, Training, Fortschrittsberichte und Expo-Client für Android und iOS.
+- PostgreSQL sichern und `alembic upgrade head` bis 010 ausführen. Für KI-Antworten einen serverseitigen Anbieter konfigurieren. Keine signierten Geräte-Builds enthalten.
+
 ## [2.4.0] - 2026-11-19
 
 ### Added

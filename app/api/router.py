@@ -1,20 +1,21 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
-    daily,
-    ai,
-    live,
-    notifications,
     activity,
+    ai,
     auth,
     body_weights,
+    daily,
     exercises,
     favorites,
+    foods,
     goals,
     health,
     health_calc,
     journal,
+    live,
     meta,
+    notifications,
     preferences,
     progress,
     stats,
@@ -28,6 +29,7 @@ from app.api.v1 import (
 api_router = APIRouter()
 
 api_router.include_router(daily.router)
+api_router.include_router(foods.router)
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(exercises.router)

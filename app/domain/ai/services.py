@@ -46,25 +46,6 @@ def suggest_session(*, focus: str, experience: str = "intermediate") -> dict:
     }
 
 
-def coach_reply(message: str) -> str:
-    text = (message or "").lower()
-    if any(w in text for w in ("sore", "pain", "verletz", "schmerz")):
-        return (
-            "If you feel sharp pain, stop and consider professional advice. "
-            "Mild soreness is common—prefer light movement and sleep. This is not medical advice."
-        )
-    if any(w in text for w in ("bulk", "masse", "gain")):
-        return "For muscle gain: progressive overload, protein ~1.6–2.2 g/kg, and a small calorie surplus help most people."
-    if any(w in text for w in ("cut", "abnehmen", "fat")):
-        return "For fat loss: a moderate calorie deficit, keep protein high, and maintain 2–4 strength sessions per week."
-    if any(w in text for w in ("beginner", "anfänger", "start")):
-        return "Start with full-body 3x/week, learn squat/hinge/push/pull patterns, and add weight slowly."
-    return (
-        "Focus on consistency: 3–5 sessions weekly, log your lifts, and progress one variable at a time "
-        "(load, reps, or sets). Ask about push, pull, legs, recovery, or goals for a tighter tip."
-    )
-
-
 KEYWORDS = {
     "push": (
         "drück",
@@ -112,26 +93,3 @@ def infer_focuses_from_titles(titles: list[str], *, limit: int = 5) -> list[str]
         if len(found) >= limit:
             break
     return found
-
-
-def personal_reply(message, insights):
-    text = message.casefold()
-    if any(w in text for w in ("schmerz", "verletz", "pain")):
-        return "Bei Schmerzen das Training unterbrechen und fachlich abklären lassen. Ich kann keine Diagnose stellen."
-    if "schritt" in text or "distanz" in text:
-        return insights.steps
-    if any(w in text for w in ("kalor", "essen", "ernähr", "makro", "eiweiß", "abnehm")):
-        return insights.nutrition
-    if any(w in text for w in ("pause", "erholung", "müde", "muskelkater")):
-        return insights.recovery
-    if "anfäng" in text or "start" in text:
-        return (
-            "Wähle in der Trainingsplanung den Einstieg. Übe zuerst die Bewegung und protokolliere jeden Satz. "
-            + insights.training
-        )
-    if any(w in text for w in ("kraft", "steig", "muskel", "gewicht")):
-        return (
-            "Vergleiche die letzten beiden Trainingstage derselben Übung unter Trainingspläne. Erhöhe nur eine Größe auf einmal. "
-            + insights.recovery
-        )
-    return insights.training + " " + insights.recovery

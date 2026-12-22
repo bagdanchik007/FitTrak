@@ -1,0 +1,242 @@
+.coach {
+  --bg: #0c1424;
+  --surface: #172338;
+  --line: #2c3c53;
+  --ink: #f1f5f9;
+  --dim: #b3c2d7;
+  --mint: #64e5c4;
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 175px);
+  min-height: 470px;
+  max-width: 980px;
+  margin: auto;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.coach.day {
+  --bg: #f8fafc;
+  --surface: white;
+  --line: #cbd5e1;
+  --ink: #122036;
+  --dim: #485e73;
+  --mint: #04745b;
+  color-scheme: light;
+}
+.coach :is(header, nav, h1, button, form, .actions, article > strong, label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coach :is(header, nav, footer) {
+  padding: 4px clamp(10px, 3vw, 26px);
+}
+.coach header {
+  padding-top: 10px;
+  flex-wrap: wrap;
+}
+.coach h1 {
+  font-weight: 800;
+  margin-right: auto;
+  font-size: 17px;
+}
+.coach svg {
+  flex-shrink: 0;
+  color: var(--mint);
+}
+.coach button {
+  min-height: 42px;
+  padding: 6px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.coach button:hover,
+.coach .welcome button:hover {
+  background: var(--line);
+}
+.coach button:disabled {
+  opacity: 0.52;
+}
+.coach nav {
+  border-bottom: 1px solid var(--line);
+}
+.coach select {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--dim);
+  height: 40px;
+}
+.coach .conversation {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px clamp(12px, 4vw, 48px);
+}
+.coach .welcome {
+  margin: clamp(0px, 5vh, 68px) auto;
+  text-align: center;
+  max-width: 700px;
+}
+.coach .welcome > svg {
+  margin: auto;
+}
+.coach h2 {
+  font-weight: 800;
+  font-size: clamp(21px, 3vw, 32px);
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+.coach .welcome p,
+.coach small,
+.coach label,
+.coach .actions,
+.coach .thinking {
+  color: var(--dim);
+}
+.coach .welcome > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 24px;
+}
+.coach .welcome button {
+  background: var(--surface);
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 16px;
+}
+.coach article {
+  max-width: 740px;
+  margin: 0 auto 18px;
+  overflow-wrap: anywhere;
+}
+.coach article.user {
+  width: fit-content;
+  max-width: 88%;
+  margin-right: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px 20px 4px 20px;
+  padding: 12px 18px;
+  white-space: pre-wrap;
+}
+.coach article :is(h1, h2, h3, h4) {
+  font-size: 1.15em;
+  font-weight: 750;
+  margin: 12px 0;
+}
+.coach article :is(p, ul, ol) {
+  margin: 10px 0;
+}
+.coach ul,
+.coach ol {
+  list-style: disc;
+  padding-left: 22px;
+}
+.coach ol {
+  list-style: decimal;
+}
+.coach .scrolltable,
+.coach pre {
+  overflow: auto;
+}
+.coach :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 8px;
+  min-width: 92px;
+}
+.coach th {
+  background: var(--surface);
+}
+.coach .actions {
+  flex-wrap: wrap;
+}
+.coach .thinking span {
+  color: var(--mint);
+  animation: pulse 1s infinite alternate;
+  letter-spacing: 4px;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.coach footer {
+  padding-bottom: 10px;
+  background: var(--bg);
+}
+.coach label,
+.coach small {
+  font-size: 12px;
+  margin: 6px 0;
+  display: block;
+}
+.coach input {
+  accent-color: var(--mint);
+}
+.coach form {
+  background: var(--surface);
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+.coach form:focus-within {
+  border-color: var(--mint);
+}
+.coach textarea {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  resize: none;
+  outline: none;
+  font-size: 16px;
+  padding: 3px;
+}
+.coach form button {
+  background: #64e5c4 !important;
+  width: 44px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.coach form svg {
+  color: #08241c;
+}
+.coach [role="alert"] {
+  color: var(--ink);
+  font-weight: bold;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .coach {
+    height: calc(100dvh - 170px);
+    border-radius: 15px;
+  }
+  .coach h1 {
+    font-size: 14px;
+  }
+  .coach header {
+    gap: 0;
+  }
+  .coach header button {
+    font-size: 12px;
+  }
+  .coach .welcome {
+    margin: 0 auto;
+  }
+  .coach small {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+}

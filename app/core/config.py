@@ -43,8 +43,10 @@ class Settings(BaseSettings):
     smtp_from: str = "noreply@fittrack.local"
     smtp_tls: bool = True
 
-    # Optional OpenAI for AI coach (empty = rule engine)
-    openai_api_key: str | None = None
+    # Server-side providers. Chat is disabled without credentials.
+    openai_api_key: str | None = Field(default=None, repr=False)
+    gemini_api_key: str | None = Field(default=None, repr=False)
+    gemini_model: str = "gemini-3.1-flash-lite"
 
     @field_validator("cors_origins", mode="before")
     @classmethod

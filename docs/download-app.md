@@ -1,5 +1,7 @@
 # Mobile Web-App
 
+Die separate [Expo-App für iOS und Android](mobile-app.md) hat einen eigenen Build-Ablauf.
+
 Geprüft ist die responsive Website im Desktopbrowser mit verschiedenen
 Fensterbreiten. Eine native iOS- oder Android-Version und eine Installation
 auf physischen Geräten wurden nicht geprüft.

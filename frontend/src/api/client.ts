@@ -74,10 +74,26 @@ export async function apiFetch<T>(
       422: "Bitte überprüfe die Eingaben und zulässigen Werte.",
       429: "Zu viele Anfragen. Bitte warte einen Moment.",
     };
+    if (path === "/ai/coach") {
+      errors[409] = "Verlauf geändert. Bitte neu laden.";
+      errors[503] = "KI nicht konfiguriert.";
+    }
+    if (path.startsWith("/foods/")) {
+      errors[404] =
+        "Produkt nicht gefunden. Prüfe den Barcode oder suche nach dem Namen.";
+      errors[503] =
+        "Open Food Facts ist gerade nicht erreichbar oder liefert unvollständige Produktdaten. Bitte versuche es später erneut.";
+    }
+    if (path.endsWith("/meals")) {
+      errors[409] =
+        "Die Produktdaten haben sich geändert. Bitte wähle das Produkt erneut aus.";
+      errors[422] = "Bitte prüfe die Menge, die Nährwerte und die Einheit.";
+    }
     throw new Error(
       errors[res.status] ?? "Anfrage fehlgeschlagen. Bitte versuche es erneut.",
     );
   }
+  if (path === "/ai/coach") return res as T;
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

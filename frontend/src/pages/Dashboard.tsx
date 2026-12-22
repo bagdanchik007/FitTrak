@@ -290,11 +290,11 @@ function Overview() {
           hint={
             !day.meals.length
               ? "Mahlzeit eintragen"
-              : day.profile?.kcal
-                ? "kcal · eigenes Ziel"
-                : day.estimate
-                  ? "kcal · Ziel geschätzt"
-                  : "kcal · manuell"
+              : day.remaining == null
+                ? "kcal erfasst"
+                : fmt(Math.abs(day.remaining)) +
+                  (day.remaining < 0 ? " kcal über Ziel" : " kcal übrig") +
+                  (day.profile?.kcal ? "" : " · geschätzt")
           }
         />
         <Target
@@ -307,6 +307,20 @@ function Overview() {
           hint="Ziel für sieben Tage"
         />
       </div>
+      {!!day.meals.length && (
+        <Link
+          className="row rounded-xl border border-slate-800 p-3 text-sm"
+          to="/nutrition"
+        >
+          <strong>Makros heute →</strong>
+          {(["protein", "carbs", "fat"] as const).map((k, i) => (
+            <span key={k}>
+              {["Eiweiß", "Kohlenhydrate", "Fett"][i]} · {fmt(day.totals[k])}
+              {day.profile?.[k] ? " / " + fmt(day.profile[k]!) : ""} g
+            </span>
+          ))}
+        </Link>
+      )}
       <div className="grid gap-4 md:grid-cols-5">
         <section className="panel md:col-span-3">
           <div className="row">

@@ -1,215 +1,275 @@
-import { de } from "../api/exercises";
-import { terms, fetchInsights, type Insights } from "../api/ai";
-import { FormEvent, useEffect, useState } from "react";
-import { ErrorBanner } from "../components/ErrorBanner";
-import { LoadingBlock } from "../components/LoadingBlock";
-import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Markdown from "react-markdown";
+import gfm from "remark-gfm";
+import {
+  ArrowUp,
+  Copy,
+  Check,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Sparkles,
+  Moon,
+  Sun,
+  Utensils,
+  Dumbbell,
+  Leaf,
+  History,
+} from "lucide-react";
 import { Navigate } from "react-router-dom";
-import { askCoach, suggestWorkout, type WorkoutSuggestion } from "../api/ai";
 import { isAuthenticated } from "../lib/auth";
+import { apiFetch } from "../api/client";
+import { ChatSession } from "../api/chat";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { TrainingTools } from "./TrainingTools";
+import "./coach.css";
 
-export function Coach() {
-  useDocumentTitle("Coach");
-  const [info, setInfo] = useState<Insights>();
-  const [focus, choose] = useState("");
-  const [experience, level] = useState("intermediate");
-  const [external, allow] = useState(false);
-  const [suggestion, setSuggestion] = useState<WorkoutSuggestion | null>(null);
-  const [message, setMessage] = useState("");
-  const [reply, setReply] = useState<string | null>(null);
-  const [requested, remember] = useState(false);
-  const [engine, setEngine] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated())
-      fetchInsights()
-        .then(setInfo)
-        .catch(() =>
-          setError("Persönliche Hinweise konnten nicht geladen werden."),
-        );
-  }, []);
-  if (!isAuthenticated()) return <Navigate to="/login" replace />;
-
-  async function onSuggest() {
-    setError(null);
-    setLoading(true);
-    try {
-      const s = await suggestWorkout({ experience, focus: focus || undefined });
-      setSuggestion(s);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Vorschlag nicht verfügbar");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function onCoach(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const r = await askCoach(message, external);
-      setReply(r.reply);
-      remember(external);
-      setEngine(r.engine);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Antwort nicht verfügbar");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+function CopyText({ text }: { text: string }) {
+  const [status, set] = useState("");
   return (
-    <div className="space-y-6 max-w-2xl">
-      <div>
-        <h1 className="text-2xl font-bold">KI-Coach</h1>
-        <p className="text-sm text-slate-400">
-          Der lokale Coach beantwortet Fragen mit festen Regeln und deinen
-          Einträgen. Er gibt Orientierung und stellt keine Diagnosen.
-        </p>
-      </div>
-
-      {info ? (
-        <section className="panel">
-          <h2>Deine Hinweise für heute</h2>
-          {[info.training, info.recovery, info.steps, info.nutrition].map(
-            (x) => (
-              <p className="text-sm text-slate-300" key={x}>
-                {x}
-              </p>
-            ),
+    <button
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          set("Kopiert");
+        } catch {
+          set("Bitte Text manuell auswählen");
+        }
+        setTimeout(() => set(""), 2200);
+      }}
+    >
+      {status ? <Check size={15} /> : <Copy size={15} />}
+      {status || "Kopieren"}
+    </button>
+  );
+}
+export function Coach() {
+  useDocumentTitle("FitTrack · KI-Coach");
+  const [session] = useState(
+    () =>
+      new ChatSession(
+        (path, method) => apiFetch(path, { method }),
+        (body) =>
+          apiFetch<Response>("/ai/coach", {
+            method: "POST",
+            body: JSON.stringify(body),
+          }),
+      ),
+  );
+  const s = useSyncExternalStore(session.subscribe, session.snapshot);
+  const [light, toggle] = useState(
+    () => matchMedia("(prefers-color-scheme: light)").matches,
+  );
+  const feed = useRef<HTMLDivElement>(null),
+    field = useRef<HTMLTextAreaElement>(null);
+  const messages = s.chat?.messages ?? [];
+  const signed = isAuthenticated();
+  useEffect(() => {
+    if (signed) void session.load();
+  }, [session, signed]);
+  useEffect(() => {
+    const el = feed.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [s.chat, s.pending]);
+  if (!signed) return <Navigate to="/login" replace />;
+  const full = messages.length >= 200;
+  return (
+    <>
+      <section className={"coach " + (light ? "day" : "")} aria-label="KI-Chat">
+        <header>
+          <h1>
+            <Sparkles size={20} /> FitTrack Coach
+          </h1>
+          <button
+            aria-label="Farbschema wechseln"
+            onClick={() => toggle(!light)}
+          >
+            {light ? <Moon /> : <Sun />}
+          </button>
+          <button disabled={s.busy} onClick={() => session.open("")}>
+            <Plus size={18} /> Neuer Chat
+          </button>
+        </header>
+        <nav>
+          <History size={17} />
+          <select
+            aria-label="Gespeicherte Chats"
+            disabled={s.busy}
+            value={s.chat?.id ?? ""}
+            onChange={(e) => session.open(e.target.value)}
+          >
+            <option value="">Chatverlauf</option>
+            {s.list.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+          {s.chat?.id && (
+            <button
+              disabled={s.busy}
+              aria-label="Chat löschen"
+              onClick={() => {
+                if (confirm("Diesen Chat endgültig löschen?"))
+                  void session.remove();
+              }}
+            >
+              <Trash2 size={17} />
+            </button>
           )}
-        </section>
-      ) : (
-        !error && <LoadingBlock label="Hinweise werden geladen …" />
-      )}
-      {loading && <LoadingBlock label="Antwort wird vorbereitet …" />}
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
-      )}
-
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-        <h2 className="font-medium">Trainingsvorschlag</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="muted">
-            Erfahrung
-            <select
-              disabled={loading}
-              className="field"
-              value={experience}
-              onChange={(e) => {
-                level(e.target.value);
-                setSuggestion(null);
-              }}
-            >
-              <option value="beginner">Einstieg</option>
-              <option value="intermediate">Mit Erfahrung</option>
-              <option value="advanced">Fortgeschritten</option>
-            </select>
-          </label>
-          <label className="muted">
-            Schwerpunkt
-            <select
-              className="field"
-              disabled={loading}
-              value={focus}
-              onChange={(e) => {
-                choose(e.target.value);
-                setSuggestion(null);
-              }}
-            >
-              <option value="">Automatisch</option>
-              {["push", "pull", "legs", "upper", "full_body"].map((key) => (
-                <option key={key} value={key}>
-                  {terms[key]}
-                </option>
-              ))}
-            </select>
-          </label>
+        </nav>
+        <div className="conversation" ref={feed} role="log" aria-busy={s.busy}>
+          {!messages.length && (
+            <div className="welcome">
+              <Sparkles size={34} />
+              <h2>Was hast du heute vor?</h2>
+              <p>
+                Plane dein Training, finde neue Rezepte oder frag einfach
+                drauflos.
+              </p>
+              <div>
+                {[
+                  [Utensils, "Ein schnelles Abendessen mit 35 g Eiweiß"],
+                  [Dumbbell, "Erstelle einen Trainingsplan für drei Tage"],
+                  [Leaf, "Wie decke ich meinen Eisenbedarf?"],
+                ].map(([Icon, label]) => (
+                  <button
+                    key={String(label)}
+                    disabled={s.busy}
+                    onClick={() => {
+                      session.change({ draft: String(label) });
+                      field.current?.focus();
+                    }}
+                  >
+                    <Icon size={20} />
+                    {String(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <article key={i} className={m.role}>
+              {m.role === "user" ? (
+                m.content
+              ) : (
+                <>
+                  <strong>
+                    <Sparkles size={16} /> FitTrack
+                  </strong>
+                  <Markdown
+                    remarkPlugins={[gfm]}
+                    skipHtml
+                    components={{
+                      img: () => null,
+                      a: ({ children }) => <span>{children}</span>,
+                      table: ({ children }) => (
+                        <div className="scrolltable">
+                          <table>{children}</table>
+                        </div>
+                      ),
+                    }}
+                  >
+                    {m.content}
+                  </Markdown>
+                  <div className="actions">
+                    <CopyText text={m.content} />
+                    {i === messages.length - 1 && !s.busy && (
+                      <button
+                        disabled={!s.provider}
+                        onClick={() => session.send(true)}
+                      >
+                        <RefreshCw size={15} /> Neu generieren
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </article>
+          ))}
+          {s.busy && (
+            <div className="thinking" role="status">
+              {s.pending ? "Antwort entsteht" : "Lade Chat"} <span>•••</span>
+            </div>
+          )}
         </div>
-        <button
-          type="button"
-          disabled={loading}
-          onClick={onSuggest}
-          className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium hover:bg-brand-700 disabled:opacity-50 touch-target"
-        >
-          Nächstes Training vorschlagen
-        </button>
-        {suggestion && (
-          <div className="text-sm space-y-2">
-            <p>
-              Schwerpunkt ·{" "}
-              <span className="text-brand-500">{terms[suggestion.focus]}</span>{" "}
-              · lokaler Vorschlag
+        <footer>
+          {s.error && (
+            <p role="alert">
+              {s.error}{" "}
+              <button
+                disabled={s.busy}
+                onClick={() =>
+                  s.chat?.id ? session.open(s.chat.id) : session.load()
+                }
+              >
+                Neu laden
+              </button>
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-slate-300">
-              {suggestion.exercises.map((ex) => (
-                <li key={terms[ex.name] ?? de(ex.name)}>
-                  {terms[ex.name] ?? de(ex.name)} — {ex.sets}×{ex.reps} (
-                  {ex.rest_seconds} s Pause)
-                </li>
-              ))}
-            </ul>
-            <p className="text-slate-500 text-xs">
-              {focus
-                ? "Dein gewählter Schwerpunkt."
-                : "Automatische Auswahl anhand erkennbarer Trainingstitel, sonst nach fester Reihenfolge."}{" "}
-              Plane ein bis zwei Wiederholungen Reserve ein.
+          )}
+          {!s.provider && !s.busy && !s.error && (
+            <p role="status">
+              KI nicht eingerichtet. API-Schlüssel im Backend hinterlegen.
             </p>
-          </div>
-        )}
-      </div>
-
-      <form
-        onSubmit={onCoach}
-        className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3"
-      >
-        <h2 className="font-medium">Frage an den Coach</h2>
-        {info?.external_available ? (
-          <label className="block text-sm">
+          )}
+          {full && <p>Chat voll. Bitte einen neuen Chat starten.</p>}
+          <label>
             <input
               type="checkbox"
-              checked={external}
-              onChange={(e) => allow(e.target.checked)}
+              checked={s.fitness}
+              disabled={s.busy}
+              onChange={(e) => session.change({ fitness: e.target.checked })}
             />{" "}
-            Frage an OpenAI senden. Nur der Fragetext wird übertragen.
+            Einmal Tagesziele, Mahlzeiten, Aktivität und Gewicht teilen
           </label>
-        ) : (
-          <p className="text-sm text-slate-400">
-            Lokaler Modus · keine externe KI aktiv
-          </p>
-        )}
-        <textarea
-          maxLength={2000}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-          rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Wie stehe ich beim Wochenziel?"
-          required
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg border border-slate-600 px-4 py-2.5 text-sm hover:bg-slate-800 disabled:opacity-50"
-        >
-          Senden
-        </button>
-        {reply && (
-          <div className="text-sm text-slate-300 border-t border-slate-800 pt-3">
-            <p className="text-xs text-slate-500 mb-1">
-              {engine === "openai"
-                ? "OpenAI"
-                : requested
-                  ? "Lokale Regeln · externe Antwort nicht verfügbar"
-                  : "Lokale Regeln"}
-            </p>
-            <p>{reply}</p>
-          </div>
-        )}
-      </form>
-    </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void session.send();
+            }}
+          >
+            <textarea
+              ref={field}
+              maxLength={2000}
+              rows={2}
+              placeholder="Nachricht an FitTrack …"
+              aria-label="Nachricht"
+              disabled={s.busy || full}
+              value={s.draft}
+              onChange={(e) => session.change({ draft: e.target.value })}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  matchMedia("(pointer:fine)").matches
+                ) {
+                  e.preventDefault();
+                  if (!full) void session.send();
+                }
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!s.provider || s.busy || !s.draft.trim() || full}
+              aria-label="Senden"
+            >
+              <ArrowUp />
+            </button>
+          </form>
+          <small>
+            {s.provider || "KI"} erhält die Nachricht und den jüngsten Verlauf,
+            auch zuvor geteilte Angaben. Google kann kostenlose Anfragen zur
+            Verbesserung nutzen. Keine Diagnosen.
+          </small>
+        </footer>
+      </section>
+      <details className="my-4">
+        <summary className="cursor-pointer py-3">
+          Tageswerte und Trainingsvorschlag
+        </summary>
+        <TrainingTools />
+      </details>
+    </>
   );
 }

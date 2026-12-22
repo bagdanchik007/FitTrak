@@ -1,10 +1,16 @@
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, JSON, String
+from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.infrastructure.database.base import Base, UUIDPrimaryKeyMixin
+from app.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+
+class FoodModel(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "foods"
+    barcode: Mapped[str] = mapped_column(String(14), unique=True)
+    product: Mapped[dict] = mapped_column(JSON)
 
 
 class DailyProfile(Base):
@@ -34,3 +40,7 @@ class MealModel(Base, UUIDPrimaryKeyMixin):
     protein: Mapped[float]
     carbs: Mapped[float]
     fat: Mapped[float]
+    food_id: Mapped[UUID | None] = mapped_column(ForeignKey("foods.id"))
+    quantity: Mapped[float | None]
+    quantity_unit: Mapped[str | None] = mapped_column(String(2))
+    meal_type: Mapped[str | None] = mapped_column(String(12))

@@ -1,0 +1,322 @@
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import {
+  Alert,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  useColorScheme,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { marked } from "marked";
+import { setStringAsync } from "expo-clipboard";
+import { ChatSession } from "../../frontend/src/api/chat";
+import { useApi } from "./ui";
+
+function Answer({ text, color }: { text: string; color: string }) {
+  const style = { color, fontSize: 16, lineHeight: 24 };
+  const clean = (s: string) => s.replace(/\*\*(.*?)\*\*/g, "$1");
+  return (
+    <>
+      {marked.lexer(text).map((token, i) => {
+        if (token.type === "space") return null;
+        if (token.type === "table")
+          return (
+            <ScrollView horizontal key={i}>
+              <View>
+                {[token.header, ...token.rows].map((row, r) => (
+                  <View key={r} style={{ flexDirection: "row" }}>
+                    {row.map((cell: { text: string }, c: number) => (
+                      <Text
+                        key={c}
+                        selectable
+                        style={{
+                          ...style,
+                          width: 142,
+                          borderColor: "#78879a",
+                          borderWidth: 0.5,
+                          padding: 7,
+                          fontWeight: r ? "400" : "700",
+                        }}
+                      >
+                        {clean(cell.text)}
+                      </Text>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            </ScrollView>
+          );
+        if (token.type === "list")
+          return (
+            <View key={i}>
+              {token.items.map((item: { text: string }, k: number) => (
+                <Text selectable style={style} key={k}>
+                  {token.ordered ? k + 1 + ". " : "• "}
+                  {clean(item.text)}
+                </Text>
+              ))}
+            </View>
+          );
+        const heading = token.type === "heading";
+        return (
+          <Text
+            selectable
+            key={i}
+            style={{
+              ...style,
+              fontWeight: heading ? "700" : "400",
+              fontSize: heading ? 20 : 16,
+            }}
+          >
+            {clean(heading ? token.text : token.raw.trim())}
+          </Text>
+        );
+      })}
+    </>
+  );
+}
+export function Coach() {
+  const api = useApi();
+  const [session] = useState(
+    () =>
+      new ChatSession(
+        (path, method) => api.api(path, method),
+        (body) => api.api("/ai/coach", "POST", body),
+      ),
+  );
+  const s = useSyncExternalStore(session.subscribe, session.snapshot);
+  const [history, show] = useState(false),
+    [copied, mark] = useState(-1);
+  const light = useColorScheme() === "light";
+  const color = light ? "#102138" : "#edf5ff",
+    card = light ? "#e1ebf5" : "#1c2a40",
+    accent = light ? "#00674f" : "#64e5c4";
+  const feed = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    void session.load();
+  }, [session]);
+  const messages = s.chat?.messages ?? [];
+  const button = (label: string, action: () => void, disabled = s.busy) => (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={action}
+      style={{
+        minHeight: 44,
+        maxWidth: "100%",
+        opacity: disabled ? 0.5 : 1,
+        justifyContent: "center",
+        paddingHorizontal: 9,
+        borderRadius: 12,
+        backgroundColor: card,
+      }}
+    >
+      <Text style={{ color: accent, fontWeight: "600" }}>{label}</Text>
+    </Pressable>
+  );
+  const row = {
+    flexDirection: "row" as const,
+    flexWrap: "wrap" as const,
+    gap: 6,
+  };
+  return (
+    <SafeAreaView
+      edges={["bottom", "left", "right"]}
+      style={{ flex: 1, backgroundColor: light ? "#f8fafc" : "#090f19" }}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={94}
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: 820,
+          alignSelf: "center",
+          padding: 12,
+          gap: 8,
+        }}
+      >
+        <View style={row}>
+          {button("+ Neuer Chat", () => {
+            show(false);
+            session.open("");
+          })}
+          {button(history ? "Zurück" : "Verlauf", () => show(!history))}
+          {!!s.chat?.id &&
+            button("Löschen", () =>
+              Alert.alert(
+                "Chat löschen?",
+                "Dieser Verlauf wird dauerhaft entfernt.",
+                [
+                  { text: "Abbrechen" },
+                  {
+                    text: "Löschen",
+                    style: "destructive",
+                    onPress: () => {
+                      void session.remove();
+                    },
+                  },
+                ],
+              ),
+            )}
+        </View>
+        {!!s.error && (
+          <View>
+            <Text accessibilityRole="alert" style={{ color }}>
+              {s.error}
+            </Text>
+            {button("Neu laden", () =>
+              s.chat?.id ? session.open(s.chat.id) : session.load(),
+            )}
+          </View>
+        )}
+        {history ? (
+          <ScrollView contentContainerStyle={{ gap: 8 }}>
+            {!s.list.length && <Text style={{ color }}>Noch keine Chats.</Text>}
+            {s.list.map((c) => (
+              <View key={c.id}>
+                {button(c.title, () => {
+                  show(false);
+                  session.open(c.id);
+                })}
+              </View>
+            ))}
+          </ScrollView>
+        ) : (
+          <>
+            <ScrollView
+              ref={feed}
+              style={{ flex: 1 }}
+              keyboardShouldPersistTaps="handled"
+              onContentSizeChange={() => feed.current?.scrollToEnd()}
+              contentContainerStyle={{ gap: 16, paddingVertical: 14 }}
+            >
+              {!messages.length && (
+                <>
+                  <Text style={{ fontWeight: "800", fontSize: 26, color }}>
+                    Was hast du heute vor?
+                  </Text>
+                  {[
+                    "Ein schnelles Rezept mit viel Eiweiß",
+                    "Plane drei Trainingstage pro Woche",
+                  ].map((t) => (
+                    <View key={t}>
+                      {button(t, () => session.change({ draft: t }))}
+                    </View>
+                  ))}
+                </>
+              )}
+              {messages.map((m, i) =>
+                m.role === "user" ? (
+                  <Text
+                    key={i}
+                    selectable
+                    style={{
+                      color,
+                      alignSelf: "flex-end",
+                      maxWidth: "90%",
+                      backgroundColor: card,
+                      padding: 14,
+                      borderRadius: 16,
+                      fontSize: 16,
+                    }}
+                  >
+                    {m.content}
+                  </Text>
+                ) : (
+                  <View key={i} style={{ gap: 10 }}>
+                    <Text style={{ color: accent, fontWeight: "700" }}>
+                      FitTrack
+                    </Text>
+                    <Answer text={m.content} color={color} />
+                    <View style={row}>
+                      {button(
+                        copied === i ? "Kopiert" : "Kopieren",
+                        async () => {
+                          try {
+                            await setStringAsync(m.content);
+                            mark(i);
+                            setTimeout(() => mark(-1), 2000);
+                          } catch {
+                            Alert.alert("Bitte Text manuell auswählen.");
+                          }
+                        },
+                      )}
+                      {i === messages.length - 1 &&
+                        button(
+                          "Neu generieren",
+                          () => session.send(true),
+                          s.busy || !s.provider,
+                        )}
+                    </View>
+                  </View>
+                ),
+              )}
+              {s.busy && (
+                <ActivityIndicator color={accent} accessibilityLabel="Lädt" />
+              )}
+            </ScrollView>
+            <Text style={{ color, fontSize: 12 }}>
+              {s.provider
+                ? s.provider +
+                  " erhält Frage und jüngsten Verlauf einschließlich früher geteilter Angaben. Google kann kostenlose Anfragen zur Verbesserung nutzen. Keine Diagnosen."
+                : s.busy
+                  ? "Verbinde …"
+                  : "KI nicht eingerichtet."}
+            </Text>
+            {button(
+              (s.fitness ? "✓ " : "") +
+                "Einmal Ziele, Mahlzeiten, Aktivität und Gewicht teilen",
+              () => session.change({ fitness: !s.fitness }),
+            )}
+            {messages.length >= 200 ? (
+              <Text style={{ color }}>
+                Chat voll. Bitte neuen Chat starten.
+              </Text>
+            ) : (
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              >
+                <TextInput
+                  accessibilityLabel="Nachricht"
+                  placeholder="Nachricht …"
+                  placeholderTextColor={color}
+                  multiline
+                  maxLength={2000}
+                  editable={!s.busy}
+                  style={{
+                    color,
+                    flex: 1,
+                    minHeight: 48,
+                    maxHeight: 100,
+                    fontSize: 16,
+                    padding: 10,
+                    borderRadius: 14,
+                    backgroundColor: card,
+                  }}
+                  value={s.draft}
+                  onChangeText={(draft) => session.change({ draft })}
+                />
+                {button(
+                  "Senden",
+                  () => session.send(),
+                  s.busy || !s.provider || !s.draft.trim(),
+                )}
+              </View>
+            )}
+          </>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}

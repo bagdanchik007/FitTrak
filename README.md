@@ -1,6 +1,15 @@
 # FitTrack
 
-**Version 1.0.0** — Portfolio-ready fitness tracking platform.
+[KI-Chat einrichten](docs/ai-coach.md) · Migration 010 und serverseitiger Schlüssel für Gemini oder OpenAI erforderlich.
+
+## Mobile App für iOS und Android
+
+Die Expo-App liegt in [mobile/](mobile/) und nutzt das bestehende Backend.
+Mit Node.js 24 dort `npm ci` ausführen und einen Development-Build installieren.
+[Einrichtung, WLAN, Tests und EAS-Profile](docs/mobile-app.md) erklären die weiteren Schritte.
+Die signierten Geräte- und Store-Builds stehen noch aus.
+
+**Version 3.0.0** · [Änderungen und Upgrade](CHANGELOG.md)
 
 Backend: **FastAPI** · **Clean Architecture** · **SQLAlchemy 2.0** · **PostgreSQL** · **Docker**  
 Frontend: **React** · **TypeScript** · **Vite** · **Tailwind CSS**
@@ -133,7 +142,7 @@ MIT — see [LICENSE](LICENSE).
 See [docs/releases.md](docs/releases.md): **1.0.0** → **1.1.0** (responsive) → **1.1.1** (PWA) → **1.3.0** (AI coach).
 
 
-**Version 2.4.0**
+Die API, Web-App und Expo-App werden gemeinsam versioniert. Vor dem Upgrade PostgreSQL sichern und Migration 010 anwenden. Für den Chat müssen die Clients NDJSON verarbeiten.
 
 ## FitTrack auf Deutsch
 
@@ -141,6 +150,10 @@ Nach der Einrichtung im Backend `alembic upgrade head` ausführen. Die neuen Sei
 benötigen PostgreSQL und ein angemeldetes Konto. Unter **Ernährung** Tagesziele
 einrichten und Mahlzeiten erfassen, unter **Aktivität** die Schrittzahl speichern.
 [Bedienung, Berechnungen und Grenzen](docs/fitness.md)
+
+Unter **Ernährung → Lebensmittel suchen** Produkte nach Name oder Barcode
+aus [Open Food Facts](https://world.openfoodfacts.org/) auswählen und als
+Portion speichern. Benötigt Migration 009. [Einrichtung, Berechnung und Lizenz](docs/open-food-facts.md).
 
 ## Übungskatalog und mobile Bedienung
 

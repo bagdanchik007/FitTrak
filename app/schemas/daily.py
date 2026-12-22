@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.food import Category, Unit
+
 
 class Profile(BaseModel):
     weight: float = Field(ge=30, le=400)
@@ -23,7 +25,8 @@ class Steps(BaseModel):
 
 
 class Meal(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, from_attributes=True)
+    meal_type: Category | None = None
+    model_config = ConfigDict(str_strip_whitespace=True, from_attributes=True, extra="forbid")
     name: str = Field(min_length=1, max_length=120)
     kcal: int = Field(ge=0, le=20000)
     protein: float = Field(ge=0, le=1000)
@@ -33,6 +36,9 @@ class Meal(BaseModel):
 
 class MealEntry(Meal):
     id: UUID
+    food_id: UUID | None = None
+    quantity: float | None = None
+    quantity_unit: Unit | None = None
 
 
 class DailyReport(BaseModel):
@@ -42,3 +48,4 @@ class DailyReport(BaseModel):
     distance: float | None
     meals: list[MealEntry]
     totals: dict[str, float]
+    remaining: float | None = None

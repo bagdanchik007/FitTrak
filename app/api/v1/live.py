@@ -15,7 +15,7 @@ def _user_from_token(token: str) -> str | None:
     payload = decode_token(token)
     if payload is None:
         return None
-    if payload.get("type") == "refresh":
+    if payload.get("type") != "access":
         return None
     sub = payload.get("sub")
     return str(sub) if sub else None
@@ -23,8 +23,9 @@ def _user_from_token(token: str) -> str | None:
 
 @router.websocket("/ws/live-session")
 async def live_session_ws(websocket: WebSocket) -> None:
-    """Authenticate via query param `token` (JWT access token)."""
-    token = websocket.query_params.get("token")
+    """Native clients use Authorization. Retain the browser transport."""
+    scheme, _, value = websocket.headers.get("authorization", "").partition(" ")
+    token = value if scheme.lower() == "bearer" else websocket.query_params.get("token")
     if not token:
         await websocket.close(code=4401)
         return
