@@ -2,6 +2,13 @@ module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
+    ["production", "preview"].includes(profile) &&
+    process.env.EXPO_PUBLIC_IPHONE_SETUP === "1"
+  )
+    throw Error(
+      "Freie Serverwahl ist nur für den internen iPhone-Test vorgesehen.",
+    );
+  if (
     ["preview", "production"].includes(profile) &&
     (!url || !url.startsWith("https://"))
   )
@@ -12,7 +19,7 @@ module.exports = ({ config }) => {
     slug: "fittrack-mobile",
     extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
       ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
-      : {},
+      : (config.extra ?? {}),
     orientation: "default",
     userInterfaceStyle: "dark",
     backgroundColor: "#090f19",

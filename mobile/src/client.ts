@@ -17,6 +17,45 @@ export function endpoint(raw: string, development: boolean) {
     throw new Error("Ungültige API-Adresse. HTTPS erforderlich.");
   return url.toString().replace(/\/+$/, "");
 }
+export function iphoneEndpoint(input: string) {
+  const raw = input.trim();
+  if (!/^https:\/\//i.test(raw) || /[\s\\?#@]/.test(raw))
+    throw Error("Bitte eine HTTPS-Adresse ohne Zugangsdaten eingeben.");
+  let base;
+  try {
+    base = endpoint(raw, false);
+  } catch {
+    throw Error("Bitte eine gültige HTTPS-Adresse eingeben.");
+  }
+  const url = new URL(base);
+  if (url.pathname !== "/" && url.pathname !== "/api/v1")
+    throw Error("Nur die Serveradresse oder den Pfad /api/v1 eingeben.");
+  return url.origin + "/api/v1";
+}
+
+export async function checkIphoneServer(input: string) {
+  const base = iphoneEndpoint(input);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(base + "/health/ready", {
+      signal: controller.signal,
+      credentials: "omit",
+      redirect: "error",
+    });
+    if (!response.ok || response.redirected) throw Error();
+    const data = await response.json();
+    if (data.status !== "ready" || data.database !== "ok") throw Error();
+    return base;
+  } catch {
+    throw Error(
+      "FitTrack ist nicht erreichbar. Prüfe Adresse, Netzwerk und Server.",
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export class Offline extends Error {
   constructor() {
     super("Keine Verbindung. Bitte prüfe Netzwerk und Serveradresse.");
