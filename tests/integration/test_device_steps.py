@@ -1,0 +1,37 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from tests.integration.test_daily import login
+
+
+@pytest.mark.asyncio
+async def test_device_steps(client):
+    a, b = await login(client, "anna"), await login(client, "bob")
+    now = datetime.now(UTC)
+    day = str(now.date())
+    path = "/api/v1/daily/"
+    sample = {
+        "day": day,
+        "steps": 1024,
+        "stride_cm": 72,
+        "observed_at": now.isoformat(),
+        "source": "healthkit",
+        "distance_m": 780,
+    }
+
+    async def sync(data):
+        return await client.post(path + "sync/steps", headers=a, json=[data])
+
+    assert (await sync(sample)).json() == {"updated": 1}
+    assert (await sync(sample)).json() == {"updated": 0}
+    assert (
+        await sync({**sample, "steps": 3, "observed_at": (now - timedelta(hours=1)).isoformat()})
+    ).json() == {"updated": 0}
+    assert (await client.get(path + day, headers=b)).json()["log"] is None
+    assert (await client.get(path + day, headers=a)).json()["distance"] == 0.78
+    assert (await client.get(path + day + "/activity", headers=a)).json()["week"]["steps"] == 1024
+    await client.put(path + day + "/steps", headers=a, json={"steps": 5, "stride_cm": 70})
+    assert (await sync(sample)).json() == {"updated": 0}
+    assert (await client.get(path + day, headers=a)).json()["log"]["source"] == "manual"
+    assert (await sync({**sample, "steps": -1})).status_code == 422

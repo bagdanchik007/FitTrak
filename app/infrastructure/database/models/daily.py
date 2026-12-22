@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import JSON, ForeignKey, String
+from sqlalchemy import JSON, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infrastructure.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -29,6 +29,10 @@ class StepLog(Base):
     day: Mapped[date] = mapped_column(primary_key=True)
     steps: Mapped[int]
     stride_cm: Mapped[float]
+    source: Mapped[str] = mapped_column(String(24), server_default="manual")
+    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    distance_m: Mapped[float | None]
 
 
 class MealModel(Base, UUIDPrimaryKeyMixin):

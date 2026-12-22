@@ -2,9 +2,9 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.domain.nutrition.daily import maintenance, nutrients
-from app.domain.steps.estimate import distance_km_from_steps
+from app.domain.steps.estimate import distance_km_from_steps, calories_from_steps
 from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog
-from app.schemas.daily import DailyReport, Profile, Steps
+from app.schemas.daily import DailyReport, Profile, Reading
 
 
 async def save_unique(db, model, key, values):
@@ -17,7 +17,7 @@ async def report(db, user_id, day):
     profile = await db.get(DailyProfile, user_id)
     p = Profile(**profile.settings) if profile else None
     row = await db.get(StepLog, (user_id, day))
-    log = Steps.model_validate(row, from_attributes=True) if row else None
+    log = Reading.model_validate(row, from_attributes=True) if row else None
     meals = (
         await db.scalars(
             select(MealModel)
@@ -35,5 +35,14 @@ async def report(db, user_id, day):
         totals=totals,
         remaining=goal - totals["kcal"] if goal else None,
         estimate=estimate,
-        distance=distance_km_from_steps(**log.model_dump()) if log else None,
+        activity_kcal=calories_from_steps(steps=log.steps, weight_kg=p.weight)
+        if log and p
+        else None,
+        distance=(
+            log.distance_m / 1000
+            if log.distance_m is not None
+            else distance_km_from_steps(steps=log.steps, stride_cm=log.stride_cm)
+        )
+        if log
+        else None,
     )

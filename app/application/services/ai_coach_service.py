@@ -67,7 +67,7 @@ async def personal_insights(db, user_id):
     steps = "Heute fehlen Schritte. Trage unter Aktivität die Tagessumme ein."
     if daily.log:
         km = f"{daily.distance:g}".replace(".", ",")
-        steps = f"Heute {daily.log.steps} Schritte manuell erfasst, etwa {km} km. "
+        steps = f"Heute {daily.log.steps} Schritte erfasst, etwa {km} km. "
         if daily.profile:
             diff = daily.profile.steps - daily.log.steps
             steps += f"Noch {diff} Schritte bis zum Ziel." if diff > 0 else "Schrittziel erreicht."

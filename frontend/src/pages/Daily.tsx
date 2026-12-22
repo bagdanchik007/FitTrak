@@ -27,7 +27,13 @@ export type Report = {
     | null;
   estimate: number | null;
   distance: number | null;
-  log: { steps: number; stride_cm: number } | null;
+  log: {
+    steps: number;
+    stride_cm: number;
+    source: string;
+    synced_at: string | null;
+    distance_m: number | null;
+  } | null;
   totals: Nutrients;
   remaining: number | null;
   meals: (Nutrients & {
@@ -191,12 +197,30 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
           {log ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <Meter
-                label="Schritte · manuell"
+                label={
+                  "Schritte · " +
+                  ({
+                    manual: "manuell",
+                    health_connect: "Health Connect",
+                    healthkit: "Apple Health",
+                    pedometer: "Schrittzähler",
+                  }[log.source] ?? log.source)
+                }
                 value={log.steps}
                 goal={p?.steps}
               />
               <div>
-                <span className="muted">Geschätzte Strecke</span>
+                <span className="muted">
+                  {log.distance_m == null
+                    ? "Geschätzte Strecke"
+                    : "Übernommene Strecke"}
+                </span>
+                {log.synced_at && (
+                  <p>
+                    Synchronisiert am{" "}
+                    {new Date(log.synced_at).toLocaleString("de-DE")}
+                  </p>
+                )}
                 <strong className="text-xl">{num(distance!)} km</strong>
               </div>
             </div>

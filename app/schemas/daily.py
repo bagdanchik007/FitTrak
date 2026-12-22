@@ -1,7 +1,8 @@
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from app.schemas.food import Category, Unit
 
@@ -41,10 +42,24 @@ class MealEntry(Meal):
     quantity_unit: Unit | None = None
 
 
+class ImportSteps(Steps):
+    day: date
+    source: Literal["healthkit", "health_connect", "pedometer"]
+    observed_at: AwareDatetime
+    distance_m: float | None = Field(default=None, ge=0, le=500000)
+
+
+class Reading(Steps):
+    source: str
+    synced_at: datetime | None
+    distance_m: float | None
+
+
 class DailyReport(BaseModel):
     profile: Profile | None
     estimate: int | None
-    log: Steps | None
+    log: Reading | None
+    activity_kcal: float | None = None
     distance: float | None
     meals: list[MealEntry]
     totals: dict[str, float]
