@@ -41,3 +41,5 @@ async def test_device_steps(client):
     assert (await sync(sample)).json() == {"updated": 0}
     assert (await client.get(path + day, headers=a)).json()["log"]["source"] == "manual"
     assert (await sync({**sample, "steps": -1})).status_code == 422
+    assert (await client.delete(path + "sync/steps", headers=a)).status_code == 204
+    assert (await client.get(path + day, headers=a)).json()["log"]["source"] == "manual"

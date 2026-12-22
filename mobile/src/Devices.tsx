@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import { active, connect, disconnect, synchronize } from "./activity";
 import { Button, Card, Hint, Field, Row, T, number, useData, fmt } from "./ui";
 export const sources: Record<string, string> = {
@@ -123,6 +123,31 @@ export function Devices({
             </>
           )}
         </>
+      )}
+      {Platform.OS !== "web" && s.data && !c && (
+        <Button
+          label="Importierte Tage löschen"
+          disabled={s.busy}
+          press={() =>
+            Alert.alert(
+              "Importierte Tage löschen?",
+              "Dies entfernt alle automatisch erfassten Aktivitätstage in deinem Konto. Manuelle Schritte bleiben erhalten.",
+              [
+                { text: "Abbrechen", style: "cancel" },
+                {
+                  text: "Löschen",
+                  style: "destructive",
+                  onPress: () =>
+                    void s.save(async () => {
+                      await s.api.api("/daily/sync/steps", "DELETE");
+                      tell("Importierte Tage gelöscht");
+                      await reload();
+                    }),
+                },
+              ],
+            )
+          }
+        />
       )}
       <Hint>
         {s.busy ? "Synchronisiere …" : s.error || message || s.notice}

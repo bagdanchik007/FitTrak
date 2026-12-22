@@ -21,6 +21,11 @@ async def daily(day: date, user_id: CurrentUserId, db: DbSession) -> DailyReport
     return await report(db, user_id, day)
 
 
+@router.delete("/sync/steps", status_code=204)
+async def remove_imports(user_id: CurrentUserId, db: DbSession):
+    await db.execute(delete(StepLog).where(StepLog.user_id == user_id, StepLog.source != "manual"))
+
+
 @router.post("/sync/steps")
 async def import_steps(body: list[ImportSteps], user_id: CurrentUserId, db: DbSession):
     now = datetime.now(UTC)
