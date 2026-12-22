@@ -5,10 +5,12 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.security import decode_token
+from app.infrastructure.database.models.user import UserModel
 from app.infrastructure.database.session import get_db
 
 settings = get_settings()
@@ -18,6 +20,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.api_v1_prefix}/auth/lo
 
 async def get_current_user_id(
     token: Annotated[str, Depends(oauth2_scheme)],
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> UUID:
     """Extract and validate the current user ID from the JWT access token."""
     credentials_exception = HTTPException(
@@ -38,9 +41,16 @@ async def get_current_user_id(
         raise credentials_exception from None
 
     try:
-        return UUID(user_id)
+        uid = UUID(user_id)
     except ValueError:
         raise credentials_exception from None
+    if not await db.scalar(
+        select(UserModel.id).where(
+            UserModel.id == uid, UserModel.is_active, UserModel.deleted_at.is_(None)
+        )
+    ):
+        raise credentials_exception
+    return uid
 
 
 # Type aliases for cleaner dependency injection

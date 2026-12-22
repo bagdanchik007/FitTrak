@@ -21,31 +21,35 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
 
     # Security — access tokens are short-lived bearers
-    secret_key: str = Field(..., min_length=32)
+    secret_key: str = Field(..., min_length=32, repr=False)
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     algorithm: str = "HS256"
 
     # Database
-    database_url: str = Field(..., description="Async SQLAlchemy database URL")
+    database_url: str = Field(..., description="Async SQLAlchemy database URL", repr=False)
 
     # CORS
-    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8000", "http://localhost:5173"]
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://localhost:5173",
+    ]
 
     # Optional Redis for multi-instance live sessions
-    redis_url: str | None = None
+    redis_url: str | None = Field(default=None, repr=False)
 
     # Optional SMTP for real email delivery
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_user: str | None = None
-    smtp_password: str | None = None
+    smtp_password: str | None = Field(default=None, repr=False)
     smtp_from: str = "noreply@fittrack.local"
     smtp_tls: bool = True
 
     # Server-side providers. Chat is disabled without credentials.
     openai_api_key: str | None = Field(default=None, repr=False)
-    expo_access_token: str | None = Field(default=None,repr=False)
+    expo_access_token: str | None = Field(default=None, repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
     gemini_model: str = "gemini-3.1-flash-lite"
 

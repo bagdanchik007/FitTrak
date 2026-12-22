@@ -26,7 +26,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             "request_handled",
             request_id=request_id,
             method=request.method,
-            path=request.url.path,
+            path=getattr(request.scope.get("route"), "path", "unknown"),
             status_code=response.status_code,
             duration_ms=round(duration_ms, 2),
         )

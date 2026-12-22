@@ -1,11 +1,12 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.api.deps import get_user_service
 from app.application.services.user_service import UserService
 from app.core.dependencies import CurrentUserId, DbSession
+from app.infrastructure.database.models.push import PushDevice
 from app.schemas.user import UserRead, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -66,10 +67,14 @@ async def my_activity_summary(user_id: CurrentUserId, db: DbSession) -> dict:
     from sqlalchemy import func as sa_func
 
     week_ago = date.today() - timedelta(days=6)
-    week_stmt = select(sa_func.count()).select_from(WorkoutModel).where(
-        WorkoutModel.user_id == user_id,
-        WorkoutModel.deleted_at.is_(None),
-        WorkoutModel.performed_at >= week_ago,
+    week_stmt = (
+        select(sa_func.count())
+        .select_from(WorkoutModel)
+        .where(
+            WorkoutModel.user_id == user_id,
+            WorkoutModel.deleted_at.is_(None),
+            WorkoutModel.performed_at >= week_ago,
+        )
     )
     week = int((await db.execute(week_stmt)).scalar_one())
     return {
@@ -100,9 +105,9 @@ async def soft_delete_me(user_id: CurrentUserId, db: DbSession) -> dict:
 
         raise HTTPException(status_code=403, detail="Account cannot be deleted")
     user.is_active = False
+    await db.execute(delete(PushDevice).where(PushDevice.user_id == user_id))
     user.email = anonymized_email(str(user.id))
     user.deleted_at = datetime.now(UTC)
     await db.flush()
     await db.commit()
     return {"status": "deleted"}
-

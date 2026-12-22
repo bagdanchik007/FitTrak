@@ -7,6 +7,7 @@ from app.core.security import create_access_token
 from app.domain.nutrition.foods import normalize, portion
 from app.infrastructure import open_food_facts as off
 from app.schemas.food import Portion
+from tests.integration.test_daily import login
 
 CODE = "12345678"
 RAW = {
@@ -158,6 +159,8 @@ async def test_food_flow(client, users, monkeypatch):
 @pytest.mark.asyncio
 async def test_unavailable(client, monkeypatch):
     headers = {"Authorization": "Bearer " + create_access_token(str(uuid4()))}
+    assert (await client.get(URL + "/barcode/" + CODE, headers=headers)).status_code == 401
+    headers = await login(client, "shopper")
 
     async def fetch(url, params):
         if url == off.SEARCH:
