@@ -49,6 +49,7 @@ async def login(
 async def refresh_token(
     body: RefreshTokenRequest,
     service: AuthService = Depends(get_auth_service),
+    _: None = Depends(rate_limit(max_requests=30, window_seconds=60)),
 ) -> Token:
     return await service.refresh(body.refresh_token)
 

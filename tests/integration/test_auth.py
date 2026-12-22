@@ -3,6 +3,16 @@ from httpx import AsyncClient
 
 
 @pytest.mark.asyncio
+async def test_refresh_throttle(client: AsyncClient):
+    for _ in range(30):
+        response = await client.post("/api/v1/auth/refresh", json={"refresh_token": "invalid"})
+        assert response.status_code == 401
+    response = await client.post("/api/v1/auth/refresh", json={"refresh_token": "invalid"})
+    assert response.status_code == 429
+    assert 1 <= int(response.headers["retry-after"]) <= 60
+
+
+@pytest.mark.asyncio
 async def test_register_and_login(client: AsyncClient):
     # Register
     response = await client.post(
