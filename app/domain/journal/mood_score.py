@@ -10,6 +10,7 @@ SCORES = {
     "terrible": 1,
 }
 
+
 def mood_score(mood: str | None) -> int | None:
     if not mood:
         return None

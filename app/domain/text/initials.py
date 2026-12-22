@@ -1,5 +1,6 @@
 """Build initials from a display name."""
 
+
 def initials(name: str | None, *, max_chars: int = 2) -> str:
     parts = [p for p in (name or "").split() if p]
     if not parts:

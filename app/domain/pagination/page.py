@@ -1,5 +1,6 @@
 """Pagination metadata helpers."""
 
+
 def page_meta(*, total: int, skip: int, limit: int) -> dict:
     limit = max(limit, 1)
     page = (skip // limit) + 1

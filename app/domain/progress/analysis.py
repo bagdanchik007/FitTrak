@@ -19,13 +19,13 @@ def analyze(rows, today, days):
     groups = []
     for group, sets in muscles.items():
         groups.append(
-            dict(
-                group=group,
-                sets=len(sets),
-                volume=calculate_session_volume(sets),
-                exercises=sorted({s.name for s in sets}),
-                rest_days=rest_days_since(max(s.performed_at for s in sets), today),
-            )
+            {
+                "group": group,
+                "sets": len(sets),
+                "volume": calculate_session_volume(sets),
+                "exercises": sorted({s.name for s in sets}),
+                "rest_days": rest_days_since(max(s.performed_at for s in sets), today),
+            }
         )
     strength = []
     for key, sets in exercises.items():
@@ -37,10 +37,10 @@ def analyze(rows, today, days):
             if value:
                 estimated[day] = max(estimated.get(day, 0), value)
             reps[day] = max(reps.get(day, 0), s.reps)
-        strength.append(dict(id=key, name=sets[0].name, estimated=estimated, reps=reps))
-    return dict(
-        muscles=groups,
-        strength=strength,
-        interval=interval,
-        volume={day: calculate_session_volume(sets) for day, sets in periods.items()},
-    )
+        strength.append({"id": key, "name": sets[0].name, "estimated": estimated, "reps": reps})
+    return {
+        "muscles": groups,
+        "strength": strength,
+        "interval": interval,
+        "volume": {day: calculate_session_volume(sets) for day, sets in periods.items()},
+    }

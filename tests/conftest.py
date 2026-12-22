@@ -5,14 +5,14 @@ from collections.abc import AsyncGenerator
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
+from app.core.rate_limit import _hits, _lock
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import get_db
 from app.main import app
-from app.core.rate_limit import _hits, _lock
 
 settings = get_settings()
 

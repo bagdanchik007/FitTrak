@@ -1,5 +1,6 @@
 """Simple slugify for titles used in exports and URLs."""
 
+
 def slugify(value: str | None) -> str:
     text = (value or "").strip().lower()
     out = []

@@ -1,6 +1,6 @@
-from datetime import date
-
 """Workout streak calculation for the current user."""
+
+from datetime import date
 
 from fastapi import APIRouter
 from sqlalchemy import select

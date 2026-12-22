@@ -1,5 +1,6 @@
-from app.domain.workout.services import average_working_weight, volume_load_band
 from types import SimpleNamespace
+
+from app.domain.workout.services import average_working_weight, volume_load_band
 
 
 def test_volume_load_band():

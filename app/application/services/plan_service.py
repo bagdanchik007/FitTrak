@@ -1,9 +1,10 @@
 from sqlalchemy import select
-from app.application.services.catalog_service import visible, seed_catalog
+
+from app.application.services.catalog_service import seed_catalog, visible
 from app.domain.plan.program import schedule
+from app.domain.plan.split import next_split_day
 from app.infrastructure.database.models.exercise import ExerciseModel
 from app.schemas.template import TemplateCreate, TemplateItemCreate
-from app.domain.plan.split import next_split_day
 
 
 def suggest_next_day(last_focus: str | None = None) -> dict:

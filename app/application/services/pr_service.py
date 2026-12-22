@@ -13,9 +13,7 @@ def evaluate_candidate(
     is_record = is_new_personal_record(previous_best_kg, weight_kg)
     margin = weight_kg - previous_best_kg if previous_best_kg is not None else None
     improvement = (
-        margin / previous_best_kg * 100
-        if margin is not None and previous_best_kg > 0
-        else None
+        margin / previous_best_kg * 100 if margin is not None and previous_best_kg > 0 else None
     )
     return {
         "is_personal_record": is_record,
@@ -25,6 +23,7 @@ def evaluate_candidate(
         "margin_kg": margin,
         "improvement_pct": improvement,
     }
+
 
 def evaluate_pr(weight_kg: float, history: list[float]) -> dict:
     previous = best_of(history)

@@ -2,6 +2,7 @@
 
 from datetime import date
 
+
 def deadline_status(deadline: date | None, *, today: date | None = None) -> str:
     if deadline is None:
         return "none"

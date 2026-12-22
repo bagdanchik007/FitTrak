@@ -1,5 +1,5 @@
-
 from app.domain.steps.estimate import distance_km_from_steps, steps_from_distance_km
+
 
 def test_steps():
     s = steps_from_distance_km(distance_km=1.0, height_cm=170)

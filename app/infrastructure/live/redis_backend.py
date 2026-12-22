@@ -17,7 +17,9 @@ class RedisLiveBackend:
         self._client = redis.from_url(url, decode_responses=True)
         self._prefix = "fittrack:live:"
 
-    def save_session(self, user_id: str, snapshot: dict[str, Any], ttl_seconds: int = 86400) -> None:
+    def save_session(
+        self, user_id: str, snapshot: dict[str, Any], ttl_seconds: int = 86400
+    ) -> None:
         key = f"{self._prefix}{user_id}"
         self._client.setex(key, ttl_seconds, json.dumps(snapshot))
 

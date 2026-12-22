@@ -1,5 +1,7 @@
 from datetime import date, timedelta
+
 import pytest
+
 from tests.integration.test_daily import login
 
 
@@ -9,25 +11,25 @@ async def test_real_set_records_and_range(client):
     b = await login(client, "other")
     ex = (
         await client.post(
-            "/api/v1/exercises", headers=a, json=dict(name="Rudern", muscle_group="back")
+            "/api/v1/exercises", headers=a, json={"name": "Rudern", "muscle_group": "back"}
         )
     ).json()
     for ago, kg, reps in [(7, 100, 3), (0, 50, 12), (-1, 200, 5), (0, None, 6)]:
         r = await client.post(
             "/api/v1/workouts",
             headers=a,
-            json=dict(
-                title="Training",
-                performed_at=str(date.today() - timedelta(days=ago)),
-                sets=[dict(exercise_id=ex["id"], set_number=1, weight_kg=kg, reps=reps)],
-            ),
+            json={
+                "title": "Training",
+                "performed_at": str(date.today() - timedelta(days=ago)),
+                "sets": [{"exercise_id": ex["id"], "set_number": 1, "weight_kg": kg, "reps": reps}],
+            },
         )
         assert r.status_code == 201
     url = "/api/v1/progress/"
     day = str(date.today())
     info = (await client.get(url + "analysis?days=7", headers=a)).json()
     assert info["muscles"] == [
-        dict(group="back", sets=2, volume=600, rest_days=0, exercises=["Rudern"])
+        {"group": "back", "sets": 2, "volume": 600, "rest_days": 0, "exercises": ["Rudern"]}
     ]
     assert len(info["volume"]) == 7 and info["volume"][day] == 600
     assert info["strength"][0]["estimated"] == {day: 70}

@@ -31,17 +31,11 @@ async def store_refresh_token(
     return row
 
 
-async def rotate_refresh_token(
-    db: AsyncSession, raw_token: str, new_raw_token: str
-) -> UUID | None:
+async def rotate_refresh_token(db: AsyncSession, raw_token: str, new_raw_token: str) -> UUID | None:
     """Revoke old token, store new one; return user_id if valid."""
     settings = get_settings()
     th = hash_token(raw_token)
-    stmt = (
-        select(RefreshTokenModel)
-        .where(RefreshTokenModel.token_hash == th)
-        .with_for_update()
-    )
+    stmt = select(RefreshTokenModel).where(RefreshTokenModel.token_hash == th).with_for_update()
     row = (await db.execute(stmt)).scalar_one_or_none()
     if row is None or row.revoked_at is not None:
         return None

@@ -1,16 +1,16 @@
 from datetime import date, timedelta
 from typing import Literal
-from app.application.services.training_history import completed_sets
-from app.domain.progress.analysis import analyze
-from app.schemas.progress import Analysis
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.application.services.pr_service import evaluate_candidate
 from app.application.services.progress_service import ProgressService
+from app.application.services.training_history import completed_sets
 from app.core.dependencies import CurrentUserId, DbSession
+from app.domain.progress.analysis import analyze
 from app.infrastructure.repositories.progress_repository import SQLAlchemyProgressRepository
-from app.schemas.progress import PersonalRecord, ProgressSummary
+from app.schemas.progress import Analysis, PersonalRecord, ProgressSummary
 
 router = APIRouter(prefix="/progress", tags=["Progress"])
 

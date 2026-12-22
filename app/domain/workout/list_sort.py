@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from app.domain.workout.sort_key import performed_sort_key
 from app.domain.datetime_util.format_date import parse_iso_date
+from app.domain.workout.sort_key import performed_sort_key
 
 
 def sort_workouts_desc(items: list[dict]) -> list[dict]:

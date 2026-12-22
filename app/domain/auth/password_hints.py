@@ -1,5 +1,6 @@
 """Non-blocking password quality hints (not validation rules)."""
 
+
 def password_hints(password: str) -> list[str]:
     hints: list[str] = []
     if len(password) < 12:

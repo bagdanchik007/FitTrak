@@ -24,7 +24,7 @@ async def test_profile_verification_journal_and_weight(client, monkeypatch):
     assert (await client.get(url + "auth/verification-status", headers=a)).json()["verified"]
     assert not (await client.get(url + "auth/verification-status", headers=b)).json()["verified"]
     weights = url + "body-weights"
-    payload = dict(recorded_at=str(date.today()), weight_kg=72.1)
+    payload = {"recorded_at": str(date.today()), "weight_kg": 72.1}
     item = weights + "/" + (await client.post(weights, headers=a, json=payload)).json()["id"]
     payload["weight_kg"] = 73
     assert (await client.put(item, headers=b, json=payload)).status_code == 404
@@ -33,7 +33,7 @@ async def test_profile_verification_journal_and_weight(client, monkeypatch):
     assert (await client.delete(item, headers=a)).status_code == 204
     entry = (
         await client.post(
-            url + "journal", headers=a, json=dict(title="Abend", body="Rudern", mood="gut")
+            url + "journal", headers=a, json={"title": "Abend", "body": "Rudern", "mood": "gut"}
         )
     ).json()
     path = url + "journal/" + entry["id"]

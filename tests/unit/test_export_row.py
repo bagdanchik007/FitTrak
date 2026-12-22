@@ -1,5 +1,6 @@
 from app.domain.workout.export_row import workout_export_row
 
+
 def test_row():
     row = workout_export_row(
         id="1",

@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.domain.nutrition.daily import maintenance, nutrients
-from app.domain.steps.estimate import distance_km_from_steps, calories_from_steps
+from app.domain.steps.estimate import calories_from_steps, distance_km_from_steps
 from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog
 from app.schemas.daily import DailyReport, Profile, Reading
 

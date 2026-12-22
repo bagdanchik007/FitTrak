@@ -118,7 +118,9 @@ async def list_workouts(
     if to_date:
         stmt = stmt.where(WorkoutModel.performed_at <= to_date)
     stmt = (
-        stmt.order_by(WorkoutModel.performed_at.desc(), WorkoutModel.created_at.desc(), WorkoutModel.id)
+        stmt.order_by(
+            WorkoutModel.performed_at.desc(), WorkoutModel.created_at.desc(), WorkoutModel.id
+        )
         .offset(skip)
         .limit(min(limit, MAX_PAGE_SIZE))
     )
@@ -296,4 +298,3 @@ async def rest_suggestion_endpoint(
     from app.application.services.rest_service import rest_suggestion
 
     return rest_suggestion(reps, weight_kg)
-

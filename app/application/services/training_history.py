@@ -1,10 +1,13 @@
 from datetime import date
 
 from sqlalchemy import select
+
 from app.application.services.catalog_service import visible
 from app.infrastructure.database.models.exercise import ExerciseModel as Exercise
 from app.infrastructure.database.models.workout import (
     WorkoutModel as Workout,
+)
+from app.infrastructure.database.models.workout import (
     WorkoutSetModel as Set,
 )
 

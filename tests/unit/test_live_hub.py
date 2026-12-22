@@ -1,5 +1,7 @@
 import asyncio
+
 from app.application.services.live_session_hub import LiveSessionHub
+
 
 def test_handle_event_set_logged():
     hub = LiveSessionHub()

@@ -1,5 +1,6 @@
 """Normalize live session connection status labels."""
 
+
 def live_status_label(status: str | None) -> str:
     key = (status or "").lower()
     return {

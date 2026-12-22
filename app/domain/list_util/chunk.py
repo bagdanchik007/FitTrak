@@ -1,5 +1,6 @@
 """Split a list into fixed-size chunks."""
 
+
 def chunked(items: list, size: int) -> list[list]:
     if size <= 0:
         return [items] if items else []

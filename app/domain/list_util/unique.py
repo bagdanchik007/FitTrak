@@ -1,5 +1,6 @@
 """Preserve-order unique values."""
 
+
 def unique_preserve(items: list) -> list:
     seen: set = set()
     out = []

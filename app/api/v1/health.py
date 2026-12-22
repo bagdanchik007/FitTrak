@@ -1,4 +1,3 @@
-from app.core.version import __version__
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -6,6 +5,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.dependencies import DbSession
 from app.core.status_texts import DB_UNAVAILABLE, STATUS_OK
+from app.core.version import __version__
 
 router = APIRouter(tags=["Health"])
 settings = get_settings()
@@ -43,6 +43,7 @@ async def readiness(db: DbSession) -> JSONResponse:
 
 
 # /health = liveness (process up); /health/ready = readiness (DB up)
+
 
 @router.get("/health/version")
 async def health_version() -> dict:

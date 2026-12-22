@@ -1,5 +1,6 @@
 """Human-readable goal progress labels."""
 
+
 def progress_label(current: float, target: float) -> str:
     if target <= 0:
         return "n/a"

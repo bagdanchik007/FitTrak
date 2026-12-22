@@ -1,4 +1,5 @@
 from sqlalchemy import select
+
 from app.infrastructure.database.models.daily import StepLog
 
 

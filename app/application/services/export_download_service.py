@@ -1,6 +1,5 @@
-from app.domain.export.csv_header import header_line
 from app.domain.export.csv_escape import csv_escape
-from app.domain.workout.export_row import workout_export_row
+from app.domain.export.csv_header import header_line
 
 
 def build_csv_document(rows: list[tuple[str, ...]]) -> str:

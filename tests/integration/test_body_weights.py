@@ -25,6 +25,7 @@ async def test_log_body_weight(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_weight_week_boundary(client):
     from datetime import date, timedelta
+
     from tests.integration.test_daily import login
 
     headers = await login(client, "weight")
@@ -34,7 +35,7 @@ async def test_weight_week_boundary(client):
         await client.post(
             url,
             headers=headers,
-            json=dict(recorded_at=str(date.today() - timedelta(days=ago)), weight_kg=kg),
+            json={"recorded_at": str(date.today() - timedelta(days=ago)), "weight_kg": kg},
         )
     result = (await client.get(url + "/week-delta", headers=headers)).json()
     assert result["samples"] == 2

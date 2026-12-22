@@ -1,5 +1,6 @@
 """Map consistency score 0–100 to a band label."""
 
+
 def consistency_band(score: float | None) -> str:
     if score is None:
         return "unknown"

@@ -1,5 +1,7 @@
 from datetime import date, timedelta
+
 import pytest
+
 from tests.integration.test_daily import login
 
 
@@ -8,7 +10,7 @@ async def test_planning(client):
     a, b = await login(client, "anna"), await login(client, "bob")
     ex = "/api/v1/exercises"
     tpl = "/api/v1/templates"
-    options = dict(goal="Kraft", level="Einstieg", days=3, equipment=["dumbbell"])
+    options = {"goal": "Kraft", "level": "Einstieg", "days": 3, "equipment": ["dumbbell"]}
     r = await client.post(tpl + "/generate", headers=a, json=options)
     assert r.status_code == 201, r.text
     plans = r.json()
@@ -25,19 +27,17 @@ async def test_planning(client):
     key = next(iter(ids))
     assert (await client.get(ex + "/search?q=heben", headers=a)).json()
     assert (await client.get(ex, headers=b)).json()["total"] == 0
-    assert (
-        await client.patch(ex + "/" + key, headers=b, json=dict(name="Nein"))
-    ).status_code == 404
+    assert (await client.patch(ex + "/" + key, headers=b, json={"name": "Nein"})).status_code == 404
     assert (await client.get(ex + "/" + key, headers=b)).status_code == 404
     assert (
-        await client.post(tpl, headers=b, json=dict(name="Test", items=[dict(exercise_id=key)]))
+        await client.post(tpl, headers=b, json={"name": "Test", "items": [{"exercise_id": key}]})
     ).status_code == 404
     for ago in (2, 1):
-        payload = dict(
-            title="Test",
-            performed_at=str(date.today() - timedelta(days=ago)),
-            sets=[dict(exercise_id=key, set_number=1, reps=12, weight_kg=10)],
-        )
+        payload = {
+            "title": "Test",
+            "performed_at": str(date.today() - timedelta(days=ago)),
+            "sets": [{"exercise_id": key, "set_number": 1, "reps": 12, "weight_kg": 10}],
+        }
         assert (await client.post("/api/v1/workouts", headers=a, json=payload)).status_code == 201
     assert "Gewichtsstufe" in (await client.get(tpl + "/progression", headers=a)).json()[key]
     assert not (await client.get(tpl + "/progression", headers=b)).json()

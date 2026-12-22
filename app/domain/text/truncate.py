@@ -1,5 +1,6 @@
 """Generic text truncation with ellipsis."""
 
+
 def truncate(text: str | None, *, max_len: int = 80) -> str:
     value = (text or "").strip()
     if len(value) <= max_len:

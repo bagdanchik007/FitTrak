@@ -1,5 +1,6 @@
 """Percent of progress toward a target."""
 
+
 def percent_of(*, current: float, target: float) -> float | None:
     if target <= 0:
         return None

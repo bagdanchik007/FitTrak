@@ -1,5 +1,6 @@
 """Map progress percent to a UI tone."""
 
+
 def progress_tone(pct: float | None) -> str:
     if pct is None:
         return "muted"

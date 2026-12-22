@@ -1,5 +1,6 @@
 """Map RPE to a simple intensity zone label."""
 
+
 def intensity_zone(rpe: float | None) -> str:
     if rpe is None:
         return "unknown"

@@ -4,6 +4,7 @@ from app.domain.user.password_policy import (
     password_strength_score,
 )
 
+
 def test_password_strength():
     assert password_strength_score("x") < password_strength_score("Abcdef12!")
     assert password_strength_label(4) == "strong"

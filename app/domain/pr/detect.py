@@ -1,5 +1,6 @@
 """Detect personal records from a sequence of lift samples."""
 
+
 def is_pr(*, weight_kg: float, previous_best: float | None) -> bool:
     if previous_best is None:
         return True

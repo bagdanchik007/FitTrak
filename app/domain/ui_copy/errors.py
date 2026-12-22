@@ -7,5 +7,6 @@ MESSAGES = {
     "server": "Something went wrong. Try again shortly.",
 }
 
+
 def error_message(code: str | None) -> str:
     return MESSAGES.get((code or "").lower(), MESSAGES["server"])

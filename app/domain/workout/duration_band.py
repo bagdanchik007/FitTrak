@@ -1,5 +1,6 @@
 """Classify workout duration for UI badges."""
 
+
 def duration_band(minutes: int | None) -> str:
     if minutes is None or minutes < 0:
         return "unknown"

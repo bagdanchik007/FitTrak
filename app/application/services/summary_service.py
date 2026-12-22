@@ -5,15 +5,13 @@ from datetime import date, timedelta
 from sqlalchemy import func, select
 
 from app.application.services.weekly_goal_service import weekly_goal_status
-from app.infrastructure.database.models.preference import UserPreferenceModel
-from app.infrastructure.database.models.workout import WorkoutModel
-
-
 from app.domain.summary.services import (
     SessionStats,
     average_volume_per_workout,
     merge_session_stats,
 )
+from app.infrastructure.database.models.preference import UserPreferenceModel
+from app.infrastructure.database.models.workout import WorkoutModel
 
 
 def build_weekly_totals(parts: list[SessionStats], workout_count: int) -> dict:

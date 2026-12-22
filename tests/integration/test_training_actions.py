@@ -14,7 +14,7 @@ async def test_training_actions(client):
     assert (await client.get(url + "/count", headers=a)).json() == {"count": 0}
     assert (await client.get(url + "/rest-suggestion?reps=5")).json()["suggested_rest_seconds"] > 0
     key = (await client.post("/api/v1/exercises", headers=a, json={"name": "Test"})).json()["id"]
-    data = dict(name="Training", items=[dict(exercise_id=key, target_sets=4, target_reps=8)])
+    data = {"name": "Training", "items": [{"exercise_id": key, "target_sets": 4, "target_reps": 8}]}
     original = (await client.post(tpl, headers=a, json=data)).json()
     path = tpl + "/" + original["id"]
     assert (await client.post(path + "/duplicate", headers=b)).status_code == 404
@@ -22,12 +22,12 @@ async def test_training_actions(client):
     assert clone["items"][0]["target_sets"] == 4
     assert clone["items"][0]["id"] != original["items"][0]["id"]
     assert (await client.delete("/api/v1/exercises/" + key, headers=a)).status_code == 409
-    payload = dict(
-        title="Einheit",
-        performed_at=str(date.today()),
-        duration_minutes=40,
-        sets=[dict(exercise_id=key, set_number=1, reps=8, weight_kg=30)],
-    )
+    payload = {
+        "title": "Einheit",
+        "performed_at": str(date.today()),
+        "duration_minutes": 40,
+        "sets": [{"exercise_id": key, "set_number": 1, "reps": 8, "weight_kg": 30}],
+    }
     saved = (await client.post(url, headers=a, json=payload)).json()
     entry = url + "/" + saved["id"]
     assert (await client.get(entry + "/metrics", headers=a)).json()["total_volume_kg"] == 240

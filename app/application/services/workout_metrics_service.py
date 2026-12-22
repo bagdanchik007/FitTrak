@@ -1,15 +1,14 @@
 """Derived workout metrics for API responses."""
 
 from app.domain.workout.services import (
-    duration_band,
+    average_rpe,
     average_working_weight,
     calculate_session_volume,
     count_completed_sets,
     density_band,
+    duration_band,
     estimate_1rm,
     sets_per_minute,
-    average_rpe,
-    duration_band,
     volume_load_band,
 )
 

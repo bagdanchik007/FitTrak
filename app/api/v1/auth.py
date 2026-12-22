@@ -1,4 +1,4 @@
-from fastapi import Body, APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.application.services.auth_service import AuthService
@@ -67,7 +67,9 @@ async def change_password(
     await service.change_password(user_id, body.current_password, body.new_password)
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Revoke the current refresh token")
+@router.post(
+    "/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Revoke the current refresh token"
+)
 async def logout(db: DbSession, body: RefreshTokenRequest | None = None) -> None:
     if body is not None:
         from app.application.services.refresh_token_service import revoke_refresh_token
@@ -112,7 +114,8 @@ async def request_email_verification(
 
 @router.post("/verify-email")
 async def verify_email(
-    db: DbSession, token: str | None = None,
+    db: DbSession,
+    token: str | None = None,
     code: str | None = Body(default=None, embed=True, max_length=64),
 ) -> dict:
     from app.application.services.email_verification_service import verify_email_token
@@ -127,11 +130,14 @@ async def verify_email(
 @router.get("/verification-status")
 async def verification_status(user_id: CurrentUserId, db: DbSession) -> dict[str, bool]:
     from sqlalchemy import select
+
     from app.infrastructure.database.models.user import UserModel
 
-    verified = await db.scalar(select(UserModel.email_verified).where(
-        UserModel.id == user_id, UserModel.deleted_at.is_(None)
-    ))
+    verified = await db.scalar(
+        select(UserModel.email_verified).where(
+            UserModel.id == user_id, UserModel.deleted_at.is_(None)
+        )
+    )
     if verified is None:
         raise HTTPException(404, "Konto nicht gefunden")
     return {"verified": verified}
