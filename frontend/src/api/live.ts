@@ -13,6 +13,6 @@ export function openLiveSessionSocket(): WebSocket | null {
   if (!token) return null;
   const proto = window.location.protocol === "https:" ? "wss" : "ws";
   const host = import.meta.env.VITE_WS_HOST ?? window.location.host;
-  const url = `${proto}://${host}/api/v1/ws/live-session?token=${encodeURIComponent(token)}`;
-  return new WebSocket(url);
+  const url = `${proto}://${host}/api/v1/ws/live-session`;
+  return new WebSocket(url, ["fittrack", token]);
 }

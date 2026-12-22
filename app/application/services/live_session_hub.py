@@ -35,7 +35,10 @@ class LiveSessionHub:
         self._lock = asyncio.Lock()
 
     async def connect(self, user_id: str, websocket: WebSocket) -> None:
-        await websocket.accept()
+        if "fittrack" in getattr(websocket, "scope", {}).get("subprotocols", []):
+            await websocket.accept(subprotocol="fittrack")
+        else:
+            await websocket.accept()
         async with self._lock:
             self._connections[user_id].add(websocket)
             if user_id not in self._sessions:
@@ -47,7 +50,8 @@ class LiveSessionHub:
                         if snapshot:
                             state = LiveSessionState(
                                 user_id=user_id,
-                                started_at=snapshot.get("started_at") or datetime.now(UTC).isoformat(),
+                                started_at=snapshot.get("started_at")
+                                or datetime.now(UTC).isoformat(),
                                 exercise_name=snapshot.get("exercise_name"),
                                 set_count=int(snapshot.get("set_count", 0)),
                                 last_event=snapshot.get("last_event", "started"),

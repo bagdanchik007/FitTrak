@@ -1,36 +1,35 @@
 """WebSocket live workout session tracking."""
 
+import asyncio
 import json
+import time
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.application.services.live_session_hub import live_session_hub
-from app.core.dependencies import CurrentUserId
+from app.core.dependencies import CurrentUserId, get_current_user_id
 from app.core.security import decode_token
+from app.infrastructure.database.session import AsyncSessionLocal
 
 router = APIRouter(tags=["Live Session"])
-
-
-def _user_from_token(token: str) -> str | None:
-    payload = decode_token(token)
-    if payload is None:
-        return None
-    if payload.get("type") != "access":
-        return None
-    sub = payload.get("sub")
-    return str(sub) if sub else None
 
 
 @router.websocket("/ws/live-session")
 async def live_session_ws(websocket: WebSocket) -> None:
     """Native clients use Authorization. Retain the browser transport."""
     scheme, _, value = websocket.headers.get("authorization", "").partition(" ")
+    protocols = websocket.scope.get("subprotocols", [])
     token = value if scheme.lower() == "bearer" else websocket.query_params.get("token")
+    if len(protocols) == 2 and protocols[0] == "fittrack":
+        token = protocols[1]
     if not token:
         await websocket.close(code=4401)
         return
-    user_id = _user_from_token(token)
-    if not user_id:
+    try:
+        async with AsyncSessionLocal() as db:
+            user_id = str(await get_current_user_id(token, db))
+        expires = float((decode_token(token) or {}).get("exp", 0))
+    except HTTPException:
         await websocket.close(code=4401)
         return
 
@@ -40,7 +39,7 @@ async def live_session_ws(websocket: WebSocket) -> None:
     )
     try:
         while True:
-            raw = await websocket.receive_text()
+            raw = await asyncio.wait_for(websocket.receive_text(), max(0, expires - time.time()))
             try:
                 payload = json.loads(raw)
             except json.JSONDecodeError:
@@ -50,7 +49,11 @@ async def live_session_ws(websocket: WebSocket) -> None:
                 user_id, payload if isinstance(payload, dict) else {}
             )
             await websocket.send_text(json.dumps({"type": "ack", "session": snapshot}))
+    except TimeoutError:
+        await websocket.close(code=4401)
     except WebSocketDisconnect:
+        pass
+    finally:
         await live_session_hub.disconnect(user_id, websocket)
 
 
