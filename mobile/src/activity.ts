@@ -16,6 +16,7 @@ type Sample = {
   stride_cm: number;
   source: string;
   distance_m?: number;
+  active_kcal?: number;
 };
 const count = "HKQuantityTypeIdentifierStepCount",
   distance = "HKQuantityTypeIdentifierDistanceWalkingRunning";
@@ -64,7 +65,9 @@ export async function connect(api: Client, stride: number, sensor: boolean) {
   } else if (Platform.OS === "ios") {
     const kit = await import("@kingstinct/react-native-healthkit");
     if (!kit.isHealthDataAvailable()) throw Error("HealthKit nicht verfügbar.");
-    await kit.requestAuthorization({ toRead: [count, distance] });
+    await kit.requestAuthorization({
+      toRead: [count, distance, "HKQuantityTypeIdentifierActiveEnergyBurned"],
+    });
   } else {
     const hc = await import("react-native-health-connect");
     if (!(await hc.initialize()))
@@ -72,6 +75,7 @@ export async function connect(api: Client, stride: number, sensor: boolean) {
     const granted = await hc.requestPermission([
       { accessType: "read", recordType: "Steps" },
       { accessType: "read", recordType: "Distance" },
+      { accessType: "read", recordType: "ActiveCaloriesBurned" },
     ]);
     if (!granted.some((p) => p.recordType === "Steps"))
       throw Error("Bitte Schrittzugriff erlauben.");
@@ -114,6 +118,15 @@ async function read(c: Config, startDate: Date, endDate: Date) {
       })
       .catch(() => null);
     return {
+      active_kcal: (
+        await kit
+          .queryStatisticsForQuantity(
+            "HKQuantityTypeIdentifierActiveEnergyBurned",
+            ["cumulativeSum"],
+            { filter, unit: "kcal" },
+          )
+          .catch(() => null)
+      )?.sumQuantity?.quantity,
       steps: Math.round(n.sumQuantity.quantity),
       distance_m: m?.sumQuantity?.quantity,
     };
@@ -133,6 +146,14 @@ async function read(c: Config, startDate: Date, endDate: Date) {
     .catch(() => null);
   return {
     steps: n.COUNT_TOTAL,
+    active_kcal: (
+      await hc
+        .aggregateRecord({
+          recordType: "ActiveCaloriesBurned",
+          timeRangeFilter,
+        })
+        .catch(() => null)
+    )?.ACTIVE_CALORIES_TOTAL?.inKilocalories,
     distance_m: m?.DISTANCE?.inMeters || undefined,
   };
 }

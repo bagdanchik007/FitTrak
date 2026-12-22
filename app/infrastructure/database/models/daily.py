@@ -33,6 +33,7 @@ class StepLog(Base):
     observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     distance_m: Mapped[float | None]
+    active_kcal: Mapped[float | None]
 
 
 class MealModel(Base, UUIDPrimaryKeyMixin):

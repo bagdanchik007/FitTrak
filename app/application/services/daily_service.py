@@ -35,7 +35,9 @@ async def report(db, user_id, day):
         totals=totals,
         remaining=goal - totals["kcal"] if goal else None,
         estimate=estimate,
-        activity_kcal=calories_from_steps(steps=log.steps, weight_kg=p.weight)
+        activity_kcal=log.active_kcal
+        if log and log.active_kcal is not None
+        else calories_from_steps(steps=log.steps, weight_kg=p.weight)
         if log and p
         else None,
         distance=(

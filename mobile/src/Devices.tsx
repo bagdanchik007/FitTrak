@@ -59,10 +59,11 @@ export function Devices({
       {Platform.OS !== "web" && (
         <>
           <Hint>
-            Mit deiner Zustimmung liest FitTrack Schritte und Strecke aus {name}{" "}
-            einschließlich verbundener Uhren oder zählt per Bewegungssensor. Bis
-            zu 30 Tage werden verschlüsselt auf dem Gerät zwischengespeichert
-            und an dein Konto übertragen. Manuelle Tage haben Vorrang. Kein GPS.
+            Mit deiner Zustimmung liest FitTrack Schritte, aktive Kalorien und
+            Strecke aus {name} einschließlich verbundener Uhren oder zählt per
+            Bewegungssensor. Bis zu 30 Tage werden verschlüsselt auf dem Gerät
+            zwischengespeichert und an dein Konto übertragen. Manuelle Tage
+            haben Vorrang. Kein GPS.
           </Hint>
           {c ? (
             <>

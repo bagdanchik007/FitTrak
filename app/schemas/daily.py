@@ -47,12 +47,14 @@ class ImportSteps(Steps):
     source: Literal["healthkit", "health_connect", "pedometer"]
     observed_at: AwareDatetime
     distance_m: float | None = Field(default=None, ge=0, le=500000)
+    active_kcal: float | None = Field(default=None, ge=0, le=30000)
 
 
 class Reading(Steps):
     source: str
     synced_at: datetime | None
     distance_m: float | None
+    active_kcal: float | None
 
 
 class DailyReport(BaseModel):

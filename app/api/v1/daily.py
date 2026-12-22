@@ -35,7 +35,15 @@ async def import_steps(body: list[ImportSteps], user_id: CurrentUserId, db: DbSe
         stmt = insert(StepLog).values(user_id=user_id, **x.model_dump(), synced_at=now)
         values = {
             k: stmt.excluded[k]
-            for k in ("steps", "stride_cm", "source", "observed_at", "synced_at", "distance_m")
+            for k in (
+                "steps",
+                "stride_cm",
+                "source",
+                "observed_at",
+                "synced_at",
+                "distance_m",
+                "active_kcal",
+            )
         }
         result = await db.execute(
             stmt.on_conflict_do_update(
@@ -92,6 +100,7 @@ async def steps(day: date, body: Steps, user_id: CurrentUserId, db: DbSession) -
             "observed_at": None,
             "synced_at": None,
             "distance_m": None,
+            "active_kcal": None,
         },
     )
     return await report(db, user_id, day)

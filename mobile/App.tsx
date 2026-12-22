@@ -277,6 +277,9 @@ function Profile() {
               <T>{d[2].wearable.provider}</T>
             ) : (
               <Hint>
+                {d[2].wearable.provider
+                  ? "Letzte Quelle · " + d[2].wearable.provider + ". "
+                  : ""}
                 Verbindung und Berechtigungen unter Schritte verwalten.
               </Hint>
             )}

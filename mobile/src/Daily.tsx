@@ -52,6 +52,7 @@ type Report = {
     source: string;
     synced_at: string | null;
     distance_m: number | null;
+    active_kcal: number | null;
   } | null;
   totals: Values;
   meals: (Values & {
@@ -149,7 +150,10 @@ function Entries({
                 {d.log.distance_m == null ? "geschätzt" : "übernommen"}
               </T>
               {d.activity_kcal != null && (
-                <Hint>Aktivität · ca. {fmt(d.activity_kcal)} kcal</Hint>
+                <Hint>
+                  Aktivität · {fmt(d.activity_kcal)} kcal{" "}
+                  {d.log.active_kcal == null ? "geschätzt" : "übernommen"}
+                </Hint>
               )}
               {!!d.log.synced_at && (
                 <Hint>

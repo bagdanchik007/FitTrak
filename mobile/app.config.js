@@ -28,6 +28,7 @@ module.exports = ({ config }) => {
         "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
       package: "de.fittrak.fittrack",
@@ -44,7 +45,7 @@ module.exports = ({ config }) => {
         "@kingstinct/react-native-healthkit",
         {
           NSHealthShareUsageDescription:
-            "FitTrack liest deine Tagesschritte und Gehstrecke für dein Aktivitätsprotokoll.",
+            "FitTrack liest Schritte, Gehstrecke und Aktivitätsenergie für dein Aktivitätsprotokoll.",
           NSHealthUpdateUsageDescription: false,
         },
       ],

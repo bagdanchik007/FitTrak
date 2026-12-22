@@ -18,12 +18,18 @@ async def test_device_steps(client):
         "observed_at": now.isoformat(),
         "source": "healthkit",
         "distance_m": 780,
+        "active_kcal": 42,
     }
 
     async def sync(data):
         return await client.post(path + "sync/steps", headers=a, json=[data])
 
     assert (await sync(sample)).json() == {"updated": 1}
+    assert (await client.get(path + day, headers=a)).json()["activity_kcal"] == 42
+    assert (await client.get("/api/v1/ai/insights", headers=a)).json()["wearable"] == {
+        "connected": False,
+        "provider": "Apple Health",
+    }
     assert (await sync(sample)).json() == {"updated": 0}
     assert (
         await sync({**sample, "steps": 3, "observed_at": (now - timedelta(hours=1)).isoformat()})

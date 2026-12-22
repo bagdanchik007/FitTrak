@@ -12,6 +12,7 @@ from app.domain.ai.services import (
     suggest_focus,
     suggest_session,
 )
+from app.infrastructure.database.health import last_platform
 from app.infrastructure.database.models.workout import WorkoutModel
 from app.schemas.coach import Insights
 
@@ -95,5 +96,5 @@ async def personal_insights(db, user_id):
         nutrition=nutrition,
         external_available=bool(provider),
         external_provider=provider,
-        wearable=await wearable_status(user_id),
+        wearable=await wearable_status(user_id, await last_platform(db, user_id)),
     )

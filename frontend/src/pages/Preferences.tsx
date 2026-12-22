@@ -258,7 +258,11 @@ export function Preferences() {
             ? "Status nicht verfügbar"
             : insights.wearable.connected
               ? "Verbunden mit " + insights.wearable.provider
-              : "Nicht verbunden · keine automatische Messung oder Synchronisierung eingerichtet."}
+              : insights.wearable.provider
+                ? "Letzte Datenquelle · " +
+                  insights.wearable.provider +
+                  " · Berechtigungen am Handy prüfen."
+                : "Noch kein Plattformimport. Unter Schritte auf dem Handy einrichten."}
         </p>
         <Link to="/steps" className="block text-emerald-400">
           Schritte manuell erfassen →
