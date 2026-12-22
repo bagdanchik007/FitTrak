@@ -2,11 +2,32 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, mobile/device-test]
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
 jobs:
+  clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - working-directory: mobile
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npx expo export --platform ios --platform android --max-workers 2
   quality:
     runs-on: ubuntu-latest
 
@@ -33,13 +54,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
-
       - name: Install dependencies
-        run: |
-          source $HOME/.cargo/env || true
-          uv pip install --system -e ".[dev]"
+        run: python -m pip install -e ".[dev]" ruff==0.17.1
+
+      - name: Check migrations
+        env:
+          DATABASE_URL: postgresql+asyncpg://fittrack:fittrack_secret@localhost:5432/fittrack_test
+          SECRET_KEY: test-secret-key-that-is-long-enough-1234567890
+        run: alembic upgrade head
 
       - name: Ruff check
         run: ruff check app tests
@@ -53,5 +75,3 @@ jobs:
           SECRET_KEY: test-secret-key-that-is-long-enough-1234567890
           APP_ENV: test
         run: pytest -v --cov=app --cov-report=term-missing
-
-# Runs on every push and pull request to main
