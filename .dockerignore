@@ -13,6 +13,12 @@ __pycache__
 htmlcov
 .coverage
 *.md
+!README.md
+mobile
+frontend
+*.dump
+*.pem
+*.key
 docs
 tests
 .pre-commit-config.yaml

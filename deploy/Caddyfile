@@ -1,0 +1,17 @@
+{$FITTRACK_HOST} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+    }
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000 {
+            flush_interval -1
+        }
+    }
+    handle {
+        root * /srv/fittrack/frontend/dist
+        try_files {path} /index.html
+        file_server
+    }
+}

@@ -72,3 +72,13 @@ scripts/db_init/
 *.db
 *.sqlite
 *.sqlite3
+*.dump
+*.jks
+*.p12
+*.mobileprovision
+*.keystore
+*.apk
+*.aab
+*.ipa
+google-services.json
+GoogleService-Info.plist

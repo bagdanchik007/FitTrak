@@ -1,0 +1,7 @@
+# /etc/cron.d/fittrack on a Linux host with local checkout and private .env
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=root
+13 2 * * * fittrack cd /srv/fittrack && umask 077 && .venv/bin/python -m scripts.backup /var/backups/fittrack >/dev/null
+*/10 * * * * fittrack cd /srv/fittrack && .venv/bin/python -m app.application.services.push
+*/5 * * * * fittrack curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8000/api/v1/health/ready >/dev/null
