@@ -1,3 +1,4 @@
+import { WaterCard } from "../components/WaterCard";
 import { useState } from "react";
 import { InstallAppButton } from "../components/InstallAppButton";
 import { Link, Navigate } from "react-router-dom";
@@ -281,6 +282,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
           Gewicht eintragen
         </Link>
       </div>
+      <WaterCard />
       {!!day.meals.length && (
         <Link
           className="row rounded-xl border border-slate-800 p-3 text-sm"

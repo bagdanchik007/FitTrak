@@ -8,6 +8,17 @@ async function run() {
     const base = "http://localhost:5173/";
     await page.route("**/api/v1/**", (route) => {
       const url = route.request().url();
+      if (url.endsWith("/water"))
+        return route.fulfill({
+          json: {
+            day: url.split("/").at(-2),
+            total_ml: 750,
+            goal_ml: 1500,
+            reminder_hour: null,
+            entries: [],
+            week: {},
+          },
+        });
       return route.fulfill({
         json: url.includes("/workouts?")
           ? []

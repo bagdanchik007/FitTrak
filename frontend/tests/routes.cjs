@@ -20,7 +20,12 @@ async function run() {
     page.on("pageerror", (e) => errors.push(e.name));
     await page.route("**/api/v1/**", async (route) => {
       const url = new URL(route.request().url());
-      if (route.request().method() !== "GET") {
+      const water =
+        process.env.FT_WATER_TEST &&
+        /^\/api\/v1\/daily\/(water\/settings|[0-9-]+\/water(\/[a-f0-9-]+)?)$/.test(
+          url.pathname,
+        );
+      if (route.request().method() !== "GET" && !water) {
         errors.push(url.pathname);
         return route.abort();
       }
@@ -124,6 +129,59 @@ async function run() {
           ),
         );
         await click("Beenden");
+      }
+      if (name === "dashboard" && process.env.FT_WATER_TEST) {
+        const card = page.getByRole("region", { name: "Wasser" });
+        const tap = (name) =>
+          card
+            .getByRole("button", { name, exact: true })
+            .click({ timeout: 8000 });
+        const wait = (text) =>
+          card
+            .getByText(text, { exact: true })
+            .first()
+            .waitFor({ timeout: 8000 });
+        await tap("Trinkverlauf & Ziel");
+        await card.getByLabel("Trinkziel pro Tag (ml)").fill("1500");
+        await card.getByLabel("Erinnerung ab (0–23 Uhr)").fill("0");
+        await tap("Trinkziel speichern");
+        await wait(
+          "Trinkerinnerung · Möchtest du dein Wasserprotokoll ergänzen?",
+        );
+        await tap("+ 250 ml");
+        await tap("+ 500 ml");
+        await card.getByLabel("Eigene Menge (ml)").fill("125");
+        await tap("Wasser eintragen");
+        await wait("Noch 625 ml");
+        assert.equal(
+          await card.getByRole("progressbar").getAttribute("aria-valuenow"),
+          "58",
+        );
+        await card.getByRole("button", { name: "Entfernen" }).first().click();
+        await tap("Löschen bestätigen");
+        await wait("Noch 750 ml");
+        await tap("Vortag");
+        await wait("Noch keine Einträge.");
+        await tap("+ 750 ml");
+        await wait("Noch 750 ml");
+        await tap("Heute");
+        await wait("1.500 ml in 7 Tagen · Ø 214 ml pro Tag");
+        for (const width of [320, 390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 820 });
+          await page.waitForTimeout(500);
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          if (process.env.FT_SCREEN_DIR)
+            await card.screenshot({
+              path: path.join(
+                process.env.FT_SCREEN_DIR,
+                "water-" + width + ".png",
+              ),
+            });
+        }
       }
       if (name === "dashboard") {
         const toggle = page.getByRole("button", {
