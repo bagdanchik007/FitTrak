@@ -38,7 +38,6 @@ export const palette = {
   muted: "#a3a3a3",
   border: "#292929",
 };
-export const mint = palette.brand;
 export const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   row: {
@@ -55,9 +54,15 @@ export const styles = StyleSheet.create({
     borderColor: palette.border,
     gap: 12,
   },
-  text: { fontSize: 16, lineHeight: 24, color: "#f5f5f5", flexShrink: 1 },
+  text: { fontSize: 16, lineHeight: 24, color: palette.ink, flexShrink: 1 },
   muted: { color: palette.muted, fontSize: 14, lineHeight: 21, flexShrink: 1 },
-  title: { fontSize: 21, fontWeight: "700", color: "#f5f5f5", flexShrink: 1 },
+  title: {
+    fontSize: 20,
+    letterSpacing: -0.5,
+    fontWeight: "800",
+    color: palette.ink,
+    flexShrink: 1,
+  },
   input: {
     backgroundColor: palette.background,
     borderColor: "#444444",
@@ -76,7 +81,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
     flexShrink: 1,
-    backgroundColor: "#292929",
+    backgroundColor: palette.border,
   },
 });
 type Children = { children: React.ReactNode };
@@ -97,7 +102,7 @@ export function Card({ children, title }: { title?: string } & Children) {
           accessibilityRole="header"
           style={[
             styles.title,
-            { borderLeftWidth: 4, borderColor: mint, paddingLeft: 10 },
+            { borderLeftWidth: 3, borderColor: palette.brand, paddingLeft: 10 },
           ]}
         >
           {title}
@@ -129,7 +134,7 @@ export function Button({
       }}
       style={({ pressed }) => [
         styles.button,
-        primary && { backgroundColor: mint },
+        primary && { backgroundColor: palette.brand },
         { opacity: disabled ? 0.5 : pressed ? 0.72 : 1 },
       ]}
     >
@@ -151,6 +156,7 @@ export function Field({
   numeric,
   ...props
 }: TextInputProps & { label: string; numeric?: boolean }) {
+  const [focused, focus] = useState(false);
   return (
     <View style={{ gap: 5, minWidth: 0 }}>
       <Hint>{label}</Hint>
@@ -158,8 +164,21 @@ export function Field({
         accessibilityLabel={label}
         placeholderTextColor="#a3a3a3"
         keyboardType={numeric ? "decimal-pad" : "default"}
-        style={styles.input}
+        selectionColor={palette.accent}
         {...props}
+        style={[
+          styles.input,
+          props.style,
+          focused && { borderColor: palette.brand },
+        ]}
+        onFocus={(e) => {
+          focus(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          focus(false);
+          props.onBlur?.(e);
+        }}
       />
     </View>
   );
@@ -213,7 +232,7 @@ export function Meter({
   value,
   goal,
   unit = "",
-  color = mint,
+  color = palette.brand,
 }: {
   label: string;
   value: number;
@@ -261,7 +280,11 @@ export function Meter({
           accessibilityRole="progressbar"
           accessibilityLabel={label}
           accessibilityValue={{ min: 0, max: goal, now: Math.min(goal, value) }}
-          style={{ height: 8, backgroundColor: "#292929", borderRadius: 4 }}
+          style={{
+            height: 8,
+            backgroundColor: palette.border,
+            borderRadius: 4,
+          }}
         >
           <View
             style={{
@@ -367,7 +390,10 @@ export function Feedback({ s }: { s: Status }) {
   return (
     <>
       {(s.loading || s.busy) && (
-        <ActivityIndicator color={mint} accessibilityLabel="Wird geladen" />
+        <ActivityIndicator
+          color={palette.brand}
+          accessibilityLabel="Wird geladen"
+        />
       )}
       {s.offline && (
         <T>
@@ -386,7 +412,7 @@ export function Feedback({ s }: { s: Status }) {
       {!!s.notice && (
         <Text
           accessibilityLiveRegion="polite"
-          style={{ ...styles.text, color: mint }}
+          style={{ ...styles.text, color: palette.brand }}
         >
           {s.notice}
         </Text>
@@ -410,7 +436,8 @@ export function Page({ s, children }: { s?: Status } & Children) {
           refreshControl={
             s?.reload ? (
               <RefreshControl
-                tintColor={mint}
+                colors={[palette.brand]}
+                tintColor={palette.brand}
                 refreshing={!!s.loading}
                 onRefresh={s.reload}
               />

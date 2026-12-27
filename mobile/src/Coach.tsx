@@ -13,13 +13,12 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { marked } from "marked";
 import { setStringAsync } from "expo-clipboard";
 import { ChatSession } from "../../frontend/src/api/chat";
-import { useApi } from "./ui";
+import { palette, useApi } from "./ui";
 
 function Answer({ text, color }: { text: string; color: string }) {
   const style = { color, fontSize: 16, lineHeight: 24 };
@@ -41,7 +40,7 @@ function Answer({ text, color }: { text: string; color: string }) {
                         style={{
                           ...style,
                           width: 142,
-                          borderColor: "#78879a",
+                          borderColor: "#777",
                           borderWidth: 0.5,
                           padding: 7,
                           fontWeight: r ? "400" : "700",
@@ -96,10 +95,10 @@ export function Coach() {
   const s = useSyncExternalStore(session.subscribe, session.snapshot);
   const [history, show] = useState(false),
     [copied, mark] = useState(-1);
-  const light = useColorScheme() === "light";
-  const color = light ? "#171717" : "#f5f5f5",
-    card = light ? "#e1ebf5" : "#1c2a40",
-    accent = light ? "#a54300" : "#ff6b00";
+  const [light, toggle] = useState(false);
+  const color = light ? "#171717" : palette.ink,
+    card = light ? "#fff0e2" : palette.surface,
+    accent = light ? "#a54300" : palette.brand;
   const feed = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     void session.load();
@@ -131,7 +130,10 @@ export function Coach() {
   return (
     <SafeAreaView
       edges={["bottom", "left", "right"]}
-      style={{ flex: 1, backgroundColor: light ? "#f8fafc" : "#0a0a0a" }}
+      style={{
+        flex: 1,
+        backgroundColor: light ? "#fffaf5" : palette.background,
+      }}
     >
       <KeyboardAvoidingView
         keyboardVerticalOffset={94}
@@ -149,6 +151,7 @@ export function Coach() {
             show(false);
             session.open("");
           })}
+          {button(light ? "Dunkel" : "Hell", () => toggle(!light))}
           {button(history ? "Zurück" : "Verlauf", () => show(!history))}
           {!!s.chat?.id &&
             button("Löschen", () =>

@@ -100,6 +100,11 @@ async function check() {
         await click("Anmelden");
         await visible("Wochenbericht");
         await verify();
+        await click("Wochenbericht ausblenden");
+        await click("Wochenbericht anzeigen");
+        await visible("Wochenbericht");
+        await visit("Training erfassen", "Neue Einheit");
+        await back();
         await visit("Ernährung", "Deine Tageswerte");
         await click("Manuell");
         await visible("Mahlzeit speichern");
@@ -114,8 +119,11 @@ async function check() {
           ["Live"],
         ]) {
           await visit(name, text);
-          if(name==="Übungen" && process.env.FT_TEST_CATALOG){
-            await visit("Bankdrücken · Brust · Langhantel","Technik · Fortgeschritten");
+          if (name === "Übungen" && process.env.FT_TEST_CATALOG) {
+            await visit(
+              "Bankdrücken · Brust · Langhantel",
+              "Technik · Fortgeschritten",
+            );
             await click("Zur Liste");
           }
           await back();
@@ -131,6 +139,8 @@ async function check() {
         ]) {
           await visit(name);
           if (name === "Coach") {
+            await click("Hell");
+            await click("Dunkel");
             await page.getByLabel("Nachricht").fill("Test");
             await visible("Senden");
           }

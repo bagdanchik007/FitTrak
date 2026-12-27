@@ -1,3 +1,5 @@
+import { ActivityRing } from "./src/ActivityRing";
+import * as SecureStore from "expo-secure-store";
 import { synchronize } from "./src/activity";
 import React, { useEffect, useMemo, useState } from "react";
 import { AppState, ActivityIndicator, Text, View } from "react-native";
@@ -18,7 +20,6 @@ import {
   T,
   date,
   fmt,
-  mint,
   palette,
   styles,
   today,
@@ -38,10 +39,42 @@ const theme = {
     ...DarkTheme.colors,
     background: palette.background,
     card: palette.surface,
-    primary: mint,
+    primary: palette.brand,
     border: palette.border,
   },
 };
+function Wordmark({ large = false }: { large?: boolean }) {
+  return (
+    <Row>
+      <View style={{ width: 29, height: 24, justifyContent: "center" }}>
+        <View style={{ height: 3, backgroundColor: palette.brand }} />
+        {[2, 7, 17, 22].map((left, i) => (
+          <View
+            key={left}
+            style={{
+              position: "absolute",
+              left,
+              width: 5,
+              height: i === 0 || i === 3 ? 14 : 22,
+              borderWidth: 2,
+              borderRadius: 2,
+              borderColor: palette.brand,
+              backgroundColor: palette.background,
+            }}
+          />
+        ))}
+      </View>
+      <Text
+        style={[
+          styles.title,
+          { fontWeight: "900", fontSize: large ? 36 : 20, letterSpacing: -1 },
+        ]}
+      >
+        FIT<Text style={{ color: palette.brand }}>TRACK</Text>
+      </Text>
+    </Row>
+  );
+}
 function Login() {
   const api = useApi(),
     s = useAction();
@@ -53,17 +86,7 @@ function Login() {
     <SafeAreaView edges={["top"]} style={styles.flex}>
       <Page>
         <View style={{ paddingVertical: 36, gap: 12 }}>
-          <Text
-            style={{
-              color: mint,
-              fontStyle: "italic",
-              letterSpacing: -2,
-              fontSize: 42,
-              fontWeight: "900",
-            }}
-          >
-            FitTrack
-          </Text>
+          <Wordmark large />
           <T>Training, Ernährung und Fortschritt</T>
         </View>
         <Card title={register ? "Konto erstellen" : "Willkommen zurück"}>
@@ -140,31 +163,95 @@ function Home() {
       c.api<Summary>("/daily/" + day),
       c.api<Week>("/summary/weekly"),
       c.api<{ weekly_goal: number }>("/summary/weekly-goal"),
-      c.api<{ full_name: string; email: string }>("/users/me"),
+      c.api<{ id: string; full_name: string; email: string }>("/users/me"),
     ]),
   );
   const d = s.data;
+  const key = d && "dashboard." + d[3].id;
+  const [hiddenKey, hide] = useState("");
+  useEffect(() => {
+    let active = true;
+    if (key)
+      SecureStore.getItemAsync(key)
+        .then((value) => {
+          if (active) hide(value === "compact" ? key : "");
+        })
+        .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [key]);
+  const compact = hiddenKey === key;
   return (
     <Page s={s}>
       {d && (
         <>
-          <Hint>{date(day)} · Tagesübersicht</Hint>
+          <Hint>
+            {new Date().toLocaleDateString("de-DE", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
+          </Hint>
           <Text style={{ ...styles.title, fontSize: 29 }}>
-            Hallo, {d[3].full_name?.split(" ")[0] || d[3].email}
+            Hallo, {d[3].full_name?.split(" ")[0] || d[3].email}!
           </Text>
+          <Card>
+            <Row>
+              <ActivityRing
+                steps={d[0].log?.steps}
+                goal={d[0].profile?.steps}
+              />
+              <View style={{ flex: 1, minWidth: 112, gap: 5 }}>
+                <Text style={[styles.text, { fontWeight: "800" }]}>
+                  Deine Aktivität
+                </Text>
+                <Hint>
+                  {!d[0].log
+                    ? "Heute fehlen noch Schritte."
+                    : d[0].profile?.steps
+                      ? Math.round(
+                          (100 * d[0].log.steps) / d[0].profile.steps,
+                        ) + " % deines Schrittziels"
+                      : "Noch kein Schrittziel"}
+                </Hint>
+                {d[0].distance != null && (
+                  <Text style={{ fontWeight: "700", color: palette.accent }}>
+                    {fmt(d[0].distance)} km zurückgelegt
+                  </Text>
+                )}
+              </View>
+            </Row>
+          </Card>
+          <Row>
+            <View style={styles.flex}>
+              <Card>
+                <Hint>Erfasste Kalorien</Hint>
+                <Text style={styles.title}>{fmt(d[0].totals.kcal)} kcal</Text>
+              </Card>
+            </View>
+            <View style={styles.flex}>
+              <Card>
+                <Hint>Trainings diese Woche</Hint>
+                <Text style={styles.title}>
+                  {d[1].workouts} / {d[2].weekly_goal}
+                </Text>
+              </Card>
+            </View>
+          </Row>
+          <Row>
+            <Button
+              primary
+              label="Training erfassen"
+              press={() => nav.navigate("Protokoll")}
+            />
+            <Button label="Ernährung" press={() => nav.navigate("Ernährung")} />
+            <Button
+              label="Körpergewicht"
+              press={() => nav.navigate("Körpergewicht")}
+            />
+          </Row>
           <Card title="Heute">
-            {d[0].log ? (
-              <>
-                <Meter
-                  label="Schritte"
-                  value={d[0].log.steps}
-                  goal={d[0].profile?.steps}
-                />
-                <Hint>{fmt(d[0].distance!)} km · Details unter Schritte</Hint>
-              </>
-            ) : (
-              <Hint>Heute fehlen noch Schritte.</Hint>
-            )}
             <Meter
               label="Kalorien"
               value={d[0].totals.kcal}
@@ -180,25 +267,40 @@ function Home() {
             )}
           </Card>
           <Row>
-            {(["Training", "Ernährung", "Schritte"] as const).map((v) => (
+            {(["Training", "Schritte"] as const).map((v) => (
               <Button primary key={v} label={v} press={() => nav.navigate(v)} />
             ))}
           </Row>
-          <Card title="Wochenbericht">
-            <Hint>
-              {date(d[1].from_date)} – {date(d[1].to_date)}
-            </Hint>
-            <Meter
-              label="Trainings"
-              value={d[1].workouts}
-              goal={d[2].weekly_goal}
-              color="#ff9a3d"
-            />
-            <T>
-              {fmt(d[1].total_volume_kg)} kg Volumen · {d[1].total_sets} Sätze ·{" "}
-              {d[1].total_duration_minutes} min
-            </T>
-          </Card>
+          {!compact && (
+            <Card title="Wochenbericht">
+              <Hint>
+                {date(d[1].from_date)} – {date(d[1].to_date)}
+              </Hint>
+              <Meter
+                label="Trainings"
+                value={d[1].workouts}
+                goal={d[2].weekly_goal}
+                color="#ff9a3d"
+              />
+              <T>
+                {fmt(d[1].total_volume_kg)} kg Volumen · {d[1].total_sets} Sätze
+                · {d[1].total_duration_minutes} min
+              </T>
+            </Card>
+          )}
+          <Button
+            label={
+              compact ? "Wochenbericht anzeigen" : "Wochenbericht ausblenden"
+            }
+            press={() => {
+              if (!key) return;
+              hide(compact ? "" : key);
+              void SecureStore.setItemAsync(
+                key,
+                compact ? "full" : "compact",
+              ).catch(() => {});
+            }}
+          />
         </>
       )}
       <Card title="Auswertung und Alltag">
@@ -208,7 +310,7 @@ function Home() {
               "Fortschritt",
               "Coach",
               "Ziele",
-              "Körpergewicht",
+              ...(!d ? ["Körpergewicht" as const] : []),
               "Tagebuch",
               "Hinweise",
               "Profil",
@@ -231,7 +333,7 @@ function Home() {
 function Profile() {
   const s = useData("profile", (c) =>
     Promise.all([
-      c.api<{ full_name: string; email: string }>("/users/me"),
+      c.api<{ id: string; full_name: string; email: string }>("/users/me"),
       c.api<{ weekly_goal_workouts: number }>("/preferences/me"),
       c.api<{ wearable: { connected: boolean; provider?: string } }>(
         "/ai/insights",
@@ -338,12 +440,24 @@ export default function App() {
               />
             </SafeAreaView>
           ) : signed === undefined ? (
-            <ActivityIndicator color={mint} />
+            <ActivityIndicator color={palette.brand} />
           ) : signed ? (
             <Stack.Navigator
-              screenOptions={{ headerBackButtonDisplayMode: "minimal" }}
+              screenOptions={{
+                headerBackButtonDisplayMode: "minimal",
+                headerStyle: { backgroundColor: palette.background },
+                headerTintColor: palette.accent,
+                headerTitleStyle: { fontWeight: "800", color: palette.ink },
+                headerShadowVisible: false,
+              }}
             >
-              <Stack.Screen name="Übersicht" component={Home} />
+              <Stack.Screen
+                name="Übersicht"
+                component={Home}
+                options={{
+                  headerTitle: () => <Wordmark />,
+                }}
+              />
               <Stack.Screen name="Profil" component={Profile} />
               <Stack.Screen name="Fortschritt" component={Progress} />
               <Stack.Screen name="Ziele" component={Goals} />
