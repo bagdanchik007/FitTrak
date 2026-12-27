@@ -2,18 +2,16 @@
 
 [KI-Chat einrichten](docs/ai-coach.md) · Für Antworten einen serverseitigen Schlüssel für Gemini oder OpenAI konfigurieren.
 
-Der Testbranch `mobile/device-test` ergänzt [automatische Schritte und Uhren](docs/device-activity.md) sowie [Push, Datensicherung und HTTPS](docs/operations.md). Die Prüfung auf echten Geräten steht aus.
+**4.0.0-rc.1** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
 
-## Mobile App für iOS und Android
-
-[Internes iPhone-Paket vorbereiten](docs/iphone-build.md) · Das EAS-Profil `iphone` erlaubt die HTTPS-Serverwahl auf dem Gerät.
+## Android
 
 Die Expo-App liegt in [mobile/](mobile/) und nutzt das bestehende Backend.
 Mit Node.js 24 dort `npm ci` ausführen und einen Development-Build installieren.
 [Einrichtung, WLAN, Tests und EAS-Profile](docs/mobile-app.md) erklären die weiteren Schritte.
 Die signierten Geräte- und Store-Builds stehen noch aus.
 
-**Version 3.0.0** · [Änderungen und Upgrade](CHANGELOG.md)
+[Änderungen und Upgrade](CHANGELOG.md)
 
 Backend: **FastAPI** · **Clean Architecture** · **SQLAlchemy 2.0** · **PostgreSQL** · **Docker**  
 Frontend: **React** · **TypeScript** · **Vite** · **Tailwind CSS**

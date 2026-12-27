@@ -1,4 +1,12 @@
-## [Unreleased] – Testbranch mobile/device-test
+## [4.0.0-rc.1] – Web und Android
+
+- Fotovorschläge mit Zutaten, Grammspannen, Rückfragen und expliziter Bestätigung. Neue Serverabhängigkeit Pillow. Modell optional über VISION_MODEL wählen.
+- Übungsdetails mit Bewegungsphasen, Korrekturhinweisen und sieben schematischen Muskelregionen. Fachliche Abnahme offen.
+- Schwarze Oberflächen mit orangefarbenen Aktionen, neue Icons, haptische Tasten und Zielringe auf Android.
+- Apple-Client, Buildprofile und HealthKit-Module entfernt. Bestehende Datensätze bleiben lesbar. Datenbankstand 013 und API v1 bleiben erhalten.
+- [Prüfplan und offene Freigaben](docs/fittrack-4.md).
+
+### Enthaltene Vorarbeiten aus mobile/device-test
 
 - 011 und 012 ergänzen optionale Plattformdaten an bestehenden Schritttagen. Die mobile App kann Apple Health, Health Connect und Bewegungssensoren lesen, offline puffern und importierte Tage löschen.
 - 013 ergänzt verschlüsselte Expo-Push-Abonnements. Zeitsteuerung und Einrichtung siehe [Betrieb](docs/operations.md).
