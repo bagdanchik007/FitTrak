@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = Field(default=None, repr=False)
     expo_access_token: str | None = Field(default=None, repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
+    vision_model: str | None = None
     gemini_model: str = "gemini-3.1-flash-lite"
 
     @field_validator("cors_origins", mode="before")

@@ -35,6 +35,10 @@ class Meal(BaseModel):
     fat: float = Field(ge=0, le=1000)
 
 
+class MealInput(Meal):
+    submission_id: UUID | None = None
+
+
 class MealEntry(Meal):
     id: UUID
     food_id: UUID | None = None
