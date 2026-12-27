@@ -410,3 +410,7 @@ nav[aria-label="Hauptnavigation"] {
     }
   }
 }
+
+.exercise-image[src="/exercises/fallback.svg"] {
+  background: var(--base);
+}

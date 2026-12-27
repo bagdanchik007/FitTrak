@@ -26,7 +26,7 @@ const muscles = [
 function Image({ x }: { x: Exercise }) {
   return (
     <img
-      className="rounded-xl object-contain w-full h-full"
+      className="exercise-image rounded-xl bg-white object-contain w-full h-full"
       loading="lazy"
       src={x.guide?.image || fallback}
       alt={x.guide?.image ? de(x.name) : "Übung ohne Abbildung"}
