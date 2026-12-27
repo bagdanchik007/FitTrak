@@ -156,7 +156,7 @@ function Tracker() {
           <div className="row">
             <h2>{g.title}</h2>
             <span
-              className={g.is_overdue ? "text-rose-300" : "text-emerald-300"}
+              className={g.is_overdue ? "text-rose-300" : "text-brand-700"}
             >
               {g.is_completed
                 ? "Erreicht"

@@ -26,7 +26,7 @@ const muscles = [
 function Image({ x }: { x: Exercise }) {
   return (
     <img
-      className="rounded-xl bg-white object-contain w-full h-full"
+      className="rounded-xl object-contain w-full h-full"
       loading="lazy"
       src={x.guide?.image || fallback}
       alt={x.guide?.image ? de(x.name) : "Übung ohne Abbildung"}
@@ -210,7 +210,7 @@ function Catalog() {
           </button>
         </>
       )}
-      <div role="status" className="text-emerald-300">
+      <div role="status" className="text-brand-700">
         {pending ? "Katalog wird geladen …" : notice}
       </div>
       {editing ? (

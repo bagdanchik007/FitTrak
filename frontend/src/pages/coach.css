@@ -4,7 +4,7 @@
   --line: #292929;
   --ink: #f5f5f5;
   --dim: #a3a3a3;
-  --mint: #ff6b00;
+  --coach-accent: #ff6b00;
   color-scheme: dark;
   display: flex;
   flex-direction: column;
@@ -21,12 +21,12 @@
   line-height: 1.6;
 }
 .coach.day {
-  --bg: #f8fafc;
+  --bg: #fff7ed;
   --surface: white;
-  --line: #cbd5e1;
+  --line: #ded4cd;
   --ink: #171717;
-  --dim: #485e73;
-  --mint: #a54300;
+  --dim: #57534e;
+  --coach-accent: #a54300;
   color-scheme: light;
 }
 .coach :is(header, nav, h1, button, form, .actions, article > strong, label) {
@@ -48,7 +48,7 @@
 }
 .coach svg {
   flex-shrink: 0;
-  color: var(--mint);
+  color: var(--coach-accent);
 }
 .coach button {
   min-height: 42px;
@@ -161,7 +161,7 @@
   flex-wrap: wrap;
 }
 .coach .thinking span {
-  color: var(--mint);
+  color: var(--coach-accent);
   animation: pulse 1s infinite alternate;
   letter-spacing: 4px;
 }
@@ -184,7 +184,7 @@
   display: block;
 }
 .coach input {
-  accent-color: var(--mint);
+  accent-color: var(--coach-accent);
 }
 .coach form {
   background: var(--surface);
@@ -193,7 +193,7 @@
   padding: 8px 10px;
 }
 .coach form:focus-within {
-  border-color: var(--mint);
+  border-color: var(--coach-accent);
 }
 .coach textarea {
   min-width: 0;

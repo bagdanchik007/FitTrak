@@ -57,9 +57,7 @@ export function Coach() {
       ),
   );
   const s = useSyncExternalStore(session.subscribe, session.snapshot);
-  const [light, toggle] = useState(
-    () => matchMedia("(prefers-color-scheme: light)").matches,
-  );
+  const [light, toggle] = useState(false);
   const feed = useRef<HTMLDivElement>(null),
     field = useRef<HTMLTextAreaElement>(null);
   const messages = s.chat?.messages ?? [];

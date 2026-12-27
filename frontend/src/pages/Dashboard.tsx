@@ -196,6 +196,13 @@ export function Dashboard() {
 function Overview() {
   const state = useResource(loadDay);
   if (!state.data) return <Feedback state={state} />;
+  return <DayView key={state.data.user.id} data={state.data} />;
+}
+function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
+  const key = "fittrack.dashboard." + data.user.id;
+  const [compact, setCompact] = useState(
+    () => localStorage.getItem(key) === "compact",
+  );
   const {
     user,
     dash,
@@ -210,7 +217,7 @@ function Overview() {
     series,
     plans,
     split,
-  } = state.data;
+  } = data;
   const cards = [
     ["Trainings gesamt", dash.total_workouts, "/activity"],
     ["Gesamtvolumen", formatKg(dash.total_volume_kg), "/progress"],
@@ -262,10 +269,18 @@ function Overview() {
           <small>Wochenziel anpassen</small>
         </Link>
       </div>
-      <Link to="/workouts" state={{ create: true }} className="action">
-        <Plus size={18} />
-        Training erfassen
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/workouts" state={{ create: true }} className="action">
+          <Plus size={18} />
+          Training erfassen
+        </Link>
+        <Link className="secondary" to="/nutrition">
+          Mahlzeit eintragen
+        </Link>
+        <Link className="secondary" to="/body-weight">
+          Gewicht eintragen
+        </Link>
+      </div>
       {!!day.meals.length && (
         <Link
           className="row rounded-xl border border-slate-800 p-3 text-sm"
@@ -280,61 +295,75 @@ function Overview() {
           ))}
         </Link>
       )}
-      <div className="grid gap-4 md:grid-cols-5">
-        <section className="panel md:col-span-3">
-          <div className="row">
-            <h2>Wochenbericht</h2>
-            <span className="text-xs text-slate-400">
-              {displayDate(week.from_date)} – {displayDate(week.to_date)}
-            </span>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">
-              {formatKg(week.total_volume_kg)}{" "}
-              <span className="text-sm font-medium text-slate-400">
-                Volumen
+      <button
+        className="secondary"
+        aria-expanded={!compact}
+        onClick={() => {
+          localStorage.setItem(key, compact ? "full" : "compact");
+          setCompact(!compact);
+        }}
+      >
+        {compact
+          ? "Wochenbericht und Coach anzeigen"
+          : "Wochenbericht und Coach ausblenden"}
+      </button>
+      {!compact && (
+        <div className="grid gap-4 md:grid-cols-5">
+          <section className="panel md:col-span-3">
+            <div className="row">
+              <h2>Wochenbericht</h2>
+              <span className="text-xs text-slate-400">
+                {displayDate(week.from_date)} – {displayDate(week.to_date)}
               </span>
+            </div>
+            <div>
+              <p className="text-2xl font-bold">
+                {formatKg(week.total_volume_kg)}{" "}
+                <span className="text-sm font-medium text-slate-400">
+                  Volumen
+                </span>
+              </p>
+              <p className="muted">
+                {days.training_days}{" "}
+                {days.training_days === 1 ? "Trainingstag" : "Trainingstage"} ·{" "}
+                {week.total_sets} Sätze · {week.total_duration_minutes} min
+              </p>
+            </div>
+            {week.workouts ? (
+              <Chart week={week} series={series.volume_last_30_days} />
+            ) : (
+              <p>Noch kein Training in dieser Woche.</p>
+            )}
+            <div className="row">
+              <span className="muted">
+                Davor · {formatKg(trend.previous_7d_volume_kg)}
+              </span>
+              <Link className="text-sm text-brand-500" to="/progress">
+                Kraftverlauf →
+              </Link>
+            </div>
+          </section>
+          <section className="panel bg-gradient-to-br from-brand-500/10 to-transparent md:col-span-2">
+            <h2 className="flex items-center gap-2 text-brand-700">
+              <Sparkles size={20} />
+              Dein Coach
+            </h2>
+            <p className="font-semibold">{info.training}</p>
+            <p className="text-sm leading-relaxed text-slate-300">
+              {info.recovery}
             </p>
-            <p className="muted">
-              {days.training_days}{" "}
-              {days.training_days === 1 ? "Trainingstag" : "Trainingstage"} ·{" "}
-              {week.total_sets} Sätze · {week.total_duration_minutes} min
-            </p>
-          </div>
-          {week.workouts ? (
-            <Chart week={week} series={series.volume_last_30_days} />
-          ) : (
-            <p>Noch kein Training in dieser Woche.</p>
-          )}
-          <div className="row">
-            <span className="muted">
-              Davor · {formatKg(trend.previous_7d_volume_kg)}
-            </span>
-            <Link className="text-sm text-brand-500" to="/progress">
-              Kraftverlauf →
+            {split && (
+              <p>
+                <span className="muted">Möglicher nächster Schwerpunkt</span>
+                {terms[split.focus] ?? split.label}
+              </p>
+            )}
+            <Link className="secondary w-full" to="/coach">
+              Coach fragen →
             </Link>
-          </div>
-        </section>
-        <section className="panel bg-gradient-to-br from-violet-500/10 to-transparent md:col-span-2">
-          <h2 className="flex items-center gap-2 text-violet-300">
-            <Sparkles size={20} />
-            Dein Coach
-          </h2>
-          <p className="font-semibold">{info.training}</p>
-          <p className="text-sm leading-relaxed text-slate-300">
-            {info.recovery}
-          </p>
-          {split && (
-            <p>
-              <span className="muted">Möglicher nächster Schwerpunkt</span>
-              {terms[split.focus] ?? split.label}
-            </p>
-          )}
-          <Link className="secondary w-full" to="/coach">
-            Coach fragen →
-          </Link>
-        </section>
-      </div>
+          </section>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {cards.map(([label, value, to]) => (
           <Link

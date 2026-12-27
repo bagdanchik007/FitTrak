@@ -81,7 +81,7 @@ textarea {
     @apply grid grid-cols-2 gap-3 md:grid-cols-3;
   }
   .fitness progress {
-    @apply mt-2 block h-2 w-full overflow-hidden rounded-full accent-emerald-400;
+    @apply mt-2 block h-2 w-full overflow-hidden rounded-full accent-brand-500;
   }
 }
 
@@ -167,7 +167,7 @@ summary.flex::-webkit-details-marker {
   --meter: #ff9a3d;
 }
 .fitness .nutrients > :nth-child(4) {
-  --meter: #79beff;
+  --meter: #ffc38a;
 }
 
 :root {
@@ -347,5 +347,66 @@ main h1.greeting::before {
   }
   .quick-metrics strong {
     font-size: 1.15rem;
+  }
+}
+
+/* Gemeinsame Bedienelemente für alle Aufgabenbereiche */
+:root {
+  accent-color: var(--accent);
+}
+main
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    textarea,
+    select
+  ):not(.coach *) {
+  background-color: var(--base);
+  border-radius: 0.75rem;
+  border: 1px solid #494949;
+  caret-color: var(--hot);
+  color: var(--ink);
+}
+main :is(input, textarea, select):focus-visible {
+  outline-offset: 1px;
+}
+main .panel > h2:first-child {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 0.65rem;
+}
+main :where(table) {
+  font-variant-numeric: tabular-nums;
+}
+main :where(th):not(.coach *) {
+  color: var(--hot);
+}
+main .secondary {
+  background: var(--line);
+  border-color: transparent;
+  font-weight: 700;
+}
+main .secondary:hover {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+main :is(.action, .secondary) {
+  min-height: 46px;
+}
+main :is(.action, .secondary):focus-visible {
+  outline-color: var(--hot);
+}
+main :is(.panel, .fields, .row, .grid) > * {
+  min-width: 0;
+}
+nav[aria-label="Hauptnavigation"] {
+  background: #101010f5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-dial circle[pathLength] {
+    animation: fill-ring 0.55s ease-out;
+  }
+  @keyframes fill-ring {
+    from {
+      stroke-dasharray: 0 100;
+    }
   }
 }

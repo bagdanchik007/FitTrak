@@ -138,7 +138,7 @@ export function Preferences() {
       )}
 
       <Account />
-      <Link to="/nutrition" className="block text-emerald-400">
+      <Link to="/nutrition" className="block text-brand-700">
         Körperdaten & Tagesziele bearbeiten →
       </Link>
       <p role="status">{status}</p>
@@ -224,7 +224,7 @@ export function Preferences() {
         className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
       >
         <h2 className="text-sm font-medium text-slate-300">Passwort ändern</h2>
-        {pwMsg && <p className="text-sm text-emerald-400">{pwMsg}</p>}
+        {pwMsg && <p className="text-sm text-brand-700">{pwMsg}</p>}
         <input
           type="password"
           required
@@ -264,7 +264,7 @@ export function Preferences() {
                   " · Berechtigungen am Handy prüfen."
                 : "Noch kein Plattformimport. Unter Schritte auf dem Handy einrichten."}
         </p>
-        <Link to="/steps" className="block text-emerald-400">
+        <Link to="/steps" className="block text-brand-700">
           Schritte manuell erfassen →
         </Link>
       </section>

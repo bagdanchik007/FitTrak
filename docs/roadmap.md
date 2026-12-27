@@ -1,3 +1,10 @@
+### FitTrack 4 – Phase 1 · Oberfläche
+
+- [x] Schwarz-orange Gestaltung in Web und Android mit gemeinsamen Farben je Plattform, Karten, Formularen und Navigation
+- [x] Tagesübersicht mit animiertem Schrittring, Schnellzugriffen und einblendbarem Wochenbericht
+- [x] Coach startet dunkel und lässt sich auf ein helles Farbschema umstellen
+- [ ] Native Darstellung auf Android-Smartphone und Tablet prüfen, einschließlich großer Schrift und reduzierter Bewegung
+
 ### 2.4.0
 - [x] Calorie calculator (MET × weight × time)
 - [x] Step distance and kcal estimates

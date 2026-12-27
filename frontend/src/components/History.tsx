@@ -154,7 +154,7 @@ function Detail({
       {!w.sets.length && <p>Keine einzelnen Sätze erfasst.</p>}
       {w.notes && <p>{w.notes}</p>}
       <details>
-        <summary className="cursor-pointer text-emerald-300">
+        <summary className="cursor-pointer text-brand-700">
           Training bearbeiten
         </summary>
         <form onSubmit={save} className="space-y-3">
@@ -290,7 +290,7 @@ export function History({ catalog }: { catalog: Exercise[] }) {
                   " · " + w.duration_minutes + " min"}
               </span>
             </span>
-            <span className="text-emerald-300">
+            <span className="text-brand-700">
               {formatKg(w.total_volume_kg)} {id === w.id ? "−" : "+"}
             </span>
           </button>

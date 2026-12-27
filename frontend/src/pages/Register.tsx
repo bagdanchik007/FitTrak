@@ -51,7 +51,6 @@ export function Register() {
 
   return (
     <div className="panel mx-auto max-w-md mt-8">
-      <div className="flex items-center gap-2 text-xl font-black italic"><img src="/icon.svg" width="48" height="48" alt=""/>FitTrack</div>
       <h1 className="text-2xl font-bold">Konto erstellen</h1>
       <p className="mt-1 text-sm text-slate-400">
         Schon registriert?{" "}

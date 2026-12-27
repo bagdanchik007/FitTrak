@@ -132,7 +132,7 @@ export function Templates() {
           Wochenplan erstellen und speichern
         </button>
       </form>
-      <p role="status" className="text-emerald-300">
+      <p role="status" className="text-brand-700">
         {notice}
       </p>
       <ErrorBanner message={error} />

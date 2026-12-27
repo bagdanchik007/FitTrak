@@ -153,7 +153,7 @@ export function Workouts() {
         <ErrorBanner message={error} onDismiss={() => setError(null)} />
       )}
 
-      <p role="status" className="text-emerald-300">
+      <p role="status" className="text-brand-700">
         {notice}
       </p>
       <div className="row">
@@ -285,7 +285,7 @@ export function Workouts() {
             ) : catalog.length ? (
               <button
                 type="button"
-                className="text-emerald-400"
+                className="text-brand-700"
                 disabled={sets.length >= 100}
                 onClick={() =>
                   edit([
@@ -304,7 +304,7 @@ export function Workouts() {
             ) : (
               <button
                 type="button"
-                className="text-emerald-400"
+                className="text-brand-700"
                 onClick={() =>
                   seed()
                     .then(fetchExercises)

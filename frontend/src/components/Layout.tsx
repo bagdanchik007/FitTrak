@@ -152,6 +152,11 @@ const bottomLink = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const section = ["/templates", "/exercises", "/live"].includes(
+    location.pathname,
+  )
+    ? "/workouts"
+    : location.pathname;
   const sheet = useRef<HTMLDialogElement>(null);
   const authed = isAuthenticated();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -273,7 +278,11 @@ export function Layout() {
             aria-label="Hauptnavigation"
           >
             {primaryNav.map((item) => (
-              <NavLink key={item.to} to={item.to} className={bottomLink}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={bottomLink({ isActive: section === item.to })}
+              >
                 <item.icon size={21} />
                 {item.short}
               </NavLink>
@@ -281,8 +290,11 @@ export function Layout() {
             <button
               type="button"
               className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-[10px] font-bold ${
-                moreOpen ? "text-brand-500" : "text-slate-400"
+                moreOpen || !primaryNav.some((item) => item.to === section)
+                  ? "text-brand-500"
+                  : "text-slate-400"
               }`}
+              aria-expanded={moreOpen}
               onClick={() => setMoreOpen(true)}
             >
               <Menu size={21} />

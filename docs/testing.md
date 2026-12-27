@@ -31,3 +31,27 @@ New: test_workout_metrics_service, test_goal_reopen
 New: test_recovery_service, test_recovery
 
 New: test_weekly_goal_service, test_weekly_goal
+
+## Layout und Navigation für FitTrack 4
+
+Für die Browserprüfungen wird Microsoft Edge benötigt. Im Ordner frontend zuerst
+`npm.cmd test` und `npm.cmd run build` ausführen. Die Skripte `node tests/photo.cjs`
+und `node tests/coach.cjs` verwenden den Build. Für `node tests/overview.cjs` und
+`node tests/routes.cjs` muss Vite auf localhost:5173 laufen.
+
+Der Routentest benötigt eine isolierte Test-API auf 127.0.0.1:8020 und ein
+kurzlebiges Zugriffstoken eines Testkontos in FT_TEST_TOKEN. Keine echten
+Konten verwenden. Der Test prüft die Pfade aus App.tsx bei 320, 390, 768,
+1024 und 1440 Pixeln auf Seitenfehler, Hintergrundfarbe, sichtbaren Inhalt
+und horizontalen Überlauf. FT_SCREEN_DIR aktiviert optionale Screenshots
+bei 390 Pixeln. Sie enthalten Kontoinhalte und gehören außerhalb des Repositories.
+
+Im Ordner mobile die Skripte typecheck, lint und test ausführen.
+`npx.cmd expo export --platform android` prüft das JavaScript-Bundle.
+Für `node tests/navigation.cjs` den Webexport mit EXPO_PUBLIC_API_URL
+`https://fittrack.test/api/v1` in dist/web erzeugen. Das Skript leitet
+die Anfragen zur isolierten API auf 127.0.0.1:8019 und benötigt FT_TEST_MAIL
+und FT_TEST_PASS für das Testkonto. FT_TEST_CATALOG=1 prüft zusätzlich
+die Übungsdetails bei vorhandenem Standardkatalog. Der Webexport prüft die
+Navigation bei 320, 390, 768 und 1200 Pixeln. Native Systemleisten, Tastatur,
+SecureStore, Animationen und Bedienungshilfen zusätzlich auf Android prüfen.

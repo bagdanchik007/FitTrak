@@ -65,7 +65,7 @@ function Meter({
         <>
           {" "}
           / {num(goal)}{" "}
-          <span className="text-emerald-400">
+          <span className="text-brand-700">
             {" "}
             · {Math.round((value / goal) * 100)} %
           </span>
@@ -190,7 +190,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
   return (
     <>
       <ErrorBanner message={error} />
-      <p className="empty:hidden text-emerald-400" role="status">
+      <p className="empty:hidden text-brand-700" role="status">
         {busy ? "Wird gespeichert …" : notice}
       </p>
       {steps ? (
