@@ -28,12 +28,26 @@ async def test_real_set_records_and_range(client):
     url = "/api/v1/progress/"
     day = str(date.today())
     info = (await client.get(url + "analysis?days=7", headers=a)).json()
+    assert info["as_of"] == day
     assert info["muscles"] == [
-        {"group": "back", "sets": 2, "volume": 600, "rest_days": 0, "exercises": ["Rudern"]}
+        {
+            "group": "back",
+            "sets": 2,
+            "volume": 600,
+            "rest_days": 0,
+            "exercises": ["Rudern"],
+            "daily_sets": {day: 2},
+        }
     ]
     assert len(info["volume"]) == 7 and info["volume"][day] == 600
     assert info["strength"][0]["estimated"] == {day: 70}
-    assert (await client.get(url + "analysis", headers=b)).json()["strength"] == []
+    other = (await client.get(url + "analysis", headers=b)).json()
+    assert other["strength"] == other["muscles"] == []
+    month = (await client.get(url + "analysis?days=30", headers=a)).json()
+    assert month["muscles"][0]["daily_sets"] == {
+        day: 2,
+        str(date.today() - timedelta(days=7)): 1,
+    }
     assert (await client.get(url + "analysis?days=8", headers=a)).status_code == 422
     summary = (await client.get(url + "summary?days=7", headers=a)).json()
     assert len(summary["volume_last_30_days"]) == 1
