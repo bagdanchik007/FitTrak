@@ -31,9 +31,27 @@ async function run() {
     });
     page.on("pageerror", (e) => console.error(e.message));
     await page.goto(base);
-    await page
-      .getByRole("heading", { name: "Trainiere mit FitTrack" })
-      .waitFor();
+    await page.getByRole("heading", { name: /Dein Training/ }).waitFor();
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 840 });
+      await page.locator(".welcome-hero img").evaluate((img) => img.decode());
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      if (process.env.FT_SCREEN_DIR)
+        await page.screenshot({
+          path: process.env.FT_SCREEN_DIR + "/welcome-" + width + ".png",
+          fullPage: true,
+        });
+    }
+    for (const path of ["register", "login"]) {
+      await page.locator('.welcome-hero a[href="/' + path + '"]').click();
+      await page.locator("main form").waitFor();
+      assert.equal(new URL(page.url()).pathname, "/" + path);
+      await page.goBack();
+    }
     await page.evaluate(() => localStorage.setItem("fittrack_access", "test"));
     await page.reload();
     await page.locator(".activity-hero").waitFor();

@@ -1,53 +1,62 @@
 import { Link, Navigate } from "react-router-dom";
+import {
+  ArrowRight,
+  Dumbbell,
+  Utensils,
+  ChartNoAxesCombined,
+  Sparkles,
+} from "lucide-react";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { InstallAppButton } from "../components/InstallAppButton";
 import { isAuthenticated } from "../lib/auth";
+import { features, intro, teamAlt } from "../welcome/content";
+import team from "../welcome/team.png";
+import "./welcome.css";
+
+const icons = [Dumbbell, Utensils, ChartNoAxesCombined, Sparkles];
 
 export function Home() {
-  useDocumentTitle("Startseite");
+  useDocumentTitle("Willkommen bei FitTrack");
   if (isAuthenticated()) return <Navigate to="/dashboard" replace />;
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-6 sm:p-8">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Trainiere mit <span className="text-brand-500">FitTrack</span>
-        </h1>
-        <p className="mt-3 max-w-xl text-slate-400">
-          Plane dein Training, erfasse Mahlzeiten und verfolge deine
-          Fortschritte auf dem Handy und am Computer.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/register" className="action">
-            Registrieren
-          </Link>
-          <Link
-            to="/login"
-            className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
-          >
-            Anmelden
-          </Link>
-        </div>
-        <div className="mt-6 border-t border-slate-800 pt-6">
-          <p className="mb-3 text-xs uppercase tracking-wide text-slate-500">
-            Web-App im Browser
-          </p>
-          <InstallAppButton />
-        </div>
-      </section>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          "Trainings & Sätze",
-          "Trainingsserien & Coach",
-          "Schritte & Ernährung",
-        ].map((t) => (
-          <div
-            key={t}
-            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300"
-          >
-            {t}
+    <div className="welcome">
+      <section className="welcome-hero">
+        <div>
+          <h1>
+            Dein Training.
+            <br />
+            <span>Dein Tempo.</span>
+          </h1>
+          <p>{intro}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/register" className="action">
+              Konto erstellen <ArrowRight size={18} />
+            </Link>
+            <Link to="/login" className="secondary">
+              Anmelden
+            </Link>
           </div>
-        ))}
-      </div>
+        </div>
+        <img src={team} width="687" height="523" alt={teamAlt} />
+      </section>
+      <section className="welcome-tools" aria-label="Was FitTrack bietet">
+        {features.map(([title, description], i) => {
+          const Icon = icons[i];
+          return (
+            <article key={title}>
+              <Icon size={24} aria-hidden />
+              <h2>{title}</h2>
+              <p>{description}</p>
+            </article>
+          );
+        })}
+      </section>
+      <details className="mt-8 border-t border-slate-800 pt-3">
+        <summary className="text-sm text-slate-300">
+          Web-App installieren und Projektversionen ansehen
+        </summary>
+        <InstallAppButton />
+      </details>
     </div>
   );
 }
