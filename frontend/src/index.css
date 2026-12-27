@@ -18,12 +18,12 @@ body {
     "Segoe UI",
     Roboto,
     sans-serif;
-  background-color: #020617;
-  color: #f1f5f9;
+  background-color: #0a0a0a;
+  color: #f5f5f5;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* iOS notch / home indicator */
+/* Safe areas */
 .safe-top {
   padding-top: env(safe-area-inset-top, 0);
 }
@@ -38,7 +38,7 @@ body {
   }
 }
 
-/* Forms: 16px+ to avoid iOS zoom on focus */
+/* Forms: 16px+ to avoid browser zoom on focus */
 input,
 select,
 textarea {
@@ -75,7 +75,7 @@ textarea {
     @apply mt-1 block min-w-0 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-brand-500;
   }
   .action {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-200 disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-brand-700 disabled:opacity-50;
   }
   .fields {
     @apply grid grid-cols-2 gap-3 md:grid-cols-3;
@@ -121,7 +121,7 @@ button:disabled {
   cursor: not-allowed;
 }
 :focus-visible {
-  outline: 2px solid #58e3c2;
+  outline: 2px solid #ff6b00;
   outline-offset: 3px;
 }
 summary {
@@ -147,25 +147,125 @@ summary.flex::-webkit-details-marker {
 
 .fitness progress {
   appearance: none;
-  background: #293b52;
+  background: #292929;
   border: none;
 }
 .fitness progress::-webkit-progress-bar {
-  background: #293b52;
+  background: #292929;
 }
 .fitness progress::-webkit-progress-value {
-  background: var(--meter, #58e3c2);
+  background: var(--meter, #ff6b00);
   border-radius: 1rem;
 }
 .fitness progress::-moz-progress-bar {
-  background: var(--meter, #58e3c2);
+  background: var(--meter, #ff6b00);
 }
 .fitness .nutrients > :first-child {
-  --meter: #ffb57d;
+  --meter: #ff9a3d;
 }
 .fitness .nutrients > :nth-child(3) {
-  --meter: #bda6ff;
+  --meter: #ff9a3d;
 }
 .fitness .nutrients > :nth-child(4) {
   --meter: #79beff;
+}
+
+:root {
+  color-scheme: dark;
+  --base: #0a0a0a;
+  --surface: #171717;
+  --accent: #ff6b00;
+  --hot: #ff9a3d;
+  --ink: #f5f5f5;
+  --sub: #a3a3a3;
+  --line: #292929;
+}
+body {
+  background: var(--base);
+  color: var(--ink);
+}
+h1,
+h2 {
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+main h1:before {
+  content: "";
+  display: inline-block;
+  width: 0.27em;
+  height: 0.87em;
+  background: var(--accent);
+  margin-right: 0.4em;
+  transform: skew(-14deg);
+}
+.panel,
+.photo-item {
+  border-radius: 1.35rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 10px 24px #0002;
+}
+.photo-item {
+  padding: 1rem;
+  background: var(--base);
+  overflow-wrap: anywhere;
+}
+.photo summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 800;
+  color: var(--hot);
+  min-height: 44px;
+}
+.photo fieldset {
+  min-width: 0;
+}
+.photo input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  min-height: auto;
+  accent-color: var(--accent);
+}
+.photo button:not(.action) {
+  color: var(--hot);
+  padding: 0.5rem;
+}
+.action,
+.bg-brand-600,
+.bg-brand-500 {
+  background: var(--accent);
+  color: #0a0a0a;
+  font-weight: 800;
+  border-radius: 0.9rem;
+}
+.action:hover,
+.bg-brand-600:hover {
+  background: var(--hot);
+  color: black;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+}
+nav [aria-current="page"] {
+  box-shadow: inset 0 -3px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a,
+  .panel {
+    transition:
+      background 0.17s,
+      border-color 0.17s,
+      transform 0.17s;
+  }
+  button:active,
+  .action:active {
+    transform: scale(0.97);
+  }
+  .panel:hover {
+    border-color: #444;
+  }
 }

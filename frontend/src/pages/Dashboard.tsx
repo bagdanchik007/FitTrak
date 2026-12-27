@@ -271,7 +271,7 @@ function Overview() {
           to="/steps"
           title="Schritte"
           icon={Footprints}
-          color="#58e3c2"
+          color="#ff6b00"
           value={day.log?.steps}
           goal={day.profile?.steps}
           hint={
@@ -284,7 +284,7 @@ function Overview() {
           to="/nutrition"
           title="Kalorien"
           icon={Flame}
-          color="#ffb57d"
+          color="#ff9a3d"
           value={day.meals.length ? day.totals.kcal : undefined}
           goal={day.profile?.kcal ?? day.estimate}
           hint={
@@ -301,7 +301,7 @@ function Overview() {
           to="/preferences"
           title="Trainings"
           icon={Dumbbell}
-          color="#bda6ff"
+          color="#ff9a3d"
           value={week.workouts}
           goal={target.weekly_goal}
           hint="Ziel für sieben Tage"

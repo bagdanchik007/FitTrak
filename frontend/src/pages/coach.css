@@ -1,10 +1,10 @@
 .coach {
-  --bg: #0c1424;
-  --surface: #172338;
-  --line: #2c3c53;
-  --ink: #f1f5f9;
-  --dim: #b3c2d7;
-  --mint: #64e5c4;
+  --bg: #0a0a0a;
+  --surface: #171717;
+  --line: #292929;
+  --ink: #f5f5f5;
+  --dim: #a3a3a3;
+  --mint: #ff6b00;
   color-scheme: dark;
   display: flex;
   flex-direction: column;
@@ -24,9 +24,9 @@
   --bg: #f8fafc;
   --surface: white;
   --line: #cbd5e1;
-  --ink: #122036;
+  --ink: #171717;
   --dim: #485e73;
-  --mint: #04745b;
+  --mint: #a54300;
   color-scheme: light;
 }
 .coach :is(header, nav, h1, button, form, .actions, article > strong, label) {
@@ -205,13 +205,13 @@
   padding: 3px;
 }
 .coach form button {
-  background: #64e5c4 !important;
+  background: #ff6b00 !important;
   width: 44px;
   justify-content: center;
   border-radius: 50%;
 }
 .coach form svg {
-  color: #08241c;
+  color: #0a0a0a;
 }
 .coach [role="alert"] {
   color: var(--ink);
