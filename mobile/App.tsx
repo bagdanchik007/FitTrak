@@ -5,9 +5,7 @@ import { DarkTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { session, setupOnDevice, savedServer, serverKey } from "./src/session";
-import { checkIphoneServer } from "./src/client";
-import * as SecureStore from "expo-secure-store";
+import { session } from "./src/session";
 import {
   Button,
   Card,
@@ -21,6 +19,7 @@ import {
   date,
   fmt,
   mint,
+  palette,
   styles,
   today,
   useAction,
@@ -37,13 +36,13 @@ const theme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: "#090f19",
-    card: "#121d2b",
+    background: palette.background,
+    card: palette.surface,
     primary: mint,
-    border: "#243247",
+    border: palette.border,
   },
 };
-function Login({ server, reset }: { server: string; reset: () => void }) {
+function Login() {
   const api = useApi(),
     s = useAction();
   const [email, mail] = useState(""),
@@ -54,28 +53,20 @@ function Login({ server, reset }: { server: string; reset: () => void }) {
     <SafeAreaView edges={["top"]} style={styles.flex}>
       <Page>
         <View style={{ paddingVertical: 36, gap: 12 }}>
-          <Text style={{ color: mint, fontSize: 38, fontWeight: "900" }}>
+          <Text
+            style={{
+              color: mint,
+              fontStyle: "italic",
+              letterSpacing: -2,
+              fontSize: 42,
+              fontWeight: "900",
+            }}
+          >
             FitTrack
           </Text>
           <T>Training, Ernährung und Fortschritt</T>
         </View>
         <Card title={register ? "Konto erstellen" : "Willkommen zurück"}>
-          {!!server && (
-            <>
-              <Hint>{server}</Hint>
-              <Button
-                label="Server wechseln"
-                disabled={s.busy}
-                press={() =>
-                  s.run(async () => {
-                    await api.logout();
-                    await SecureStore.deleteItemAsync(serverKey);
-                    reset();
-                  })
-                }
-              />
-            </>
-          )}
           {register && (
             <Field label="Name" value={name} onChangeText={change} />
           )}
@@ -179,7 +170,7 @@ function Home() {
               value={d[0].totals.kcal}
               unit="kcal"
               goal={d[0].profile?.kcal ?? d[0].estimate}
-              color="#ffbc88"
+              color="#ff9a3d"
             />
             {d[0].remaining != null && (
               <Hint>
@@ -201,7 +192,7 @@ function Home() {
               label="Trainings"
               value={d[1].workouts}
               goal={d[2].weekly_goal}
-              color="#bca3ff"
+              color="#ff9a3d"
             />
             <T>
               {fmt(d[1].total_volume_kg)} kg Volumen · {d[1].total_sets} Sätze ·{" "}
@@ -309,81 +300,6 @@ function Profile() {
   );
 }
 export default function App() {
-  const [server, setServer] = useState(() => {
-    try {
-      return setupOnDevice ? savedServer() : "";
-    } catch {
-      return "";
-    }
-  });
-  return (
-    <SafeAreaProvider>
-      <StatusBar style="light" />
-      {setupOnDevice && !server ? (
-        <ServerSetup connected={setServer} />
-      ) : (
-        <Connected key={server} server={server} reset={() => setServer("")} />
-      )}
-    </SafeAreaProvider>
-  );
-}
-
-function ServerSetup({ connected }: { connected: (server: string) => void }) {
-  const [address, setAddress] = useState("");
-  const s = useAction();
-  return (
-    <SafeAreaView edges={["top"]} style={styles.flex}>
-      <Page>
-        <Text style={{ color: mint, fontSize: 36, fontWeight: "900" }}>
-          FitTrack
-        </Text>
-        <Card title="Deinen Server verbinden">
-          <T>Hier verbindest du dein iPhone mit deinem FitTrack-Konto.</T>
-          <Hint>
-            Gib nur die HTTPS-Adresse deines eigenen FitTrack-Servers ein. Bei
-            der Prüfung werden keine Anmeldedaten gesendet.
-          </Hint>
-          <Field
-            label="Serveradresse"
-            value={address}
-            onChangeText={setAddress}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            editable={!s.busy}
-            placeholder="https://fittrack.example.org"
-          />
-          {!!s.error && (
-            <Text accessibilityRole="alert" style={{ color: "#ffacb7" }}>
-              {s.error}
-            </Text>
-          )}
-          <Button
-            primary
-            label={s.busy ? "Verbindung wird geprüft …" : "Verbindung prüfen"}
-            disabled={s.busy || !address.trim()}
-            press={() =>
-              s.run(async () => {
-                const base = await checkIphoneServer(address);
-                await SecureStore.setItemAsync(serverKey, base, {
-                  keychainAccessible:
-                    SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-                });
-                connected(base);
-              })
-            }
-          />
-        </Card>
-        <Hint>
-          Du hast noch keine Serveradresse? Du kannst die App schließen und die
-          Einrichtung später fortsetzen.
-        </Hint>
-      </Page>
-    </SafeAreaView>
-  );
-}
-
-function Connected({ server, reset }: { server: string; reset: () => void }) {
   const [signed, sign] = useState<boolean>(),
     [error, fail] = useState(false);
   const api = useMemo(() => session(sign), []);
@@ -409,46 +325,49 @@ function Connected({ server, reset }: { server: string; reset: () => void }) {
       .catch(() => fail(true));
   }, [api]);
   return (
-    <Session.Provider value={api}>
-      <NavigationContainer theme={theme}>
-        {error ? (
-          <SafeAreaView>
-            <T>Sitzung konnte nicht gelesen werden.</T>
-            <Button
-              label="Lokal abmelden"
-              press={() => api.logout().then(() => fail(false))}
-            />
-          </SafeAreaView>
-        ) : signed === undefined ? (
-          <ActivityIndicator color={mint} />
-        ) : signed ? (
-          <Stack.Navigator
-            screenOptions={{ headerBackButtonDisplayMode: "minimal" }}
-          >
-            <Stack.Screen name="Übersicht" component={Home} />
-            <Stack.Screen name="Profil" component={Profile} />
-            <Stack.Screen name="Fortschritt" component={Progress} />
-            <Stack.Screen name="Ziele" component={Goals} />
-            <Stack.Screen name="Körpergewicht" component={Weight} />
-            <Stack.Screen name="Tagebuch" component={Journal} />
-            <Stack.Screen name="Hinweise" component={Alerts} />
-            <Stack.Screen name="Coach" component={Coach} />
-            <Stack.Screen name="Training" component={Workouts} />
-            <Stack.Screen name="Protokoll" component={Log} />
-            <Stack.Screen name="Übungen" component={Exercises} />
-            <Stack.Screen name="Pläne" component={Plans} />
-            <Stack.Screen
-              name="Live"
-              component={Live}
-              options={{ title: "Live-Training" }}
-            />
-            <Stack.Screen name="Ernährung" component={Nutrition} />
-            <Stack.Screen name="Schritte" component={Steps} />
-          </Stack.Navigator>
-        ) : (
-          <Login server={server} reset={reset} />
-        )}
-      </NavigationContainer>
-    </Session.Provider>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      <Session.Provider value={api}>
+        <NavigationContainer theme={theme}>
+          {error ? (
+            <SafeAreaView>
+              <T>Sitzung konnte nicht gelesen werden.</T>
+              <Button
+                label="Lokal abmelden"
+                press={() => api.logout().then(() => fail(false))}
+              />
+            </SafeAreaView>
+          ) : signed === undefined ? (
+            <ActivityIndicator color={mint} />
+          ) : signed ? (
+            <Stack.Navigator
+              screenOptions={{ headerBackButtonDisplayMode: "minimal" }}
+            >
+              <Stack.Screen name="Übersicht" component={Home} />
+              <Stack.Screen name="Profil" component={Profile} />
+              <Stack.Screen name="Fortschritt" component={Progress} />
+              <Stack.Screen name="Ziele" component={Goals} />
+              <Stack.Screen name="Körpergewicht" component={Weight} />
+              <Stack.Screen name="Tagebuch" component={Journal} />
+              <Stack.Screen name="Hinweise" component={Alerts} />
+              <Stack.Screen name="Coach" component={Coach} />
+              <Stack.Screen name="Training" component={Workouts} />
+              <Stack.Screen name="Protokoll" component={Log} />
+              <Stack.Screen name="Übungen" component={Exercises} />
+              <Stack.Screen name="Pläne" component={Plans} />
+              <Stack.Screen
+                name="Live"
+                component={Live}
+                options={{ title: "Live-Training" }}
+              />
+              <Stack.Screen name="Ernährung" component={Nutrition} />
+              <Stack.Screen name="Schritte" component={Steps} />
+            </Stack.Navigator>
+          ) : (
+            <Login />
+          )}
+        </NavigationContainer>
+      </Session.Provider>
+    </SafeAreaProvider>
   );
 }

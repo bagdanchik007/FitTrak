@@ -28,10 +28,7 @@ export function InstallAppButton({
 
   useEffect(() => {
     const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      // iOS Safari
-      ("standalone" in navigator &&
-        (navigator as { standalone?: boolean }).standalone === true);
+      window.matchMedia("(display-mode: standalone)").matches;
     if (isStandalone) {
       setInstalled(true);
       return;
@@ -63,13 +60,9 @@ export function InstallAppButton({
       setDeferred(null);
       return;
     }
-    // iOS / browsers without beforeinstallprompt
+    // Browsers without beforeinstallprompt
     const ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/i.test(ua)) {
-      setHint(
-        "Auf dem iPhone unter „Teilen“ nach „Zum Home-Bildschirm“ suchen.",
-      );
-    } else if (/Android/i.test(ua)) {
+    if (/Android/i.test(ua)) {
       setHint(
         "Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.",
       );

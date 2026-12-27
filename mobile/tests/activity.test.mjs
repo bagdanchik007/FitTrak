@@ -28,16 +28,6 @@ function harness(OS, granted = true) {
         ACTIVE_CALORIES_TOTAL: { inKilocalories: 14 },
       }),
     },
-    "@kingstinct/react-native-healthkit": {
-      isHealthDataAvailable: () => true,
-      requestAuthorization: async () => {},
-      queryStatisticsForQuantity: async (_, __, { unit }) =>
-        granted
-          ? {
-              sumQuantity: { quantity: { count: 321, m: 222, kcal: 14 }[unit] },
-            }
-          : {},
-    },
   };
   const code = ts.transpileModule(
     readFileSync(new URL("../src/activity.ts", import.meta.url), "utf8"),
@@ -65,7 +55,7 @@ function harness(OS, granted = true) {
   return { activity, api, values, posts };
 }
 
-for (const os of ["ios", "android"]) {
+for (const os of ["android"]) {
   test(
     os + " queues daily totals offline, checks account and retries once",
     async () => {
@@ -87,7 +77,7 @@ for (const os of ["ios", "android"]) {
       assert.equal(new Set(posts[0].map((x) => x.day)).size, 30);
       assert.equal(posts[0].length, 30);
       const [day] = posts[0];
-      assert.equal(day.source, os === "ios" ? "healthkit" : "health_connect");
+      assert.equal(day.source, "health_connect");
       assert.deepEqual(
         [day.steps, day.distance_m, day.active_kcal],
         [321, 222, 14],
@@ -101,9 +91,8 @@ for (const os of ["ios", "android"]) {
   );
   test(os + " does not upload invented zeros without access", async () => {
     const { activity, api, posts } = harness(os, false);
-    if (os === "android")
-      await assert.rejects(activity.connect(api, 75, false), /Schrittzugriff/);
-    else await activity.connect(api, 75, false);
+    await assert.rejects(activity.connect(api, 75, false), /Schrittzugriff/);
+
     await activity.synchronize(api);
     assert.equal(posts.length, 0);
   });

@@ -2,13 +2,6 @@ module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
-    ["production", "preview"].includes(profile) &&
-    process.env.EXPO_PUBLIC_IPHONE_SETUP === "1"
-  )
-    throw Error(
-      "Freie Serverwahl ist nur für den internen iPhone-Test vorgesehen.",
-    );
-  if (
     ["preview", "production"].includes(profile) &&
     (!url || !url.startsWith("https://"))
   )
@@ -22,17 +15,8 @@ module.exports = ({ config }) => {
       : (config.extra ?? {}),
     orientation: "default",
     userInterfaceStyle: "dark",
-    backgroundColor: "#090f19",
-    ios: {
-      supportsTablet: true,
-      bundleIdentifier: "de.fittrak.fittrack",
-      infoPlist: {
-        NSMotionUsageDescription:
-          "FitTrack zählt deine Schritte, wenn du den Bewegungssensor wählst.",
-        NSLocalNetworkUsageDescription:
-          "FitTrack verbindet sich im WLAN mit deinem lokalen Server.",
-      },
-    },
+    backgroundColor: "#0a0a0a",
+    platforms: ["android", "web"],
     android: {
       ...(process.env.GOOGLE_SERVICES_JSON
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
@@ -44,10 +28,11 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
+      versionCode: 40000,
       package: "de.fittrak.fittrack",
       adaptiveIcon: {
         foregroundImage: "./assets/foreground.png",
-        backgroundColor: "#090f19",
+        backgroundColor: "#0a0a0a",
       },
     },
     plugins: [
@@ -56,14 +41,7 @@ module.exports = ({ config }) => {
       "expo-background-task",
       "react-native-health-connect",
       "./withHealth",
-      [
-        "@kingstinct/react-native-healthkit",
-        {
-          NSHealthShareUsageDescription:
-            "FitTrack liest Schritte, Gehstrecke und Aktivitätsenergie für dein Aktivitätsprotokoll.",
-          NSHealthUpdateUsageDescription: false,
-        },
-      ],
+      ["expo-image-picker", { microphonePermission: false }],
       "expo-secure-store",
       [
         "expo-camera",
@@ -76,7 +54,7 @@ module.exports = ({ config }) => {
       [
         "expo-splash-screen",
         {
-          backgroundColor: "#090f19",
+          backgroundColor: "#0a0a0a",
           image: "./assets/foreground.png",
           imageWidth: 164,
         },

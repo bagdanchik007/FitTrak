@@ -5,14 +5,6 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
-    "simulator": { "extends": "development", "ios": { "simulator": true } },
-    "iphone": {
-      "distribution": "internal",
-      "developmentClient": false,
-      "environment": "preview",
-      "env": { "EXPO_PUBLIC_IPHONE_SETUP": "1" },
-      "ios": { "simulator": false, "buildConfiguration": "Release" }
-    },
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" }

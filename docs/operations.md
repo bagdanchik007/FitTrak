@@ -11,7 +11,7 @@ Die Vorlagen in `deploy/` setzen einen Linux-Host mit Python ab 3.12, einer virt
 
 ## Push und Datenschutz
 
-EAS mit dem Projekt de.fittrak.fittrack verbinden und EXPO_PUBLIC_EAS_PROJECT_ID setzen. Für Android die Firebase-Datei google-services.json als EAS-Dateivariable GOOGLE_SERVICES_JSON hinterlegen und FCM-v1-Berechtigungen bei EAS einrichten. Für iOS die Push-Fähigkeit, Provisionierung und APNs-Schlüssel einrichten. Danach den nativen Client neu bauen. Falls Expo Push Security aktiviert ist, EXPO_ACCESS_TOKEN nur im Backend setzen.
+EAS mit dem Projekt de.fittrak.fittrack verbinden und EXPO_PUBLIC_EAS_PROJECT_ID setzen. Für Android die Firebase-Datei google-services.json als EAS-Dateivariable GOOGLE_SERVICES_JSON hinterlegen und FCM-v1-Berechtigungen bei EAS einrichten. Danach den nativen Client neu bauen. Falls Expo Push Security aktiviert ist, EXPO_ACCESS_TOKEN nur im Backend setzen.
 
 Unter Push-Mitteilungen einzelne Kategorien, lokale Stunde und Ruhezeiten wählen und speichern. Auf Reisen die Einstellungen erneut speichern, damit die Zeitzone aktualisiert wird. Bei gleichen Ruhezeitgrenzen entfällt die Pause. Der Worker prüft Training und Mahlzeiten des Tages, offene Ziele, Schrittziel und sonntags den Wochenbericht. Pro Durchlauf wird höchstens eine passende Nachricht pro Gerät gesendet. Expo erhält einen Gerätetoken und den Hinweistext. Ein akzeptierter Push ist keine Zustellbestätigung. Sofortige DeviceNotRegistered-Fehler entfernen das Gerät. Spätere Zustellbelege werden noch nicht abgefragt.
 

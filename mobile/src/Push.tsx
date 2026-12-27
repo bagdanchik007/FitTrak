@@ -59,7 +59,12 @@ export function Push() {
         name: "FitTrack",
         importance: notifications.AndroidImportance.DEFAULT,
       });
-    if (!(await notifications.requestPermissionsAsync()).granted)
+    const permission = await notifications.getPermissionsAsync();
+    if (
+      !permission.granted &&
+      (!permission.canAskAgain ||
+        !(await notifications.requestPermissionsAsync()).granted)
+    )
       throw Error(
         "Benachrichtigungen bitte in den Systemeinstellungen erlauben.",
       );

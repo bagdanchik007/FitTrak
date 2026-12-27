@@ -18,8 +18,6 @@ type Sample = {
   distance_m?: number;
   active_kcal?: number;
 };
-const count = "HKQuantityTypeIdentifierStepCount",
-  distance = "HKQuantityTypeIdentifierDistanceWalkingRunning";
 const local = (d: Date) =>
   new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 export async function active(): Promise<Config | null> {
@@ -62,12 +60,6 @@ export async function connect(api: Client, stride: number, sensor: boolean) {
       !(await Pedometer.requestPermissionsAsync()).granted
     )
       throw Error("Bewegungszugriff fehlt.");
-  } else if (Platform.OS === "ios") {
-    const kit = await import("@kingstinct/react-native-healthkit");
-    if (!kit.isHealthDataAvailable()) throw Error("HealthKit nicht verfügbar.");
-    await kit.requestAuthorization({
-      toRead: [count, distance, "HKQuantityTypeIdentifierActiveEnergyBurned"],
-    });
   } else {
     const hc = await import("react-native-health-connect");
     if (!(await hc.initialize()))
@@ -95,41 +87,11 @@ export async function connect(api: Client, stride: number, sensor: boolean) {
 }
 async function read(c: Config, startDate: Date, endDate: Date) {
   if (c.sensor) {
-    if (Platform.OS === "ios")
-      return await Pedometer.getStepCountAsync(startDate, endDate);
     watch(c);
     const value = Store.getItem("walk." + c.owner);
     return value?.startsWith(local(startDate))
       ? { steps: Number(value.slice(11)) }
       : null;
-  }
-  if (Platform.OS === "ios") {
-    const kit = await import("@kingstinct/react-native-healthkit");
-    const filter = { date: { startDate, endDate } };
-    const n = await kit.queryStatisticsForQuantity(count, ["cumulativeSum"], {
-      filter,
-      unit: "count",
-    });
-    if (!n.sumQuantity) return null;
-    const m = await kit
-      .queryStatisticsForQuantity(distance, ["cumulativeSum"], {
-        filter,
-        unit: "m",
-      })
-      .catch(() => null);
-    return {
-      active_kcal: (
-        await kit
-          .queryStatisticsForQuantity(
-            "HKQuantityTypeIdentifierActiveEnergyBurned",
-            ["cumulativeSum"],
-            { filter, unit: "kcal" },
-          )
-          .catch(() => null)
-      )?.sumQuantity?.quantity,
-      steps: Math.round(n.sumQuantity.quantity),
-      distance_m: m?.sumQuantity?.quantity,
-    };
   }
   const hc = await import("react-native-health-connect");
   if (!(await hc.initialize())) throw Error("Health Connect nicht verfügbar.");
@@ -154,7 +116,7 @@ async function read(c: Config, startDate: Date, endDate: Date) {
         })
         .catch(() => null)
     )?.ACTIVE_CALORIES_TOTAL?.inKilocalories,
-    distance_m: m?.DISTANCE?.inMeters || undefined,
+    distance_m: m?.DISTANCE?.inMeters ?? undefined,
   };
 }
 let running = false;
@@ -182,18 +144,20 @@ export async function synchronize(api: Client, days = 2) {
       const end = i
         ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1)
         : now;
-      const result = await read(c, start, end);
+      let result;
+      try {
+        result = await read(c, start, end);
+      } catch (error) {
+        if (!Object.keys(batch).length || i === 0) throw error;
+        break;
+      }
       if (result)
         batch[local(start)] = {
           day: local(start),
           ...result,
           stride_cm: c.stride,
           observed_at: now.toISOString(),
-          source: c.sensor
-            ? "pedometer"
-            : Platform.OS === "ios"
-              ? "healthkit"
-              : "health_connect",
+          source: c.sensor ? "pedometer" : "health_connect",
         };
     }
     if ((await active())?.owner !== c.owner) return;

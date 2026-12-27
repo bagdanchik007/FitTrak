@@ -24,7 +24,7 @@ Backendtests nur mit isolierter Testdatenbank ausführen. `pytest tests/integrat
 ## Wearables
 
 
-Die [mobile App](device-activity.md) importiert nach Freigabe Tagessummen aus Apple Health oder Health Connect.
+Die [mobile App](device-activity.md) importiert nach Freigabe Tagessummen aus Health Connect.
 Die API kennt die zuletzt übertragene Quelle. Nur das Gerät kennt den aktuellen Berechtigungsstatus.
 Ein API-Schlüssel allein aktiviert keinen Import.
 

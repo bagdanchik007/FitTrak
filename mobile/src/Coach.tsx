@@ -8,7 +8,6 @@ import {
   Alert,
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -98,9 +97,9 @@ export function Coach() {
   const [history, show] = useState(false),
     [copied, mark] = useState(-1);
   const light = useColorScheme() === "light";
-  const color = light ? "#102138" : "#edf5ff",
+  const color = light ? "#171717" : "#f5f5f5",
     card = light ? "#e1ebf5" : "#1c2a40",
-    accent = light ? "#00674f" : "#64e5c4";
+    accent = light ? "#a54300" : "#ff6b00";
   const feed = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     void session.load();
@@ -132,10 +131,9 @@ export function Coach() {
   return (
     <SafeAreaView
       edges={["bottom", "left", "right"]}
-      style={{ flex: 1, backgroundColor: light ? "#f8fafc" : "#090f19" }}
+      style={{ flex: 1, backgroundColor: light ? "#f8fafc" : "#0a0a0a" }}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={94}
         style={{
           flex: 1,
