@@ -66,6 +66,30 @@ async function run() {
         if (view[0] > width + 1 || view[1] !== "rgb(10, 10, 10)" || view[2] < 3)
           errors.push([name, width, view]);
       }
+      if (name === "workouts" && process.env.FT_TEST_CATALOG) {
+        const click = (name) =>
+          page
+            .getByRole("button", { name, exact: true })
+            .click({ timeout: 8000 });
+        await page.setViewportSize({ width: 320, height: 820 });
+        await click("+ Training erfassen");
+        await click("+ Satz hinzufügen");
+        await page
+          .locator("fieldset select")
+          .first()
+          .selectOption({ label: "Bankdrücken" });
+        await page.getByLabel("Wdh.").fill("8");
+        await page.getByPlaceholder("1–10").fill("8");
+        await click("Vorschlag starten");
+        await click("+15 s");
+        assert.match(await page.getByRole("timer").innerText(), /^2:1[0-5]$/);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await click("Beenden");
+      }
       if (name === "dashboard") {
         const toggle = page.getByRole("button", {
           name: /Wochenbericht und Coach/,

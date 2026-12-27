@@ -3,7 +3,8 @@ import type { Template } from "../api/templates";
 import { fetchExercises, type Exercise, de, seed } from "../api/exercises";
 import { FormEvent, useEffect, useState } from "react";
 import { History, SetHint } from "../components/History";
-import { send } from "../hooks/useResource";
+import { apiFetch } from "../api/client";
+import { send, useResource } from "../hooks/useResource";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useNavigate } from "react-router-dom";
 import { createWorkout } from "../api/workouts";
@@ -20,6 +21,13 @@ export function Workouts() {
   const [loading, wait] = useState(true);
   const initial = useLocation().state;
   const [expanded, expand] = useState(!!(initial?.plan || initial?.create));
+  const advice = useResource(
+    () =>
+      expanded && isAuthenticated()
+        ? apiFetch<Record<string, string>>("/templates/progression")
+        : Promise.resolve({} as Record<string, string>),
+    String(expanded),
+  );
   const [error, setError] = useState<string | null>(null);
   const plan = useLocation().state?.plan as Template | undefined;
   const [title, setTitle] = useState(plan?.name ?? "");
@@ -277,9 +285,22 @@ export function Workouts() {
                 >
                   Entfernen
                 </button>
+                {x.id &&
+                  !sets
+                    .slice(0, i)
+                    .some((previous) => previous.id === x.id) && (
+                    <p className="col-span-full text-sm text-brand-700">
+                      {advice.pending
+                        ? "Verlauf wird geladen …"
+                        : advice.error
+                          ? "Trainingshinweis nicht verfügbar."
+                          : (advice.data?.[x.id] ??
+                            "Noch kein vorheriger Satz für diese Übung.")}
+                    </p>
+                  )}
               </div>
             ))}
-            {sets.length > 0 && <SetHint value={sets[sets.length - 1]} />}
+            {sets.length > 0 && <SetHint sets={sets} />}
             {loading ? (
               <p role="status">Übungen werden geladen …</p>
             ) : catalog.length ? (
