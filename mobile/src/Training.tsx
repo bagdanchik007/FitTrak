@@ -32,6 +32,11 @@ type Exercise = {
   muscle_group: string;
   description: string;
   guide?: {
+    steps?: string[];
+    mistake: string;
+    correction: string;
+    level: string;
+    safety: string;
     secondary: string;
     image?: string;
     license?: string;
@@ -162,6 +167,28 @@ export function Exercises() {
               {de(x.muscle_group)} · {de(x.equipment)}
             </T>
             <Hint>{x.guide?.secondary}</Hint>
+            {pictures["/exercises/zone-" + x.muscle_group + ".png"] && (
+              <Image
+                accessibilityLabel={"Muskelregion · " + de(x.muscle_group)}
+                source={pictures["/exercises/zone-" + x.muscle_group + ".png"]}
+                resizeMode="contain"
+                style={{ width: "100%", height: 154 }}
+              />
+            )}
+            {x.guide?.steps && (
+              <Card title={"Technik · " + x.guide.level}>
+                <Hint>Orientierung · Fachprüfung ausstehend</Hint>
+                {x.guide.steps.map((v, i) => (
+                  <T key={i}>
+                    {["01 Start", "02 Bewegung", "03 Abschluss"][i]} · {v}
+                  </T>
+                ))}
+                <T>
+                  {x.guide.mistake}? {x.guide.correction}
+                </T>
+                <Hint>{x.guide.safety}</Hint>
+              </Card>
+            )}
             <T>{x.description || "Keine Beschreibung vorhanden."}</T>
             <Button
               primary

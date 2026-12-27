@@ -114,6 +114,10 @@ async function check() {
           ["Live"],
         ]) {
           await visit(name, text);
+          if(name==="Übungen" && process.env.FT_TEST_CATALOG){
+            await visit("Bankdrücken · Brust · Langhantel","Technik · Fortgeschritten");
+            await click("Zur Liste");
+          }
           await back();
         }
         await back();

@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.exercise.guides import GUIDES
+from app.domain.exercise.technique import TECHNIQUE
 
 
 class ExerciseBase(BaseModel):
@@ -27,6 +28,12 @@ class ExerciseUpdate(BaseModel):
 
 
 class ExerciseGuide(BaseModel):
+    steps: list[str]
+    mistake: str
+    correction: str
+    level: str
+    safety: str = "Bei Schmerzen abbrechen. Neue Bewegungen zuerst mit geringer Belastung unter Anleitung üben."
+
     secondary: str
     image: str | None = None
     source: str | None = None
@@ -48,6 +55,6 @@ class ExerciseRead(ExerciseBase):
     def attach_guide(self):
         info = GUIDES.get(self.guide_key)
         if info:
-            self.guide = ExerciseGuide(**info)
+            self.guide = ExerciseGuide(**info, **TECHNIQUE[self.guide_key])
             self.description = self.description or info["description"]
         return self

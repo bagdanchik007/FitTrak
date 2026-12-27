@@ -12,6 +12,7 @@ async def test_catalog_ownership_and_favorites(client):
     rows = (await client.post(base + "/seed-defaults", headers=a)).json()
     assert len(rows) == len(DEFAULT_EXERCISES) == len(GUIDES)
     assert all(x["description"] and x["guide"]["secondary"] for x in rows)
+    assert all(len(x["guide"]["steps"]) == 3 and x["guide"]["correction"] for x in rows)
     bench = next(x for x in rows if x["name"] == "Bench Press")
     assert bench["guide"]["author"] == "Everkinetic"
     assert (await client.post(base + "/seed-defaults", headers=a)).json() == []
