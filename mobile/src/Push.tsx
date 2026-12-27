@@ -9,6 +9,7 @@ const key = "push.subscription";
 const labels: Record<string, string> = {
   workout: "Training",
   food: "Ernährung",
+  water: "Trinkprotokoll",
   goals: "Ziele",
   steps: "Schrittziel",
   week: "Wochenbericht",

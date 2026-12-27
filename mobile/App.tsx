@@ -1,3 +1,4 @@
+import { WaterCard } from "./src/WaterCard";
 import { ActivityRing } from "./src/ActivityRing";
 import * as SecureStore from "expo-secure-store";
 import { synchronize } from "./src/activity";
@@ -224,6 +225,7 @@ function Home() {
               press={() => nav.navigate("Körpergewicht")}
             />
           </Row>
+          <WaterCard />
           <Card title="Heute">
             <Meter
               label="Kalorien"

@@ -79,3 +79,13 @@ navigation.cjs prüfen Auswahl und Zeitraumwechsel. FT_MUSCLE_TEST=1 aktiviert
 zusätzliche Prüfungen für ein isoliertes Testkonto mit je drei Sätzen
 Brust heute und vor vier Tagen (je 10 × 40 kg), drei Rückensätzen gestern
 und drei Beinsätzen vor zehn Tagen. Keine persönlichen Konten verwenden.
+
+## Wasser
+
+`tests/integration/test_water.py` prüft das Protokoll und die Bedingungen
+für die Push-Erinnerung, `frontend/tests/water.test.mjs` die gemeinsamen
+Client-Berechnungen. Bei den isolierten Routentests aktiviert
+FT_WATER_TEST=1 Schreibzugriffe ausschließlich auf die Wasser-Endpunkte
+der jeweiligen Test-API. Frische Testkonten verwenden, da die Tests Ziele
+setzen und Mengen eintragen. Den Versand von Push-Mitteilungen separat
+auf einem konfigurierten Android-Gerät mit aktivem Push-Dienst prüfen.

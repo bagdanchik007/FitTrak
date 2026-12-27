@@ -1,3 +1,26 @@
+### FitTrack 4 – Phase 2 · Wasser
+
+Die Dashboard-Karte zeigt manuell eingetragene Mengen. Ein Ziel wird nicht
+vorgegeben. Der Fortschrittsbalken endet bei 100 %, die tatsächliche Summe
+bleibt sichtbar. Die Woche umfasst den gewählten Kalendertag und sechs
+Vortage. Der Durchschnitt teilt die protokollierte Gesamtmenge durch sieben.
+Tage ohne Eintrag zählen mit 0 ml. Die Balken vergleichen die Einträge mit
+dem höchsten Tageswert dieser sieben Tage.
+
+Die folgenden Endpunkte unter /api/v1 verwenden die vorhandene Anmeldung.
+Die Konto-ID kommt ausschließlich aus der Sitzung.
+
+- GET /daily/{day}/water liefert Einträge, Tagesmenge, Wochenwerte und Einstellungen.
+- POST /daily/{day}/water speichert ml als ganze Zahl von 1 bis 5000.
+- DELETE /daily/{day}/water/{entry_id} entfernt einen eigenen Eintrag für diesen Tag.
+- PUT /daily/water/settings setzt goal_ml (1 bis 10000) und reminder_hour (0 bis 23). Beide Felder erlauben null.
+
+Diese Grenzen dienen der Eingabeprüfung und sind keine Trinkempfehlungen.
+Die Tageszuordnung folgt dem lokalen Datum im Format JJJJ-MM-TT, der
+Erfassungszeitpunkt wird separat mit Zeitzone gespeichert. Auf Android
+sind bereits geladene Daten bei Netzverlust lesbar. Änderungen benötigen
+eine Verbindung.
+
 ### FitTrack 4 – Phase 2 · Muskelübersicht und Erholung
 
 Unter **Fortschritt** lassen sich Brust, Rücken, Schultern, Rumpf, Beine,

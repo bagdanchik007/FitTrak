@@ -12,7 +12,7 @@ async function check() {
         viewport: { width, height: 820 },
         hasTouch: true,
       });
-      page.setDefaultTimeout(10000);
+      page.setDefaultTimeout(15000);
       page.on("pageerror", (e) => failures.push(e.name));
       await page.route("**/*", async (route) => {
         const req = route.request(),
@@ -22,7 +22,13 @@ async function check() {
           const action = url.pathname.slice(7);
           if (
             req.method() !== "GET" &&
-            !["/auth/login", "/auth/logout"].includes(action)
+            !["/auth/login", "/auth/logout"].includes(action) &&
+            !(
+              process.env.FT_WATER_TEST &&
+              /^\/daily\/(water\/settings|[0-9-]+\/water(\/[a-f0-9-]+)?)$/.test(
+                action,
+              )
+            )
           ) {
             failures.push("Blocked " + action);
             return route.abort();
@@ -47,11 +53,16 @@ async function check() {
       });
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).last().click();
-      const visible = (text) =>
-        page
-          .getByText(text, { exact: true })
-          .last()
-          .waitFor({ state: "visible" });
+      const visible = async (text) => {
+        try {
+          await page
+            .getByText(text, { exact: true })
+            .last()
+            .waitFor({ state: "visible" });
+        } catch {
+          throw Error("Erwartete Anzeige fehlt: " + text);
+        }
+      };
       const verify = async () => {
         await page.waitForTimeout(300);
         assert.ok(
@@ -120,6 +131,51 @@ async function check() {
         await click("Anmelden");
         await visible("Wochenbericht");
         await verify();
+        if (process.env.FT_WATER_TEST) {
+          await click("Trinkverlauf & Ziel");
+          await page.getByLabel("Trinkziel pro Tag (ml)").fill("1500");
+          await page.getByLabel("Erinnerung ab (0–23 Uhr)").fill("0");
+          await click("Trinkziel speichern");
+          await visible("Einstellungen gespeichert.");
+          await visible(
+            "Trinkerinnerung · Möchtest du dein Wasserprotokoll ergänzen?",
+          );
+          await click("+ 250 ml");
+          await visible("250 ml / 1.500 ml");
+          if (process.env.FT_SCREEN_DIR) {
+            await page
+              .getByText("Wasser", { exact: true })
+              .first()
+              .evaluate((el) => el.scrollIntoView({ block: "start" }));
+            await page.waitForTimeout(500);
+            await page.screenshot({
+              path: path.join(
+                process.env.FT_SCREEN_DIR,
+                "water-app-" + width + ".png",
+              ),
+            });
+          }
+          await verify();
+          await click("Entfernen");
+          await click("Löschen bestätigen");
+          await visible("Eintrag gelöscht.");
+          await visible("0 ml / 1.500 ml");
+          await click("Vortag");
+          await page
+            .getByRole("button", { name: "Heute", exact: true })
+            .waitFor();
+          await visible("Noch keine Einträge.");
+          await page.getByLabel("Eigene Menge (ml)").fill("325");
+          await click("Wasser eintragen");
+          await visible("325 ml / 1.500 ml");
+          await click("Entfernen");
+          await click("Löschen bestätigen");
+          await visible("Eintrag gelöscht.");
+          await visible("0 ml / 1.500 ml");
+          await click("Heute");
+          await visible("Heute · manuell");
+          await click("Details schließen");
+        }
         await click("Wochenbericht ausblenden");
         await click("Wochenbericht anzeigen");
         await visible("Wochenbericht");

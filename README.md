@@ -171,3 +171,24 @@ Neue Übungen werden erst über die Schaltfläche ergänzt.
 - [API und zugehörige Nutzeraktionen](docs/api-views.md)
 - [Übungsbilder und Lizenzen](docs/exercise-images.md)
 - [Status der Web-App und Voraussetzungen für eine Installation](docs/download-app.md)
+
+## Wassertracking
+
+Unter **Übersicht → Wasser** buchen die Schaltflächen 250, 500 oder 750 ml
+auf den angezeigten Tag. Unter **Trinkverlauf & Ziel** lassen sich eigene
+Mengen eintragen, Einträge nach Bestätigung entfernen und frühere Tage
+auswählen. Die Uhrzeit bezeichnet den Zeitpunkt der Eingabe. Beim Schließen
+der Details springt die Karte wieder auf heute.
+
+Trinkziel und Erinnerungsstunde sind freiwillig. Leeren und speichern
+deaktiviert die jeweilige Einstellung. Der Hinweis erscheint im geöffneten
+Dashboard ab der gewählten Stunde in Gerätezeit, bis das Ziel erreicht ist.
+Ohne Ziel genügt ein Eintrag. Der Browser versendet keine Systemmeldungen.
+Auf Android kann unter **Hinweise → Push-Mitteilungen → Trinkprotokoll** eine
+zusätzliche tägliche Nachricht nach dem eigenen Push-Zeitplan aktiviert werden.
+Dafür sind ein konfiguriertes Gerät und der [Push-Dienst](docs/operations.md)
+erforderlich.
+
+Vor dem Start der neuen Version das Datenbank-Backup prüfen und
+`alembic upgrade head` ausführen. Revision 014 ergänzt water_entries und
+water_settings. [Verhalten und API](docs/roadmap.md).
