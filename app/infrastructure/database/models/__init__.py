@@ -12,9 +12,12 @@ from app.infrastructure.database.models.template import (
     WorkoutTemplateModel,
 )
 from app.infrastructure.database.models.user import UserModel
+from app.infrastructure.database.models.water import WaterEntry, WaterSettings
 from app.infrastructure.database.models.workout import WorkoutModel, WorkoutSetModel
 
 __all__ = [
+    "WaterEntry",
+    "WaterSettings",
     "PushDevice",
     "Chat",
     "UserModel",
