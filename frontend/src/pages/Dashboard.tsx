@@ -1,14 +1,7 @@
 import { useState } from "react";
+import { InstallAppButton } from "../components/InstallAppButton";
 import { Link, Navigate } from "react-router-dom";
-import {
-  Footprints,
-  Flame,
-  Dumbbell,
-  Sparkles,
-  Plus,
-  ArrowUpRight,
-  type LucideIcon,
-} from "lucide-react";
+import { Flame, Dumbbell, Sparkles, Plus } from "lucide-react";
 import { useResource } from "../hooks/useResource";
 import { Feedback } from "../components/Feedback";
 import type { Report } from "./Daily";
@@ -33,77 +26,56 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const fmt = (n: number) =>
   n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
-function Target({
-  to,
-  title,
-  icon: Icon,
-  color,
-  value,
-  goal,
-  hint,
-}: {
-  to: string;
-  title: string;
-  icon: LucideIcon;
-  color: string;
-  value?: number;
-  goal?: number | null;
-  hint: string;
-}) {
-  const ratio = goal && value != null ? Math.round((value / goal) * 100) : null;
+function ActivityCard({ day }: { day: Report }) {
+  const steps = day.log?.steps,
+    goal = day.profile?.steps;
+  const percent =
+    steps != null && goal ? Math.round((100 * steps) / goal) : null;
   return (
-    <Link
-      to={to}
-      className="flex items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 p-4 hover:border-slate-500"
-    >
-      <div>
-        <span
-          className="flex items-center gap-2 text-sm font-bold"
-          style={{ color }}
-        >
-          <Icon size={18} />
-          {title}
-        </span>
-        <div className="my-1">
-          <strong className="text-2xl">
-            {value == null ? "–" : fmt(value)}
-          </strong>
-          {goal ? (
-            <span className="text-sm text-slate-400"> / {fmt(goal)}</span>
-          ) : null}
-        </div>
-        <span className="text-xs text-slate-400">{hint}</span>
-      </div>
-      <div
-        className="relative grid h-16 w-16 shrink-0 place-items-center"
-        style={{ color }}
-      >
-        <svg className="absolute -rotate-90" viewBox="0 0 64 64" aria-hidden>
+    <Link to="/steps" className="activity-hero">
+      <div className="step-dial">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
           <circle
-            cx="32"
-            cy="32"
-            r="28"
+            cx="60"
+            cy="60"
+            r="54"
             fill="none"
-            strokeWidth="6"
-            className="stroke-slate-800"
+            stroke="#333"
+            strokeWidth="10"
           />
-          {!!ratio && (
+          {percent != null && percent > 0 && (
             <circle
-              cx="32"
-              cy="32"
-              r="28"
+              cx="60"
+              cy="60"
+              r="54"
               pathLength="100"
-              strokeDasharray={Math.min(ratio, 100) + " 100"}
-              stroke="currentColor"
+              strokeDasharray={Math.min(percent, 100) + " 100"}
+              transform="rotate(-90 60 60)"
               fill="none"
-              strokeWidth="6"
+              stroke="var(--accent)"
+              strokeWidth="10"
               strokeLinecap="round"
             />
           )}
         </svg>
-        <b className="text-xs">
-          {ratio === null ? <ArrowUpRight /> : ratio + " %"}
-        </b>
+        <strong>{steps == null ? "–" : fmt(steps)}</strong>
+        <small>Schritte</small>
+      </div>
+      <div>
+        <h2>Deine Aktivität</h2>
+        <p>
+          {steps == null
+            ? "Schritte eintragen"
+            : percent == null
+              ? "Schrittziel festlegen"
+              : fmt(percent) + " % deines Schrittziels"}
+        </p>
+        {day.distance != null && (
+          <b>
+            {fmt(day.distance)} km{" "}
+            {day.log?.distance_m == null ? "geschätzt" : "zurückgelegt"}
+          </b>
+        )}
       </div>
     </Link>
   );
@@ -248,8 +220,8 @@ function Overview() {
   return (
     <div className="fitness">
       <div className="row">
-        <div>
-          <p className="muted">
+        <div className="min-w-0">
+          <p className="muted mb-3">
             {new Date().toLocaleDateString("de-DE", {
               weekday: "long",
               day: "numeric",
@@ -257,56 +229,43 @@ function Overview() {
               year: "numeric",
             })}
           </p>
-          <h1 className="sm:!text-3xl">
-            Hallo, {user.full_name?.trim().split(" ")[0] || user.email}
+          <h1 className="greeting break-words">
+            Hallo, {user.full_name?.trim().split(" ")[0] || user.email}!
           </h1>
         </div>
-        <Link to="/workouts" state={{ create: true }} className="action">
-          <Plus size={18} />
-          Training erfassen
-        </Link>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        <Target
-          to="/steps"
-          title="Schritte"
-          icon={Footprints}
-          color="#ff6b00"
-          value={day.log?.steps}
-          goal={day.profile?.steps}
-          hint={
-            day.distance == null
-              ? "Schritte eintragen"
-              : fmt(day.distance) + " km geschätzt · Eingabe"
-          }
-        />
-        <Target
-          to="/nutrition"
-          title="Kalorien"
-          icon={Flame}
-          color="#ff9a3d"
-          value={day.meals.length ? day.totals.kcal : undefined}
-          goal={day.profile?.kcal ?? day.estimate}
-          hint={
-            !day.meals.length
+      <ActivityCard day={day} />
+      <div className="quick-metrics">
+        <Link to="/nutrition">
+          <Flame aria-hidden />
+          Erfasste Kalorien
+          <strong>
+            {day.meals.length ? fmt(day.totals.kcal) : "–"} <small>kcal</small>
+          </strong>
+          <small>
+            {!day.meals.length
               ? "Mahlzeit eintragen"
               : day.remaining == null
-                ? "kcal erfasst"
+                ? "Tagesziel festlegen"
                 : fmt(Math.abs(day.remaining)) +
-                  (day.remaining < 0 ? " kcal über Ziel" : " kcal übrig") +
-                  (day.profile?.kcal ? "" : " · geschätzt")
-          }
-        />
-        <Target
-          to="/preferences"
-          title="Trainings"
-          icon={Dumbbell}
-          color="#ff9a3d"
-          value={week.workouts}
-          goal={target.weekly_goal}
-          hint="Ziel für sieben Tage"
-        />
+                  " kcal " +
+                  (day.remaining < 0 ? "über Ziel" : "übrig") +
+                  (day.profile?.kcal ? "" : " · geschätzt")}
+          </small>
+        </Link>
+        <Link to="/preferences">
+          <Dumbbell aria-hidden className="-rotate-45" />
+          Trainings · letzte 7 Tage
+          <strong>
+            {week.workouts} / {target.weekly_goal}
+          </strong>
+          <small>Wochenziel anpassen</small>
+        </Link>
       </div>
+      <Link to="/workouts" state={{ create: true }} className="action">
+        <Plus size={18} />
+        Training erfassen
+      </Link>
       {!!day.meals.length && (
         <Link
           className="row rounded-xl border border-slate-800 p-3 text-sm"
@@ -400,6 +359,7 @@ function Overview() {
           </Link>
         ))}
       </div>
+      <InstallAppButton />
     </div>
   );
 }

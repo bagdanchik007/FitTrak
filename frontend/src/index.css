@@ -269,3 +269,83 @@ nav [aria-current="page"] {
     border-color: #444;
   }
 }
+
+main h1.greeting::before {
+  display: none;
+}
+.activity-hero,
+.quick-metrics a {
+  display: flex;
+  background: var(--surface);
+  border-radius: 1.15rem;
+  gap: 1rem;
+  padding: clamp(0.85rem, 3vw, 1.6rem);
+}
+.activity-hero {
+  align-items: center;
+  font-size: 0.9rem;
+}
+.activity-hero h2 {
+  margin-bottom: 0.75rem;
+}
+.activity-hero b {
+  color: var(--hot);
+  display: block;
+  margin-top: 0.25rem;
+}
+.step-dial {
+  position: relative;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  flex: none;
+  width: clamp(96px, 28vw, 120px);
+  aspect-ratio: 1;
+}
+.step-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.step-dial strong {
+  font-size: clamp(1.05rem, 3vw, 1.4rem);
+  letter-spacing: -0.04em;
+}
+.quick-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.quick-metrics a {
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.87rem;
+}
+.quick-metrics svg {
+  color: var(--accent);
+  width: 21px;
+}
+.quick-metrics strong {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  font-size: 1.4rem;
+}
+.quick-metrics small {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+.activity-hero:hover,
+.quick-metrics a:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@media (max-width: 370px) {
+  .quick-metrics a {
+    padding: 0.75rem;
+  }
+  .activity-hero {
+    gap: 0.65rem;
+  }
+  .quick-metrics strong {
+    font-size: 1.15rem;
+  }
+}
