@@ -124,6 +124,16 @@ async function check() {
         await click("Wochenbericht anzeigen");
         await visible("Wochenbericht");
         await visit("Training erfassen", "Neue Einheit");
+        if (process.env.FT_TEST_CATALOG) {
+          await page.getByLabel("Übungsname").fill("Bankdrücken");
+          await click("Bankdrücken");
+          await page.getByLabel("Wiederholungen", { exact: true }).fill("10");
+          await page.getByLabel("Belastung (RPE 1–10)").fill("8");
+          await click("Vorschlag starten");
+          await click("+15 s");
+          await verify();
+          await click("Beenden");
+        }
         await back();
         await visit("Ernährung", "Deine Tageswerte");
         await click("Manuell");

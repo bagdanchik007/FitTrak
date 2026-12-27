@@ -1,3 +1,18 @@
+### FitTrack 4 – Phase 2 · Trainingsassistent
+
+Im Trainingsprotokoll zeigen Web und Android pro Übung die bestehende
+Steigerungsempfehlung aus den gespeicherten Sätzen. Für die Orientierung
+vergleicht FitTrack die beste Last und die Wiederholungen bei dieser Last
+an den letzten beiden Trainingstagen. Es ändert keine Eingaben automatisch.
+
+Nach Auswahl eines Satzes und Eingabe der Wiederholungen kann der
+Pausenvorschlag gestartet werden. Mit RPE nutzt FitTrack die bestehende
+Belastungsregel für Mehrgelenksübungen als Standard, sonst Wiederholungen
+und Zusatzgewicht. Alternativ sind 60, 90 oder 120 Sekunden wählbar.
+Der Timer lässt sich um 15 Sekunden verlängern oder beenden. Er gilt für
+das geöffnete Formular und benötigt keine Hintergrundberechtigung.
+Beim Schließen des Formulars endet er. Es gibt keinen Systemalarm.
+
 ### FitTrack 4 – Phase 1 · Oberfläche
 
 - [x] Schwarz-orange Gestaltung in Web und Android mit gemeinsamen Farben je Plattform, Karten, Formularen und Navigation

@@ -1,3 +1,4 @@
+import { Rest } from "./Rest";
 import React, { useEffect, useState, useRef } from "react";
 import { Image, Linking, Platform, View } from "react-native";
 import {
@@ -409,6 +410,9 @@ export function Log() {
   const nav = useNav(),
     init = useRoute<RouteProp<Routes, "Protokoll">>().params;
   const s = useData("catalog", catalog);
+  const advice = useData("progression", (c) =>
+    c.api<Record<string, string>>("/templates/progression"),
+  );
   const [name, set] = useState(init?.title ?? ""),
     [duration, minutes] = useState(""),
     [day, when] = useState(today),
@@ -449,6 +453,16 @@ export function Log() {
                 i + 1 + ". " + de(s.data?.find((e) => e.id === x.id)?.name)
               }
             >
+              {!sets.slice(0, i).some((previous) => previous.id === x.id) && (
+                <Hint>
+                  {advice.loading
+                    ? "Verlauf wird geladen …"
+                    : advice.error
+                      ? "Trainingshinweis nicht verfügbar."
+                      : (advice.data?.[x.id] ??
+                        "Noch kein vorheriger Satz für diese Übung.")}
+                </Hint>
+              )}
               <Field
                 numeric
                 label="Wiederholungen"
@@ -479,6 +493,7 @@ export function Log() {
               </Row>
             </Card>
           ))}
+          {sets.length > 0 && <Rest sets={sets} />}
           <Card title="Satz hinzufügen">
             <Field label="Übungsname" value={q} onChangeText={type} />
             <Row>
