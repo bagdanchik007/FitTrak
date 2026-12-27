@@ -88,6 +88,26 @@ async function check() {
       };
       try {
         await page.goto("https://fittrack.test/");
+        await visible("Training planen");
+        await verify();
+        const picture = await page.getByTestId("welcome-team").boundingBox();
+        assert.ok(
+          picture &&
+            Math.abs(picture.width / picture.height - 687 / 523) < 0.02,
+        );
+        if (process.env.FT_SCREEN_DIR) {
+          await page.screenshot({
+            path: path.join(
+              process.env.FT_SCREEN_DIR,
+              "app-intro-" + width + ".png",
+            ),
+          });
+        }
+        await click("Konto erstellen");
+        await visible("Konto erstellen");
+        await back();
+        await click("Anmelden");
+        await visible("Willkommen zurück");
         await click("Neues Konto erstellen");
         await visible("Konto erstellen");
         await click("Zur Anmeldung");
@@ -148,7 +168,7 @@ async function check() {
         }
         await visit("Profil", "Fitnessuhr");
         await click("Abmelden");
-        await visible("Willkommen zurück");
+        await visible("Training planen");
         console.log(width, "OK");
       } catch (e) {
         console.error(

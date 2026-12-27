@@ -55,3 +55,16 @@ und FT_TEST_PASS für das Testkonto. FT_TEST_CATALOG=1 prüft zusätzlich
 die Übungsdetails bei vorhandenem Standardkatalog. Der Webexport prüft die
 Navigation bei 320, 390, 768 und 1200 Pixeln. Native Systemleisten, Tastatur,
 SecureStore, Animationen und Bedienungshilfen zusätzlich auf Android prüfen.
+
+## Vorstellung für Gäste
+
+Die Einstiegsseite unter / und der Android-Bildschirm „Willkommen“ verwenden
+gemeinsame Texte und das bereitgestellte Originalbild in frontend/src/welcome.
+Bei einer aktiven Sitzung erscheint direkt die Übersicht. Das Bild ist für
+die lokale Vorschau eingebunden. Vor der Veröffentlichung die Nutzungsrechte
+klären oder ein eigenes Motiv einsetzen.
+
+Der Webtest overview.cjs prüft zusätzlich die Startseite bei 320, 390, 768
+und 1440 Pixeln, das Laden des Bildes sowie beide Links zu den Kontoformularen.
+Der mobile Navigationstest prüft den Wechsel von der Vorstellung zur Registrierung,
+zurück zur Anmeldung und nach dem Abmelden wieder zur Vorstellung.

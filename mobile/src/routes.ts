@@ -20,3 +20,8 @@ export type Routes = {
     | undefined;
 };
 export const useNav = () => useNavigation<NativeStackNavigationProp<Routes>>();
+
+export type GuestRoutes = {
+  Willkommen: undefined;
+  Zugang: { register: boolean };
+};

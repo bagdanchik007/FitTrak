@@ -4,7 +4,11 @@ import { synchronize } from "./src/activity";
 import React, { useEffect, useMemo, useState } from "react";
 import { AppState, ActivityIndicator, Text, View } from "react-native";
 import { DarkTheme, NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Welcome, Wordmark } from "./src/Welcome";
+import {
+  createNativeStackNavigator,
+  type NativeStackScreenProps,
+} from "@react-navigation/native-stack";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { session } from "./src/session";
@@ -27,11 +31,12 @@ import {
   useApi,
   useData,
 } from "./src/ui";
-import { useNav, type Routes } from "./src/routes";
+import { useNav, type GuestRoutes, type Routes } from "./src/routes";
 import { Steps, Nutrition } from "./src/Daily";
 import { Workouts, Exercises, Plans, Log, Live } from "./src/Training";
 import { Progress, Goals, Weight, Journal, Alerts, Coach } from "./src/More";
 
+const Guest = createNativeStackNavigator<GuestRoutes>();
 const Stack = createNativeStackNavigator<Routes>();
 const theme = {
   ...DarkTheme,
@@ -43,47 +48,15 @@ const theme = {
     border: palette.border,
   },
 };
-function Wordmark({ large = false }: { large?: boolean }) {
-  return (
-    <Row>
-      <View style={{ width: 29, height: 24, justifyContent: "center" }}>
-        <View style={{ height: 3, backgroundColor: palette.brand }} />
-        {[2, 7, 17, 22].map((left, i) => (
-          <View
-            key={left}
-            style={{
-              position: "absolute",
-              left,
-              width: 5,
-              height: i === 0 || i === 3 ? 14 : 22,
-              borderWidth: 2,
-              borderRadius: 2,
-              borderColor: palette.brand,
-              backgroundColor: palette.background,
-            }}
-          />
-        ))}
-      </View>
-      <Text
-        style={[
-          styles.title,
-          { fontWeight: "900", fontSize: large ? 36 : 20, letterSpacing: -1 },
-        ]}
-      >
-        FIT<Text style={{ color: palette.brand }}>TRACK</Text>
-      </Text>
-    </Row>
-  );
-}
-function Login() {
+function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
   const api = useApi(),
     s = useAction();
   const [email, mail] = useState(""),
     [password, pass] = useState(""),
     [name, change] = useState(""),
-    [register, mode] = useState(false);
+    [register, mode] = useState(route.params.register);
   return (
-    <SafeAreaView edges={["top"]} style={styles.flex}>
+    <View style={styles.flex}>
       <Page>
         <View style={{ paddingVertical: 36, gap: 12 }}>
           <Wordmark large />
@@ -136,7 +109,7 @@ function Login() {
           />
         </Card>
       </Page>
-    </SafeAreaView>
+    </View>
   );
 }
 type Week = {
@@ -478,7 +451,23 @@ export default function App() {
               <Stack.Screen name="Schritte" component={Steps} />
             </Stack.Navigator>
           ) : (
-            <Login />
+            <Guest.Navigator
+              screenOptions={{
+                headerStyle: { backgroundColor: palette.background },
+                headerTintColor: palette.accent,
+              }}
+            >
+              <Guest.Screen
+                name="Willkommen"
+                component={Welcome}
+                options={{ headerShown: false }}
+              />
+              <Guest.Screen
+                name="Zugang"
+                component={Login}
+                options={{ title: "FitTrack" }}
+              />
+            </Guest.Navigator>
           )}
         </NavigationContainer>
       </Session.Provider>
