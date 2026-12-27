@@ -30,7 +30,10 @@ async def add(day: date, body: WaterInput, user_id: CurrentUserId, db: DbSession
     validate_day(day)
     db.add(WaterEntry(user_id=user_id, day=day, ml=body.ml))
     await db.flush()
-    return await report(db, user_id, day)
+    result = await report(db, user_id, day)
+    # Both clients refresh immediately. Commit before the HTTP response is sent.
+    await db.commit()
+    return result
 
 
 @router.delete("/{day}/water/{entry_id}", status_code=204)
@@ -42,8 +45,10 @@ async def remove(day: date, entry_id: UUID, user_id: CurrentUserId, db: DbSessio
     )
     if not result.rowcount:
         raise HTTPException(404, "Eintrag nicht gefunden")
+    await db.commit()
 
 
 @router.put("/water/settings", status_code=204)
 async def settings(body: WaterPreferences, user_id: CurrentUserId, db: DbSession):
     await save_unique(db, WaterSettings, {"user_id": user_id}, body.model_dump())
+    await db.commit()
