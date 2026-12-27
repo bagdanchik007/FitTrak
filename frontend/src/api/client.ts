@@ -74,6 +74,14 @@ export async function apiFetch<T>(
       422: "Bitte überprüfe die Eingaben und zulässigen Werte.",
       429: "Zu viele Anfragen. Bitte warte einen Moment.",
     };
+    if (path === "/ai/meal-photo") {
+      errors[409]="Dieses Bild wurde bereits analysiert. Bitte kurz warten.";
+      errors[413]="Bild zu groß. Bitte zuschneiden.";
+      errors[422]="Bildformat oder Angaben prüfen.";
+      errors[502]="Keine verwertbare Schätzung erhalten.";
+      errors[503]="Fotoanalyse nicht eingerichtet oder ausgelastet.";
+      errors[504]="Die Fotoanalyse dauert zu lange.";
+    }
     if (path === "/ai/coach") {
       errors[409] = "Verlauf geändert. Bitte neu laden.";
       errors[503] = "KI nicht konfiguriert.";

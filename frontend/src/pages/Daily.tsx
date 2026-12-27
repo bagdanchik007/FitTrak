@@ -1,3 +1,4 @@
+import {MealPhoto} from "../components/MealPhoto";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Category, FoodSearch } from "../components/FoodSearch";
 import { FormEvent, useEffect, useState } from "react";
@@ -287,6 +288,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                   : "Tagesziele unten einrichten"}
             </p>
           </section>
+          <MealPhoto url={url} saved={set} />
           <FoodSearch
             url={url}
             busy={busy}

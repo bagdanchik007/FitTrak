@@ -1,3 +1,4 @@
+import {MealPhoto} from "./MealPhoto";
 import { Devices, sources } from "./Devices";
 import React, { useState, useRef } from "react";
 import { Alert, Image, Linking, Platform, View } from "react-native";
@@ -269,7 +270,8 @@ function Entries({
               <Search save={save} post={post} category={category} />
             )}
           </Card>
-          <Card title="Ernährungstagebuch">
+          <MealPhoto category={category} save={(body)=>save(()=>post(body))}/>
+<Card title="Ernährungstagebuch">
             {!d.meals.length && <Hint>Noch keine Mahlzeiten.</Hint>}
             {d.meals.map((m) => (
               <View key={m.id} style={{ gap: 6 }}>
