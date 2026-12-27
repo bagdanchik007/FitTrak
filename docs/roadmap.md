@@ -1,3 +1,24 @@
+### FitTrack 4 – Phase 2 · Muskelübersicht und Erholung
+
+Unter **Fortschritt** lassen sich Brust, Rücken, Schultern, Rumpf, Beine,
+Bizeps und Trizeps auf der Körpergrafik oder über beschriftete Schaltflächen
+auswählen. Eigene Gruppen bleiben in der Liste verfügbar. Die orange Markierung
+zeigt die gewählte Region. Sie sagt nichts über den Erholungsgrad aus.
+
+Für 7, 30, 90 oder 365 Tage werden die Sätze der Hauptmuskelgruppe, das
+Volumen aus Gewicht × Wiederholungen und die Übungen angezeigt. Ein Satz
+ohne Gewicht trägt zum Satzzähler bei, zum Volumen mit 0 kg. Die Tagesleiste
+zeigt immer die letzten sieben Kalendertage bis zum angezeigten Datenstand.
+Die Pause ist die Differenz zwischen dem jüngsten erfassten Trainingstag
+im Zeitraum und dem Serverdatum. Fehlende Einträge erlauben keine Aussage
+über die Erholung.
+
+Die bestehende authentifizierte Route `GET /api/v1/progress/analysis?days=30`
+liefert zusätzlich `as_of` und je Muskelgruppe `daily_sets` mit Datum und
+Satzanzahl. Sie nutzt dieselben nutzerbezogenen, abgeschlossenen Sätze mit
+positiven Wiederholungen wie die Kraftauswertung. Gelöschte oder zukünftige
+Trainings zählen nicht mit. Die Erweiterung benötigt keine Migration.
+
 ### FitTrack 4 – Phase 2 · Trainingsassistent
 
 Im Trainingsprotokoll zeigen Web und Android pro Übung die bestehende

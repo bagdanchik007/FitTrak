@@ -68,3 +68,14 @@ Der Webtest overview.cjs prüft zusätzlich die Startseite bei 320, 390, 768
 und 1440 Pixeln, das Laden des Bildes sowie beide Links zu den Kontoformularen.
 Der mobile Navigationstest prüft den Wechsel von der Vorstellung zur Registrierung,
 zurück zur Anmeldung und nach dem Abmelden wieder zur Vorstellung.
+
+## Muskelübersicht
+
+Die Backend-Tests in tests/integration/test_analysis.py und
+tests/unit/test_muscle_analysis.py prüfen Zeitgrenzen, Kontentrennung,
+Gruppennamen und Satzsummen. frontend/tests/muscles.test.mjs prüft die
+Trefferbereiche und einen Jahreswechsel. Die Browserläufe routes.cjs und
+navigation.cjs prüfen Auswahl und Zeitraumwechsel. FT_MUSCLE_TEST=1 aktiviert
+zusätzliche Prüfungen für ein isoliertes Testkonto mit je drei Sätzen
+Brust heute und vor vier Tagen (je 10 × 40 kg), drei Rückensätzen gestern
+und drei Beinsätzen vor zehn Tagen. Keine persönlichen Konten verwenden.

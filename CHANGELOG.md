@@ -1,3 +1,8 @@
+## Unveröffentlicht
+
+- Interaktive Muskelübersicht unter Fortschritt auf Web und Android. Die Auswahl auf der Vorder- und Rückansicht zeigt die letzte Einheit, Satzanzahl, Volumen und den Wochenverlauf.
+- Die Fortschritts-API liefert den Auswertungsstichtag und Sätze je Muskelgruppe und Kalendertag. Keine Datenbankmigration erforderlich.
+
 ## [4.0.0-rc.1] – Web und Android
 
 - Fotovorschläge mit Zutaten, Grammspannen, Rückfragen und expliziter Bestätigung. Neue Serverabhängigkeit Pillow. Modell optional über VISION_MODEL wählen.

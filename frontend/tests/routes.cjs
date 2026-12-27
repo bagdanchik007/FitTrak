@@ -66,6 +66,41 @@ async function run() {
         if (view[0] > width + 1 || view[1] !== "rgb(10, 10, 10)" || view[2] < 3)
           errors.push([name, width, view]);
       }
+      if (name === "progress") {
+        const panel = page.getByRole("region", { name: "Muskelübersicht" });
+        const img = panel.locator("img");
+        await img.evaluate((el) => el.decode());
+        const box = await img.boundingBox();
+        await img.click({
+          position: { x: (box.width * 326) / 480, y: (box.height * 80) / 260 },
+        });
+        await panel
+          .getByRole("heading", { name: "Rücken", exact: true })
+          .waitFor({ timeout: 4000 });
+        await panel.getByRole("button", { name: /^Beine/ }).click();
+        await page.getByLabel("Zeitraum").selectOption("7");
+        await panel.getByRole("button", { name: /^Beine/ }).click();
+        await panel
+          .getByText(/Für diese Gruppe fehlen/)
+          .waitFor({ timeout: 4000 });
+        await panel.getByRole("button", { name: /^Brust/ }).click();
+        if (process.env.FT_MUSCLE_TEST) {
+          assert.deepEqual(await panel.locator("li b").allTextContents(), [
+            "0",
+            "0",
+            "3",
+            "0",
+            "0",
+            "0",
+            "3",
+          ]);
+          assert.match(await panel.locator("article").innerText(), /2.400 kg/);
+        }
+        if (process.env.FT_SCREEN_DIR)
+          await panel.screenshot({
+            path: path.join(process.env.FT_SCREEN_DIR, "muscles-web.png"),
+          });
+      }
       if (name === "workouts" && process.env.FT_TEST_CATALOG) {
         const click = (name) =>
           page

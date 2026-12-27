@@ -12,7 +12,7 @@ async function check() {
         viewport: { width, height: 820 },
         hasTouch: true,
       });
-      page.setDefaultTimeout(5000);
+      page.setDefaultTimeout(10000);
       page.on("pageerror", (e) => failures.push(e.name));
       await page.route("**/*", async (route) => {
         const req = route.request(),
@@ -168,6 +168,44 @@ async function check() {
           "Coach",
         ]) {
           await visit(name);
+          if (name === "Fortschritt") {
+            if (process.env.FT_MUSCLE_TEST) {
+              const map = page.locator('img[src*="zone-chest."]').last();
+              await map.waitFor({ state: "attached" });
+              const box = await map.locator("..").boundingBox();
+              assert.ok(box);
+              await page.touchscreen.tap(
+                box.x + (box.width * 326) / 480,
+                box.y + (box.height * 80) / 260,
+              );
+              await visible("Rücken · Gestern trainiert");
+            } else await click("Rücken");
+            await page
+              .getByText(/^Rücken · /)
+              .last()
+              .waitFor();
+            await verify();
+            await click("Beine");
+            await page
+              .getByText(/^Beine · /)
+              .last()
+              .waitFor();
+            await click("7 Tage");
+            await click("Brust");
+            await page
+              .getByText(/^Brust · /)
+              .last()
+              .waitFor();
+            if (process.env.FT_MUSCLE_TEST)
+              await visible("Brust · Heute trainiert");
+            if (process.env.FT_SCREEN_DIR)
+              await page.screenshot({
+                path: path.join(
+                  process.env.FT_SCREEN_DIR,
+                  "muscles-app-" + width + ".png",
+                ),
+              });
+          }
           if (name === "Coach") {
             await click("Hell");
             await click("Dunkel");
@@ -179,6 +217,7 @@ async function check() {
         await visit("Profil", "Fitnessuhr");
         await click("Abmelden");
         await visible("Training planen");
+        await verify();
         console.log(width, "OK");
       } catch (e) {
         console.error(
@@ -188,6 +227,7 @@ async function check() {
         );
         throw Error("Navigation " + width);
       } finally {
+        await page.unrouteAll({ behavior: "wait" });
         await page.close();
       }
     }

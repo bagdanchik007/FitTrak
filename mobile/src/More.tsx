@@ -1,3 +1,5 @@
+import type { MuscleReport } from "../../frontend/src/api/muscles";
+import { MuscleOverview } from "./MuscleOverview";
 import { Platform } from "react-native";
 import { Push } from "./Push";
 import React, { useState } from "react";
@@ -245,16 +247,9 @@ export function Alerts() {
 }
 
 export { Coach } from "./Coach";
-type Analysis = {
+type Analysis = MuscleReport & {
   interval: number;
   volume: Record<string, number>;
-  muscles: {
-    group: string;
-    sets: number;
-    rest_days: number;
-    volume: number;
-    exercises: string[];
-  }[];
   strength: {
     id: string;
     name: string;
@@ -291,6 +286,7 @@ export function Progress() {
       />
       {d && (
         <>
+          <MuscleOverview report={d} />
           <Card title="Trainingsvolumen">
             {top > 0 ? (
               <>
@@ -311,23 +307,6 @@ export function Progress() {
             ) : (
               <Hint>Keine Gewichte im Zeitraum erfasst.</Hint>
             )}
-          </Card>
-          <Card title="Muskelgruppen">
-            <Hint>
-              Ruhetage seit dem letzten Training dienen als Orientierung.
-            </Hint>
-            {!d.muscles.length && <Hint>Noch keine Sätze im Zeitraum.</Hint>}
-            {d.muscles.map((m) => (
-              <React.Fragment key={m.group}>
-                <T>
-                  {de(m.group)} · {m.sets} Sätze · {fmt(m.volume)} kg
-                </T>
-                <Hint>
-                  {m.rest_days} Ruhetage ·{" "}
-                  {m.exercises.map((v) => de(v)).join(", ")}
-                </Hint>
-              </React.Fragment>
-            ))}
           </Card>
           {exercise && (
             <Card title="Kraftverlauf">
