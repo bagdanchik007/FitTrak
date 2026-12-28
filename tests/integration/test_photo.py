@@ -78,3 +78,13 @@ async def test_photo(client, monkeypatch):
     assert (await send(a)).status_code == 429
     _hits.clear()
     assert (await send(a)).status_code == 409
+
+
+def test_photo_rejects_tiff_before_conversion():
+    from fastapi import HTTPException
+
+    buf = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(buf, "TIFF")
+    with pytest.raises(HTTPException) as exc:
+        vision.clean(base64.b64encode(buf.getvalue()).decode())
+    assert exc.value.status_code == 422

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -65,6 +66,27 @@ class Settings(BaseSettings):
             except json.JSONDecodeError:
                 return [origin.strip() for origin in v.split(",")]
         return v
+
+    def validate_deployment(self) -> None:
+        """Reject unsafe production defaults before serving any requests."""
+        if self.app_env.strip().lower() not in {"prod", "production"}:
+            return
+        if self.debug or self.secret_key.lower().startswith(("change-this", "change-me")):
+            raise RuntimeError("Production requires DEBUG=false and a private SECRET_KEY.")
+        for origin in self.cors_origins:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.password is not None
+                or "*" in origin
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or any(c.isspace() for c in origin)
+            ):
+                raise RuntimeError("Production CORS_ORIGINS requires exact HTTPS origins.")
 
     @property
     def is_development(self) -> bool:
