@@ -14,6 +14,7 @@ from app.api.v1 import (
     health_calc,
     journal,
     live,
+    meal_templates,
     meta,
     notifications,
     preferences,
@@ -38,6 +39,7 @@ api_router.include_router(exercises.router)
 api_router.include_router(workouts.router)
 api_router.include_router(progress.router)
 api_router.include_router(stats.router)
+api_router.include_router(meal_templates.router)
 api_router.include_router(meta.router)
 api_router.include_router(goals.router)
 api_router.include_router(body_weights.router)

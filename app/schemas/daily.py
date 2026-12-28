@@ -70,3 +70,30 @@ class DailyReport(BaseModel):
     meals: list[MealEntry]
     totals: dict[str, float]
     remaining: float | None = None
+
+
+class TemplateInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    name: str = Field(min_length=1, max_length=100)
+    day: date
+    meal_ids: list[UUID] = Field(min_length=1, max_length=30)
+    favorite: bool = False
+
+
+class TemplateMeal(Meal):
+    food_id: UUID | None = None
+    quantity: float | None = None
+    quantity_unit: Unit | None = None
+
+
+class SavedMealTemplate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    name: str
+    favorite: bool
+    items: list[TemplateMeal]
+    totals: dict[str, float]
+
+
+class FavoriteChange(BaseModel):
+    favorite: bool = Field(strict=True)
