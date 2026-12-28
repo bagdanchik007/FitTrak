@@ -1,3 +1,4 @@
+import {MealLibrary} from "./MealLibrary";
 import {MealPhoto} from "./MealPhoto";
 import { Devices, sources } from "./Devices";
 import React, { useState, useRef } from "react";
@@ -214,6 +215,7 @@ function Entries({
               </Hint>
             )}
           </Card>
+          <MealLibrary meals={d.meals} day={path.slice(7)} save={save}/>
           <Card title="Mahlzeit hinzufügen">
             <Choice
               values={["Frühstück", "Mittagessen", "Abendessen", "Snack"]}
