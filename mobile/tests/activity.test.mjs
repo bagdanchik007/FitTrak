@@ -97,3 +97,16 @@ for (const os of ["android"]) {
     assert.equal(posts.length, 0);
   });
 }
+
+test("Android disconnect discards pending health data before reconnect", async () => {
+  const { activity, api, values, posts } = harness("android");
+  await activity.connect(api, 75, false);
+  api.online = false;
+  await assert.rejects(activity.synchronize(api), /offline/);
+  assert.ok(values.has("queue.first"));
+  await activity.disconnect();
+  assert.equal(values.size, 0);
+  api.online = true;
+  await activity.synchronize(api);
+  assert.equal(posts.length, 0);
+});

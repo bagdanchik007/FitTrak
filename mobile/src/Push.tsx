@@ -1,3 +1,4 @@
+import { pushToken } from "./pushPermission";
 import React, { useState } from "react";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
@@ -50,27 +51,12 @@ export function Push() {
     const projectId =
       Constants.easConfig?.projectId ??
       Constants.expoConfig?.extra?.eas?.projectId;
-    if (!projectId || !Device.isDevice)
-      throw Error(
-        "Push benötigt ein echtes Gerät und einen eingerichteten EAS-Build.",
-      );
-    const notifications = await import("expo-notifications");
-    if (Platform.OS === "android")
-      await notifications.setNotificationChannelAsync("fitness", {
-        name: "FitTrack",
-        importance: notifications.AndroidImportance.DEFAULT,
-      });
-    const permission = await notifications.getPermissionsAsync();
-    if (
-      !permission.granted &&
-      (!permission.canAskAgain ||
-        !(await notifications.requestPermissionsAsync()).granted)
-    )
-      throw Error(
-        "Benachrichtigungen bitte in den Systemeinstellungen erlauben.",
-      );
-    const token = (await notifications.getExpoPushTokenAsync({ projectId }))
-      .data;
+    const token = await pushToken(
+      projectId,
+      Device.isDevice,
+      Platform.OS === "android",
+      () => import("expo-notifications"),
+    );
     const settings = {
       categories: cats,
       hour: times[0],
