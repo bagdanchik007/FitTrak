@@ -60,6 +60,12 @@ export function Welcome({
             press={() => navigation.navigate("Zugang", { register: false })}
           />
         </View>
+        {process.env.EXPO_PUBLIC_FITTRACK_USB === "1" && (
+          <Hint>
+            USB-Test · PC mit laufendem FitTrack-Backend und USB-Weiterleitung
+            erforderlich. Nur ein Testkonto verwenden.
+          </Hint>
+        )}
         <View
           style={{
             width: "100%",

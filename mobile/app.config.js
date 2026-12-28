@@ -1,5 +1,16 @@
 module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
+  const usb = process.env.EXPO_PUBLIC_FITTRACK_USB === "1";
+  if (
+    usb &&
+    (profile ||
+      process.env.EAS_BUILD ||
+      process.env.EXPO_PUBLIC_API_URL ||
+      process.env.GOOGLE_SERVICES_JSON)
+  )
+    throw Error(
+      "USB-Test nur lokal ohne EAS, Firebase und externe API-Adresse bauen.",
+    );
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
     ["preview", "production"].includes(profile) &&
@@ -8,7 +19,7 @@ module.exports = ({ config }) => {
     throw Error("EXPO_PUBLIC_API_URL mit HTTPS für diesen Build setzen.");
   return {
     ...config,
-    name: "FitTrack",
+    name: usb ? "FitTrack USB" : "FitTrack",
     slug: "fittrack-mobile",
     extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
       ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
@@ -29,7 +40,8 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
       versionCode: 40000,
-      package: "de.fittrak.fittrack",
+      package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
+      allowBackup: false,
       adaptiveIcon: {
         foregroundImage: "./assets/foreground.png",
         backgroundColor: "#0a0a0a",
@@ -41,6 +53,7 @@ module.exports = ({ config }) => {
       "expo-background-task",
       "react-native-health-connect",
       "./withHealth",
+      ...(usb ? ["./withUsb"] : []),
       ["expo-image-picker", { microphonePermission: false }],
       "expo-secure-store",
       [

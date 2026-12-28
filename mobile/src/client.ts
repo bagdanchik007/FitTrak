@@ -17,6 +17,14 @@ export function endpoint(raw: string, development: boolean) {
     throw new Error("Ungültige API-Adresse. HTTPS erforderlich.");
   return url.toString().replace(/\/+$/, "");
 }
+export function apiBase(raw: string, development: boolean, usb: boolean) {
+  if (usb) {
+    if (raw) throw Error("USB-Test erlaubt nur den lokalen Server.");
+    return "http://127.0.0.1:8000/api/v1";
+  }
+  if (!raw) throw Error("API-Adresse fehlt.");
+  return endpoint(raw, development);
+}
 export class Offline extends Error {
   constructor() {
     super("Keine Verbindung. Bitte prüfe Netzwerk und Serveradresse.");

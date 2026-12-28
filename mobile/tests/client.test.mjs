@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Client, endpoint, Offline } from "../src/client.ts";
+import { Client, endpoint, Offline, apiBase } from "../src/client.ts";
 const base = "https://fit.example/api/v1";
 const original = global.fetch;
 function setup(t) {
@@ -34,7 +34,10 @@ test("registration uses the existing form login and binds storage to the server"
       assert.equal(JSON.parse(options.body).full_name, "Test");
       return Response.json({}, { status: 201 });
     }
-    assert.equal(new URLSearchParams(options.body).get("username"), "test+fit@example.com");
+    assert.equal(
+      new URLSearchParams(options.body).get("username"),
+      "test+fit@example.com",
+    );
     return Response.json(pair);
   };
   await client.login("test+fit@example.com", "test", "Test");
@@ -45,7 +48,10 @@ test("registration uses the existing form login and binds storage to the server"
 test("failed login never stores a session", async (t) => {
   const { client, state } = setup(t);
   global.fetch = async () => new Response(null, { status: 401 });
-  await assert.rejects(client.login("test@example.com", "test"), /Passwort falsch/);
+  await assert.rejects(
+    client.login("test@example.com", "test"),
+    /Passwort falsch/,
+  );
   assert.deepEqual(state(), { signed: false, value: null });
 });
 test("production requires HTTPS", () => {
@@ -105,4 +111,42 @@ test("validation and expired session", async (t) => {
   global.fetch = async () => new Response(null, { status: 401 });
   await assert.rejects(client.api("/me"), /abgelaufen/);
   assert.equal(state().signed, false);
+});
+
+test("USB build is isolated from cloud and cannot be redirected", async () => {
+  assert.equal(apiBase("", false, true), "http://127.0.0.1:8000/api/v1");
+  assert.throws(() => apiBase(base, false, true));
+  assert.throws(() => apiBase("http://127.0.0.1:8000/api/v1", false, false));
+  const { default: config } = await import("../app.config.js");
+  const env = { ...process.env };
+  try {
+    for (const k of [
+      "EAS_BUILD_PROFILE",
+      "EAS_BUILD",
+      "EXPO_PUBLIC_API_URL",
+      "GOOGLE_SERVICES_JSON",
+    ])
+      delete process.env[k];
+    process.env.EXPO_PUBLIC_FITTRACK_USB = "1";
+    const usb = config({ config: {} });
+    assert.equal(usb.android.package, "de.fittrak.fittrack.usb");
+    assert.ok(usb.plugins.includes("./withUsb"));
+    process.env.EAS_BUILD_PROFILE = "production";
+    process.env.EXPO_PUBLIC_API_URL = base;
+    assert.throws(() => config({ config: {} }));
+    delete process.env.EXPO_PUBLIC_FITTRACK_USB;
+    const standard = config({ config: {} });
+    assert.equal(standard.android.package, "de.fittrak.fittrack");
+    assert.ok(!standard.plugins.includes("./withUsb"));
+  } finally {
+    for (const k of [
+      "EAS_BUILD_PROFILE",
+      "EAS_BUILD",
+      "EXPO_PUBLIC_API_URL",
+      "GOOGLE_SERVICES_JSON",
+      "EXPO_PUBLIC_FITTRACK_USB",
+    ])
+      if (env[k] === undefined) delete process.env[k];
+      else process.env[k] = env[k];
+  }
 });
