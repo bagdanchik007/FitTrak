@@ -25,7 +25,14 @@ async function run() {
         /^\/api\/v1\/daily\/(water\/settings|[0-9-]+\/water(\/[a-f0-9-]+)?)$/.test(
           url.pathname,
         );
-      if (route.request().method() !== "GET" && !water) {
+      if (
+        route.request().method() !== "GET" &&
+        !water &&
+        !(
+          process.env.FT_LIBRARY_TEST &&
+          /^\/api\/v1\/meal-templates(\/|$)/.test(url.pathname)
+        )
+      ) {
         errors.push(url.pathname);
         return route.abort();
       }
@@ -183,7 +190,28 @@ async function run() {
             });
         }
       }
+      if (name === "nutrition" && process.env.FT_LIBRARY_TEST) {
+        await page.getByText("Vorlagen & Favoriten", { exact: false }).click();
+        await page.getByText("Aus Tagesprotokoll erstellen").click();
+        await page.getByRole("button", { name: /Haferflocken/ }).click();
+        await page.getByLabel("Vorlagenname").fill("Frühstück");
+        await page.getByText("Vorlage speichern", { exact: true }).click();
+        await page.getByText("Als Favorit", { exact: true }).click();
+        await page.getByText("Favorit entfernen", { exact: true }).waitFor();
+        await page.getByRole("button", { name: /^Am .* eintragen/ }).click();
+        await page.getByText("Im Tagebuch eingetragen.").waitFor();
+      }
       if (name === "dashboard") {
+        await page.getByText("Übersicht anpassen").click();
+        await page.getByLabel("Wasser nach oben").click();
+        await page.reload({ waitUntil: "networkidle" });
+        await page.getByText("Übersicht anpassen").click();
+        assert.equal(
+          await page.getByLabel("Schnellaktionen nach unten").isDisabled(),
+          true,
+        );
+        await page.getByText("Reihenfolge zurücksetzen").click();
+
         const toggle = page.getByRole("button", {
           name: /Wochenbericht und Coach/,
         });

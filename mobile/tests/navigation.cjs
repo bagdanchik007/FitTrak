@@ -22,6 +22,10 @@ async function check() {
           const action = url.pathname.slice(7);
           if (
             req.method() !== "GET" &&
+            !(
+              process.env.FT_LIBRARY_TEST &&
+              action.startsWith("/meal-templates")
+            ) &&
             !["/auth/login", "/auth/logout"].includes(action) &&
             !(
               process.env.FT_WATER_TEST &&
@@ -131,6 +135,20 @@ async function check() {
         await click("Anmelden");
         await visible("Wochenbericht");
         await verify();
+        await click("Übersicht anpassen");
+        await page
+          .getByRole("button", { name: "Nach oben", exact: true })
+          .last()
+          .click();
+        await page.waitForFunction(() =>
+          Object.keys(localStorage).some(
+            (k) =>
+              k.endsWith(".order") &&
+              JSON.parse(localStorage[k])[2] === "water",
+          ),
+        );
+        await click("Reihenfolge zurücksetzen");
+        await click("Übersicht anpassen");
         if (process.env.FT_WATER_TEST) {
           await click("Trinkverlauf & Ziel");
           await page.getByLabel("Trinkziel pro Tag (ml)").fill("1500");
@@ -192,6 +210,17 @@ async function check() {
         }
         await back();
         await visit("Ernährung", "Deine Tageswerte");
+        if (width === 320 && process.env.FT_LIBRARY_TEST) {
+          await click("Vorlagen & Favoriten +");
+          await page.getByRole("button", { name: /Haferflocken/ }).click();
+          await page.getByLabel("Vorlagenname").fill("Frühstück");
+          await click("Vorlage speichern");
+          await click("Als Favorit");
+          await visible("Favorit entfernen");
+          await page.getByRole("button", { name: /^Am .* eintragen/ }).click();
+          await visible("Im Tagebuch eingetragen.");
+          await verify();
+        }
         await click("Manuell");
         await visible("Mahlzeit speichern");
         await back();
