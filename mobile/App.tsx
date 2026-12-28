@@ -1,3 +1,4 @@
+import { DashboardOrder } from "./src/DashboardOrder";
 import { WaterCard } from "./src/WaterCard";
 import { ActivityRing } from "./src/ActivityRing";
 import * as SecureStore from "expo-secure-store";
@@ -170,62 +171,81 @@ function Home() {
           <Text style={{ ...styles.title, fontSize: 29 }}>
             Hallo, {d[3].full_name?.split(" ")[0] || d[3].email}!
           </Text>
-          <Card>
-            <Row>
-              <ActivityRing
-                steps={d[0].log?.steps}
-                goal={d[0].profile?.steps}
-              />
-              <View style={{ flex: 1, minWidth: 112, gap: 5 }}>
-                <Text style={[styles.text, { fontWeight: "800" }]}>
-                  Deine Aktivität
-                </Text>
-                <Hint>
-                  {!d[0].log
-                    ? "Heute fehlen noch Schritte."
-                    : d[0].profile?.steps
-                      ? Math.round(
-                          (100 * d[0].log.steps) / d[0].profile.steps,
-                        ) + " % deines Schrittziels"
-                      : "Noch kein Schrittziel"}
-                </Hint>
-                {d[0].distance != null && (
-                  <Text style={{ fontWeight: "700", color: palette.accent }}>
-                    {fmt(d[0].distance)} km zurückgelegt
-                  </Text>
-                )}
-              </View>
-            </Row>
-          </Card>
-          <Row>
-            <View style={styles.flex}>
-              <Card>
-                <Hint>Erfasste Kalorien</Hint>
-                <Text style={styles.title}>{fmt(d[0].totals.kcal)} kcal</Text>
-              </Card>
-            </View>
-            <View style={styles.flex}>
-              <Card>
-                <Hint>Trainings diese Woche</Hint>
-                <Text style={styles.title}>
-                  {d[1].workouts} / {d[2].weekly_goal}
-                </Text>
-              </Card>
-            </View>
-          </Row>
-          <Row>
-            <Button
-              primary
-              label="Training erfassen"
-              press={() => nav.navigate("Protokoll")}
-            />
-            <Button label="Ernährung" press={() => nav.navigate("Ernährung")} />
-            <Button
-              label="Körpergewicht"
-              press={() => nav.navigate("Körpergewicht")}
-            />
-          </Row>
-          <WaterCard />
+          <DashboardOrder
+            key={key}
+            account={key!}
+            blocks={{
+              activity: (
+                <Card>
+                  <Row>
+                    <ActivityRing
+                      steps={d[0].log?.steps}
+                      goal={d[0].profile?.steps}
+                    />
+                    <View style={{ flex: 1, minWidth: 112, gap: 5 }}>
+                      <Text style={[styles.text, { fontWeight: "800" }]}>
+                        Deine Aktivität
+                      </Text>
+                      <Hint>
+                        {!d[0].log
+                          ? "Heute fehlen noch Schritte."
+                          : d[0].profile?.steps
+                            ? Math.round(
+                                (100 * d[0].log.steps) / d[0].profile.steps,
+                              ) + " % deines Schrittziels"
+                            : "Noch kein Schrittziel"}
+                      </Hint>
+                      {d[0].distance != null && (
+                        <Text
+                          style={{ fontWeight: "700", color: palette.accent }}
+                        >
+                          {fmt(d[0].distance)} km zurückgelegt
+                        </Text>
+                      )}
+                    </View>
+                  </Row>
+                </Card>
+              ),
+              metrics: (
+                <Row>
+                  <View style={styles.flex}>
+                    <Card>
+                      <Hint>Erfasste Kalorien</Hint>
+                      <Text style={styles.title}>
+                        {fmt(d[0].totals.kcal)} kcal
+                      </Text>
+                    </Card>
+                  </View>
+                  <View style={styles.flex}>
+                    <Card>
+                      <Hint>Trainings diese Woche</Hint>
+                      <Text style={styles.title}>
+                        {d[1].workouts} / {d[2].weekly_goal}
+                      </Text>
+                    </Card>
+                  </View>
+                </Row>
+              ),
+              actions: (
+                <Row>
+                  <Button
+                    primary
+                    label="Training erfassen"
+                    press={() => nav.navigate("Protokoll")}
+                  />
+                  <Button
+                    label="Ernährung"
+                    press={() => nav.navigate("Ernährung")}
+                  />
+                  <Button
+                    label="Körpergewicht"
+                    press={() => nav.navigate("Körpergewicht")}
+                  />
+                </Row>
+              ),
+              water: <WaterCard />,
+            }}
+          />
           <Card title="Heute">
             <Meter
               label="Kalorien"

@@ -1,3 +1,4 @@
+import { DashboardOrder } from "../components/DashboardOrder";
 import { WaterCard } from "../components/WaterCard";
 import { useState } from "react";
 import { InstallAppButton } from "../components/InstallAppButton";
@@ -242,47 +243,58 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
           </h1>
         </div>
       </div>
-      <ActivityCard day={day} />
-      <div className="quick-metrics">
-        <Link to="/nutrition">
-          <Flame aria-hidden />
-          Erfasste Kalorien
-          <strong>
-            {day.meals.length ? fmt(day.totals.kcal) : "–"} <small>kcal</small>
-          </strong>
-          <small>
-            {!day.meals.length
-              ? "Mahlzeit eintragen"
-              : day.remaining == null
-                ? "Tagesziel festlegen"
-                : fmt(Math.abs(day.remaining)) +
-                  " kcal " +
-                  (day.remaining < 0 ? "über Ziel" : "übrig") +
-                  (day.profile?.kcal ? "" : " · geschätzt")}
-          </small>
-        </Link>
-        <Link to="/preferences">
-          <Dumbbell aria-hidden className="-rotate-45" />
-          Trainings · letzte 7 Tage
-          <strong>
-            {week.workouts} / {target.weekly_goal}
-          </strong>
-          <small>Wochenziel anpassen</small>
-        </Link>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Link to="/workouts" state={{ create: true }} className="action">
-          <Plus size={18} />
-          Training erfassen
-        </Link>
-        <Link className="secondary" to="/nutrition">
-          Mahlzeit eintragen
-        </Link>
-        <Link className="secondary" to="/body-weight">
-          Gewicht eintragen
-        </Link>
-      </div>
-      <WaterCard />
+      <DashboardOrder
+        key={key}
+        account={key}
+        blocks={{
+          activity: <ActivityCard day={day} />,
+          metrics: (
+            <div className="quick-metrics">
+              <Link to="/nutrition">
+                <Flame aria-hidden />
+                Erfasste Kalorien
+                <strong>
+                  {day.meals.length ? fmt(day.totals.kcal) : "–"}{" "}
+                  <small>kcal</small>
+                </strong>
+                <small>
+                  {!day.meals.length
+                    ? "Mahlzeit eintragen"
+                    : day.remaining == null
+                      ? "Tagesziel festlegen"
+                      : fmt(Math.abs(day.remaining)) +
+                        " kcal " +
+                        (day.remaining < 0 ? "über Ziel" : "übrig") +
+                        (day.profile?.kcal ? "" : " · geschätzt")}
+                </small>
+              </Link>
+              <Link to="/preferences">
+                <Dumbbell aria-hidden className="-rotate-45" />
+                Trainings · letzte 7 Tage
+                <strong>
+                  {week.workouts} / {target.weekly_goal}
+                </strong>
+                <small>Wochenziel anpassen</small>
+              </Link>
+            </div>
+          ),
+          actions: (
+            <div className="flex flex-wrap gap-2">
+              <Link to="/workouts" state={{ create: true }} className="action">
+                <Plus size={18} />
+                Training erfassen
+              </Link>
+              <Link className="secondary" to="/nutrition">
+                Mahlzeit eintragen
+              </Link>
+              <Link className="secondary" to="/body-weight">
+                Gewicht eintragen
+              </Link>
+            </div>
+          ),
+          water: <WaterCard />,
+        }}
+      />
       {!!day.meals.length && (
         <Link
           className="row rounded-xl border border-slate-800 p-3 text-sm"
