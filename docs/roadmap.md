@@ -1,3 +1,30 @@
+### FitTrack 4 – Phase 2 · Vorlagen und persönliche Übersicht
+
+Unter **Ernährung → Vorlagen & Favoriten** einen Tag mit Einträgen wählen.
+Im Web „Aus Tagesprotokoll erstellen“ aufklappen. Eine bis 30 Portionen
+auswählen, benennen und speichern. Die Suche findet Namen und Zutaten.
+Favoriten stehen oben. Das Eintragen am ausgewählten Datum legt je Portion
+eine neue Mahlzeit an. Mehrfaches bewusstes Eintragen zählt mehrfach.
+Menge, Kategorie und Nährwerte entsprechen dem gespeicherten Stand.
+Löschen einer Vorlage oder eines ursprünglichen Eintrags wirkt sich
+nicht auf die anderen Kopien aus. Änderungen erfordern eine Verbindung.
+
+Migration 015 ergänzt meal_templates. Unter /api/v1/meal-templates liefern
+GET und POST die eigenen Vorlagen bzw. erstellen eine aus day, name und
+meal_ids. PATCH /{id} ändert favorite, DELETE /{id} entfernt die Vorlage.
+POST /{id}/apply/{day} liefert den aktualisierten Tagesbericht (JJJJ-MM-TT).
+Alle Zugriffe prüfen das Konto über die bestehende Authentifizierung.
+
+**Übersicht anpassen** verschiebt Aktivität, Kennzahlen, Schnellaktionen
+und Wasser. Die Reihenfolge gilt je Konto und Gerät (Browser-Speicher
+bzw. Android SecureStore). Zurücksetzen betrifft nur diese Reihenfolge.
+
+Für die Browserprüfungen in frontend/tests/routes.cjs und
+mobile/tests/navigation.cjs aktiviert FT_LIBRARY_TEST=1 Schreibzugriffe.
+Nur mit einem frischen Testkonto in einer isolierten Datenbank verwenden.
+Für heute genau eine Mahlzeit namens „Haferflocken“ anlegen.
+FT_WATER_TEST=1 testet zusätzlich das Wasserprotokoll.
+
 ### FitTrack 4 – Phase 2 · Wasser
 
 Die Dashboard-Karte zeigt manuell eingetragene Mengen. Ein Ziel wird nicht

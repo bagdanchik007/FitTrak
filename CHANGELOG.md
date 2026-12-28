@@ -1,5 +1,8 @@
 ## Unveröffentlicht
 
+- Mahlzeitenvorlagen mit Suche, Favoriten und Übernahme ganzer Portionen ins Tagebuch auf Web und Android. Migration 015 erforderlich.
+- Aktivität, Kennzahlen, Schnellaktionen und Wasser lassen sich pro Gerät und Konto umsortieren und zurücksetzen.
+
 - Wasserprotokoll in der Übersicht für Web und Android mit optionalem Ziel, Wochenstatistik, Dashboard-Hinweis und optionaler Android-Push-Kategorie. Alembic 014 vor dem Backend-Start anwenden.
 
 - Interaktive Muskelübersicht unter Fortschritt auf Web und Android. Die Auswahl auf der Vorder- und Rückansicht zeigt die letzte Einheit, Satzanzahl, Volumen und den Wochenverlauf.

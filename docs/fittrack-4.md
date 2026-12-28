@@ -4,7 +4,7 @@ Lokaler Entwicklungskandidat für Web und Android auf develop/fittrack-4. Basis 
 
 ## Installation und Fotoanalyse
 
-Python ab 3.12 mit `python -m pip install -e ".[dev]"` aktualisieren. PostgreSQL vor dem Upgrade [sichern](operations.md). `alembic upgrade head` bis 013 ausführen. Für dieses Update sind keine weiteren Tabellen nötig. Die App schreibt wie bisher in meals. Die historische Quellbezeichnung healthkit bleibt gültig. Web und mobile benötigen jeweils Node 24 und npm ci. Android muss wegen der nativen Module neu gebaut werden.
+Python ab 3.12 mit `python -m pip install -e ".[dev]"` aktualisieren. PostgreSQL vor dem Upgrade [sichern](operations.md). `alembic upgrade head` bis 015 ausführen. 014 ergänzt Wasserprotokoll und Einstellungen, 015 die persönlichen Mahlzeitenvorlagen. Die App schreibt wie bisher in meals. Die historische Quellbezeichnung healthkit bleibt gültig. Web und mobile benötigen jeweils Node 24 und npm ci. Android muss wegen der nativen Module neu gebaut werden.
 
 Im Backend GEMINI_API_KEY oder OPENAI_API_KEY setzen. Gemini hat Vorrang. VISION_MODEL überschreibt nur für Fotos den Modellnamen. Als Standard gelten GEMINI_MODEL beziehungsweise gpt-4o-mini. Das Modell muss Bildinhalte und JSON-Ausgabe über die konfigurierte Chat-Completions-Schnittstelle unterstützen. Anbieterzugang, Kosten, Datenverarbeitung und regionale Verfügbarkeit vor dem Live-Test prüfen. Nur Testbilder ohne Personen oder private Informationen verwenden.
 

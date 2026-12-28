@@ -191,4 +191,6 @@ erforderlich.
 
 Vor dem Start der neuen Version das Datenbank-Backup prüfen und
 `alembic upgrade head` ausführen. Revision 014 ergänzt water_entries und
-water_settings. [Verhalten und API](docs/roadmap.md).
+water_settings. Revision 015 ergänzt meal_templates für Mahlzeitenvorlagen
+und Favoriten. Unter „Übersicht anpassen“ lassen sich die vier oberen
+Bereiche pro Konto und Gerät umsortieren. [Verhalten und API](docs/roadmap.md).
