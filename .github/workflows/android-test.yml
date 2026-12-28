@@ -2,7 +2,7 @@ name: Android development APK
 on:
   push:
     branches: [mobile/device-test, develop/fittrack-4]
-    paths: ['mobile/**', '.github/workflows/android-test.yml', 'frontend/src/api/**', 'frontend/public/exercises/**']
+    paths: ['mobile/**', '.github/workflows/android-test.yml', 'frontend/src/api/**', 'frontend/src/welcome/**', 'frontend/public/exercises/**']
   workflow_dispatch:
 permissions:
   contents: read
