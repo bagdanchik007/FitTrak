@@ -36,3 +36,30 @@ die Origin in Render und die API-Adresse im Pages-Build abgleichen.
 
 Nach dem Start die Bereitschaft der API, den Anmeldebildschirm, die CORS-
 Antwort für die Pages-Origin und das Neuladen einer Unterseite prüfen.
+
+## Chat und Speicher
+
+Nur im API-Dienst setzen. CLOUDFLARE_ACCOUNT_ID und CLOUDFLARE_AI_TOKEN
+aktivieren Workers AI für Text. Den Token auf Workers AI und ein Konto
+beschränken. CLOUDFLARE_AI_MODEL ist optional. Bei erschöpftem Freikontingent
+gibt es keinen automatischen Wechsel zu einem kostenpflichtigen Anbieter.
+Der Fotodienst hat eine eigene Konfiguration. Fitnessdaten werden nur bei
+ausgewählter Freigabe angehängt. Frühere Antworten im Kontext können
+bereits geteilte Angaben enthalten.
+
+CLEANUP_ENABLED=true aktiviert beim Start und danach alle 24 Stunden
+die Bereinigung. Pro Lauf werden bis zu 500 abgelaufene Refresh-Tokens,
+500 abgelaufene E-Mail-Bestätigungscodes und 500 Chats ohne gespeicherte
+Antwort seit mindestens 90 Tagen entfernt. Öffnen verlängert die Frist
+nicht. Bei Ausfall folgt ein neuer Versuch nach einer Stunde. Bei ruhendem
+Dienst läuft die Bereinigung erst nach dem Aufwachen. Keine Löschung von
+Konten oder Tagebuchdaten. PostgreSQL kann frei gewordenen Platz wiederverwenden.
+
+## Android-Push
+
+PUSH_SCHEDULER_ENABLED=true startet die vorhandene Expo-Zustellung alle
+zehn Minuten im laufenden Webprozess. Keinen weiteren Scheduler parallel
+betreiben. Im Schlafzustand ist die Zustellung nicht garantiert. Für Android
+Firebase-App de.fittrak.fittrack anlegen, GOOGLE_SERVICES_JSON als EAS-Datei
+und EXPO_PUBLIC_EAS_PROJECT_ID setzen, FCM-v1-Dienstkonto in Expo hinterlegen
+und eine neue Android-App bauen. Keine Firebase-Schlüssel in Git ablegen.

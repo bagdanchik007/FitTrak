@@ -207,7 +207,7 @@ export function Coach() {
           )}
           {!s.provider && !s.busy && !s.error && (
             <p role="status">
-              KI nicht eingerichtet. API-Schlüssel im Backend hinterlegen.
+              Der Chat ist derzeit nicht verfügbar. Versuche es später erneut.
             </p>
           )}
           {full && <p>Chat voll. Bitte einen neuen Chat starten.</p>}
@@ -257,8 +257,9 @@ export function Coach() {
           </form>
           <small>
             {s.provider || "KI"} erhält die Nachricht und den jüngsten Verlauf,
-            auch zuvor geteilte Angaben. Google kann kostenlose Anfragen zur
-            Verbesserung nutzen. Keine Diagnosen.
+            auch zuvor geteilte Angaben. Keine Diagnosen.
+            <br />
+            FitTrack löscht Chats 90 Tage nach der letzten Antwort.
           </small>
         </footer>
       </section>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from contextlib import asynccontextmanager
 
@@ -9,6 +10,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
+from app.application.services.maintenance import maintenance_loop
+from app.application.services.push import push_loop
 from app.core.config import get_settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import setup_logging
@@ -32,7 +35,17 @@ OPENAPI_TAGS = [
 async def lifespan(app: FastAPI):
     settings.validate_deployment()
     setup_logging()
-    yield
+    tasks = []
+    if settings.cleanup_enabled:
+        tasks.append(asyncio.create_task(maintenance_loop()))
+    if settings.push_scheduler_enabled:
+        tasks.append(asyncio.create_task(push_loop()))
+    try:
+        yield
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 app = FastAPI(
