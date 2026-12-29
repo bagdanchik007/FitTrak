@@ -1,5 +1,5 @@
 # FitTrack
-
+DIE WEBSEIRE !!! https://fittrak-bagdanchik007.pages.dev !!!
 [KI-Chat einrichten](docs/ai-coach.md) · Migration 010 und serverseitiger Schlüssel für Gemini oder OpenAI erforderlich.
 
 ## Mobile App für iOS und Android
