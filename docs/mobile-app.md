@@ -1,8 +1,83 @@
 # FitTrack für Android
 
-Node 24 und npm im Unterordner mobile verwenden. Mit npm.cmd ci installieren. Die gemeinsame Datenbank benötigt Migration 013. Aktuelle Entwicklung und Prüfungen siehe [FitTrack 4](fittrack-4.md).
+Node 24 und npm im Unterordner mobile verwenden. Mit npm.cmd ci installieren. Die gemeinsame Datenbank benötigt Migration 015. Aktuelle Entwicklung und Prüfungen siehe [FitTrack 4](fittrack-4.md).
 
-## Testinstallation
+## USB-Test ohne öffentlichen Server
+
+Die separate Variante **FitTrack USB** hat die Paketkennung
+`de.fittrak.fittrack.usb`. Sie nutzt eine Testsignatur, enthält das JavaScript
+und benötigt keinen Metro-Server. Sie ist für den lokalen Test auf Android
+ab API 26 mit arm64-v8a vorgesehen. Für die Verbindung ausschließlich
+ein eigenes Testgerät und ein Testkonto verwenden. Nur die Adresse
+`http://127.0.0.1:8000/api/v1` wird für die lokale API zugelassen.
+ADB leitet den Port über das USB-Kabel zum PC weiter. Die Weiterleitung
+endet beim Trennen. Keine Firewall-Regel oder WLAN-Freigabe erforderlich.
+
+**Schnellstart auf dem eingerichteten Windows-PC**
+Bei laufendem PostgreSQL das Android-Gerät wie in Schritt 2 verbinden.
+Im Projektordner FitTrack-USB.cmd doppelt anklicken. Der Helfer erwartet
+die Datei FitTrack-USB-arm64.apk mit einer gleichnamigen .sha256-Datei
+unter %LOCALAPPDATA%\FitTrack\APK. Er prüft die Prüfsumme, Paketkennung,
+CPU-Architektur und Android-Version. Er verwendet die lokale API oder
+startet sie bis zur Eingabetaste. Bei erneuter Nutzung bleiben vorhandene
+App-Daten durch das Update mit -r erhalten. Der Helfer deinstalliert nichts.
+
+**Manuelle Alternative**
+
+1. Backend am PC auf 127.0.0.1:8000 starten. Die Bereitschaft unter
+   http://127.0.0.1:8000/api/v1/health/ready prüfen.
+2. USB-Debugging in den Android-Entwickleroptionen einschalten, per Datenkabel
+   verbinden und den Fingerabdruck des eigenen PCs bestätigen.
+3. In einer neuen PowerShell im Verzeichnis der geprüften APK ausführen.
+
+```powershell
+adb.exe devices
+adb.exe install -r .\FitTrack-USB-arm64.apk
+adb.exe reverse tcp:8000 tcp:8000
+```
+
+4. FitTrack USB starten. Bei erneuter Verbindung die Portweiterleitung
+   wiederholen. Nach dem Test `adb.exe reverse --remove tcp:8000` ausführen,
+   USB-Debugging ausschalten und bei Bedarf den PC auf dem Gerät widerrufen.
+   Bei einem Signaturkonflikt zunächst ausstehende Daten synchronisieren.
+   Eine Neuinstallation kann lokale Daten entfernen.
+
+### Lokale APK reproduzieren
+
+Einen frischen, kurzen Checkout mit mobile und den gemeinsamen Assets in
+frontend verwenden. Die USB-Konfiguration darf nicht in einem generierten
+Android-Projekt für andere Profile verbleiben. JDK 17, Android SDK 37,
+Build-Tools 36.0.0 und 37.0.0, Plattformwerkzeuge, NDK 27.1.12297006 und CMake
+3.22.1 sowie 3.30.5 bereitstellen. JAVA_HOME und ANDROID_HOME setzen.
+Ohne EAS-Buildprofil, GOOGLE_SERVICES_JSON oder EXPO_PUBLIC_API_URL
+in einer eigenen PowerShell starten.
+
+```powershell
+cd mobile
+npm.cmd ci
+$env:EXPO_NO_DOTENV = "1"
+$env:EXPO_PUBLIC_FITTRACK_USB = "1"
+npx.cmd expo prebuild --platform android --no-install
+cd android
+$env:NODE_ENV = "production"
+.\gradlew.bat :app:assembleRelease --max-workers=1 --no-daemon --init-script ..\lowmem.gradle "-PreactNativeArchitectures=arm64-v8a" "-Pandroid.enableMinifyInReleaseBuilds=false" "-Pkotlin.compiler.execution.strategy=in-process"
+```
+
+Unter Windows verkürzt lowmem.gradle die generierten App-Objektpfade auf maximal 240 Zeichen. Die Datei begrenzt zusätzlich die parallelen C++-Compiler pro CMake-Projekt. Auf Rechnern mit wenig RAM verhindert das, dass Ninja trotz eines einzelnen Gradle-Workers viele Compiler gleichzeitig startet.
+
+Das Ergebnis in app/build/outputs/apk/release vor der Weitergabe mit
+`apksigner verify --verbose` und `aapt dump badging` prüfen. Nur die
+USB-Testversion in FitTrack-USB-arm64.apk umbenennen. Keine Store-Signatur.
+Die lokal bereitgestellte APK erhält eine eigene Testsignatur außerhalb des
+Repositories. Zum Aktualisieren einer Installation denselben Schlüssel
+verwenden. Der Gradle-Standardtestschlüssel hat eine andere Signatur.
+Die Prüfsumme im Helfer erkennt Übertragungsfehler. APK und Prüfsumme
+nur aus dem eigenen Build verwenden.
+Gesundheitsfreigaben, Kamera, Trennen, erneute Anmeldung, Netzverlust,
+Ruhezustand und große Schrift auf einem echten Gerät prüfen. Push benötigt
+einen separaten Build mit Firebase und einer Expo-Projekt-ID.
+
+## Testinstallation über GitHub Actions
 
 Unter GitHub Actions den erfolgreichen Lauf „Android development APK“ öffnen, das Artefakt FitTrack-development innerhalb von sieben Tagen herunterladen und entpacken. Die APK ist für arm64-v8a und x86_64 ab API 26 gebaut. Nur auf einem Testgerät installieren und die Installationsfreigabe für die Dateiverwaltung anschließend zurücknehmen. Eine abweichende Debug-Signatur verhindert Updates über eine vorhandene Installation. Vor dem Entfernen einer Installation alle Offline-Daten synchronisieren. Debug-Builds benötigen Metro und ein vertrauenswürdiges Netz. Das API-Ziel wird beim Metro-Start gesetzt. Ohne EAS- und Firebase-Konfiguration kann die Test-APK keine echten Pushs empfangen.
 
