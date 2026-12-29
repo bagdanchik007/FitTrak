@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: fittrak-api-bagdanchik007
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: deploy/free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install .
+    startCommand: python -m alembic upgrade head && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

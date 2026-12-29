@@ -104,7 +104,7 @@ def event(**values):
 )
 async def coach(body: CoachBody, user_id: CurrentUserId, db: DbSession):
     cfg = get_settings()
-    if not cfg.gemini_api_key and not cfg.openai_api_key:
+    if not cfg.chat_provider:
         raise HTTPException(503, "KI nicht konfiguriert")
     chat = await owned(db, user_id, body.id) if body.id else None
     if body.version != (chat.version if chat else 0):

@@ -194,3 +194,5 @@ Vor dem Start der neuen Version das Datenbank-Backup prüfen und
 water_settings. Revision 015 ergänzt meal_templates für Mahlzeitenvorlagen
 und Favoriten. Unter „Übersicht anpassen“ lassen sich die vier oberen
 Bereiche pro Konto und Gerät umsortieren. [Verhalten und API](docs/roadmap.md).
+
+[Web-Testbetrieb mit Render, Neon und Cloudflare](docs/free-hosting.md)

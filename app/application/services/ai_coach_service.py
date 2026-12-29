@@ -82,13 +82,7 @@ async def personal_insights(db, user_id):
         else:
             nutrition += ". Lege unter Ernährung deine Tagesziele fest."
     settings = get_settings()
-    provider = (
-        "Google Gemini"
-        if settings.gemini_api_key
-        else "OpenAI"
-        if settings.openai_api_key
-        else None
-    )
+    provider = settings.chat_provider
     return Insights(
         training=training,
         recovery=recovery,

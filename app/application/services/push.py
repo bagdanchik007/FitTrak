@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import hashlib
+import logging
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -145,7 +146,17 @@ async def run():
                 errors += 1
                 await db.rollback()
     if errors:
-        raise SystemExit(f"Fehlgeschlagene Push-Aufträge: {errors}")
+        raise RuntimeError(f"Fehlgeschlagene Push-Aufträge: {errors}")
+
+
+async def push_loop():
+    """Optional in-process runner for single-instance hosting."""
+    while True:
+        try:
+            await run()
+        except Exception:
+            logging.getLogger(__name__).warning("Push delivery failed, retrying next interval")
+        await asyncio.sleep(600)
 
 
 if __name__ == "__main__":

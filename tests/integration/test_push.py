@@ -45,3 +45,20 @@ async def test_devices(client, db_session):
     assert schedule(cfg, device.sent, now) == []
     await client.delete(url, headers=a)
     assert await db_session.scalar(select(PushDevice)) is None
+
+
+@pytest.mark.asyncio
+async def test_push_scheduler_recovers_and_cancels(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from app.application.services import push
+
+    send = AsyncMock(side_effect=[RuntimeError(), None])
+    pause = AsyncMock(side_effect=[None, asyncio.CancelledError()])
+    monkeypatch.setattr(push, "run", send)
+    monkeypatch.setattr(push.asyncio, "sleep", pause)
+    with pytest.raises(asyncio.CancelledError):
+        await push.push_loop()
+    assert send.await_count == 2
+    pause.assert_awaited_with(600)

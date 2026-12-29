@@ -33,3 +33,19 @@ def test_production_requires_explicit_safe_settings():
     settings.model_copy(
         update={"app_env": "development", "cors_origins": ["http://localhost:5173"]}
     ).validate_deployment()
+
+
+def test_direct_neon_url_preserves_password_and_checks_tls():
+    from sqlalchemy.engine import make_url
+
+    value = Settings.neon_connection(
+        "postgresql://test:p%25a%40ss@ep-test.eu.neon.tech/app?sslmode=require&channel_binding=require"
+    )
+    url = make_url(value)
+    assert url.drivername == "postgresql+asyncpg"
+    assert url.password == "p%a@ss"
+    assert url.query == {"ssl": "verify-full"}
+    local = "postgresql+asyncpg://localhost/fittrack_test"
+    assert Settings.neon_connection(local) == local
+    with pytest.raises(ValueError):
+        Settings.neon_connection("postgresql://test@ep-test-pooler.eu.neon.tech/app")

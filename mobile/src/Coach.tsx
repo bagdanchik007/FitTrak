@@ -270,7 +270,7 @@ export function Coach() {
             <Text style={{ color, fontSize: 12 }}>
               {s.provider
                 ? s.provider +
-                  " erhält Frage und jüngsten Verlauf einschließlich früher geteilter Angaben. Google kann kostenlose Anfragen zur Verbesserung nutzen. Keine Diagnosen."
+                  " erhält Frage und jüngsten Verlauf einschließlich früher geteilter Angaben. Im öffentlichen FitTrack werden Chats 90 Tage nach der letzten Antwort gelöscht. Keine Diagnosen."
                 : s.busy
                   ? "Verbinde …"
                   : "KI nicht eingerichtet."}

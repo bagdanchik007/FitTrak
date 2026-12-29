@@ -37,7 +37,7 @@ export function Home() {
             </Link>
           </div>
         </div>
-        <img src={team} width="687" height="523" alt={teamAlt} />
+        <img src={team} width="512" height="512" alt={teamAlt} />
       </section>
       <section className="welcome-tools" aria-label="Was FitTrack bietet">
         {features.map(([title, description], i) => {

@@ -8,8 +8,7 @@
   Bei einer gemeinsamen Origin kann sie leer sein.
 - Den Schlüssel unabhängig generieren. Die Startprüfung garantiert keine
   hinreichende Zufälligkeit. Zugangsdaten vor dem Hosting rotieren.
-- Vor der Veröffentlichung die Bildrechte von frontend/src/welcome/team.png
-  für Web, APK und öffentliches Repository klären.
+- Diese Web-Fassung verwendet das FitTrack-Symbol. Das private Originalbild bleibt außerhalb der Veröffentlichung.
 - Pillow regelmäßig mit pip-audit prüfen. Der [Hinweis zu ImageMath](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
   betrifft eine in der Fotoanalyse ungenutzte Funktion. Die Formatauswahl
   bleibt auf JPEG, PNG und WebP beschränkt. Der TIFF-Test deckt die Ablehnung ab.

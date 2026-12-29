@@ -1,8 +1,11 @@
+import os
 from functools import lru_cache
 from urllib.parse import urlsplit
 
+import certifi
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -13,12 +16,15 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # Application
     app_name: str = "FitTrack"
     app_env: str = "development"
     debug: bool = False
+    cleanup_enabled: bool = False
+    push_scheduler_enabled: bool = False
     api_v1_prefix: str = "/api/v1"
 
     # Security — access tokens are short-lived bearers
@@ -49,11 +55,39 @@ class Settings(BaseSettings):
     smtp_tls: bool = True
 
     # Server-side providers. Chat is disabled without credentials.
+    cloudflare_account_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+    cloudflare_ai_token: str | None = Field(default=None, repr=False)
+    cloudflare_ai_model: str = "@cf/google/gemma-4-26b-a4b-it"
+
+    @property
+    def chat_provider(self) -> str | None:
+        if self.cloudflare_ai_token and self.cloudflare_account_id:
+            return "Cloudflare Workers AI"
+        if self.gemini_api_key:
+            return "Google Gemini"
+        return "OpenAI" if self.openai_api_key else None
+
     openai_api_key: str | None = Field(default=None, repr=False)
     expo_access_token: str | None = Field(default=None, repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
     vision_model: str | None = None
     gemini_model: str = "gemini-3.1-flash-lite"
+
+    @field_validator("database_url")
+    @classmethod
+    def neon_connection(cls, value: str) -> str:
+        # Only adapt direct Neon URLs. Local databases keep their existing settings.
+        url = make_url(value)
+        if not (url.host or "").lower().endswith(".neon.tech"):
+            return value
+        if "-pooler." in url.host:
+            raise ValueError("Use the direct Neon connection for migrations.")
+        if url.drivername not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+            raise ValueError("PostgreSQL required.")
+        # asyncpg uses ssl instead of libpq sslmode. Verify the server certificate.
+        url = url.difference_update_query(["sslmode", "channel_binding"])
+        url = url.set(drivername="postgresql+asyncpg").update_query_dict({"ssl": "verify-full"})
+        return url.render_as_string(hide_password=False)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -95,4 +129,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    if (make_url(settings.database_url).host or "").lower().endswith(".neon.tech"):
+        # asyncpg verify-full defaults to ~/.postgresql/root.crt on a fresh host.
+        os.environ.setdefault("PGSSLROOTCERT", certifi.where())
+    return settings

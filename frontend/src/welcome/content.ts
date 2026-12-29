@@ -1,7 +1,7 @@
 export const intro =
   "FitTrack ist dein Fitness- und Ernährungstagebuch. Plane dein Training, erfasse Mahlzeiten und sieh, wie du dich Woche für Woche entwickelst.";
 export const teamAlt =
-  "Patrick und SpongeBob stehen als Trainingspartner im Ring.";
+  "FitTrack-Logo.";
 export const features = [
   [
     "Training planen",
