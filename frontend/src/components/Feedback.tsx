@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { ErrorBanner } from "./ErrorBanner";
 export function Feedback({
   state: s,
@@ -10,20 +11,22 @@ export function Feedback({
     reload: () => Promise<void>;
   };
 }) {
+  const { t: tr } = useLanguage();
+
   return (
     <>
       <p className="text-sm text-brand-700 empty:hidden" role="status">
         {s.saving
-          ? "Wird gespeichert …"
+          ? tr("Wird gespeichert …")
           : s.pending
-            ? "Wird geladen …"
-            : s.notice}
+            ? tr("Wird geladen …")
+            : tr(s.notice)}
       </p>
       {s.error && (
         <div className="space-y-2">
-          <ErrorBanner message={s.error} />
+          <ErrorBanner message={tr(s.error)} />
           <button type="button" className="secondary" onClick={s.reload}>
-            Erneut laden
+            {tr("Erneut laden")}
           </button>
         </div>
       )}
@@ -39,6 +42,8 @@ export function Pager({
   move: (n: number) => void;
   more: boolean;
 }) {
+  const { t: tr } = useLanguage();
+
   return page || more ? (
     <div className="row">
       <button
@@ -46,15 +51,17 @@ export function Pager({
         disabled={!page}
         onClick={() => move(page - 1)}
       >
-        Zurück
+        {tr("Zurück")}
       </button>
-      <span>Seite {page + 1}</span>
+      <span>
+        {tr("Seite")} {page + 1}
+      </span>
       <button
         className="secondary"
         disabled={!more}
         onClick={() => move(page + 1)}
       >
-        Weiter
+        {tr("Weiter")}
       </button>
     </div>
   ) : null;

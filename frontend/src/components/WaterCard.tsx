@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useEffect, useState } from "react";
 import { ChevronDown, Droplet, RefreshCw } from "lucide-react";
 import { apiFetch } from "../api/client";
@@ -20,6 +21,8 @@ import {
 } from "../api/water";
 
 export function WaterCard() {
+  const { t: tr } = useLanguage();
+
   const [now, tick] = useState(() => new Date());
   const [past, pick] = useState("");
   const [open, expand] = useState(false);
@@ -60,18 +63,18 @@ export function WaterCard() {
     enter("");
   }
   return (
-    <section className="panel" aria-label="Wasser">
+    <section className="panel" aria-label={tr("Wasser")}>
       <div className="row">
         <h2 className="flex items-center gap-2">
           <Droplet aria-hidden className="text-brand-500" />
-          Wasser
+          {tr("Wasser")}
         </h2>
         <div className="flex items-center gap-2">
           <span className="muted">
-            {day === current ? "Heute" : displayDate(day)} · manuell
+            {day === current ? tr("Heute") : displayDate(day)} {tr("· manuell")}
           </span>
           <button
-            aria-label="Wasser aktualisieren"
+            aria-label={tr("Wasser aktualisieren")}
             disabled={disabled}
             onClick={s.reload}
             className="w-11 grid place-items-center text-slate-400"
@@ -93,12 +96,12 @@ export function WaterCard() {
                 </span>
               )}
             </strong>
-            <span className="text-sm text-brand-700">{stats.label}</span>
+            <span className="text-sm text-brand-700">{tr(stats.label)}</span>
           </div>
           {!!d.goal_ml && (
             <div
               role="progressbar"
-              aria-label="Trinkziel"
+              aria-label={tr("Trinkziel")}
               aria-valuenow={Math.round(stats.progress * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -112,7 +115,7 @@ export function WaterCard() {
           )}
           {stats.reminder && (
             <p role="status" className="text-sm text-brand-700">
-              {reminderText}
+              {tr(reminderText)}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -137,7 +140,7 @@ export function WaterCard() {
                 if (open) move(current);
               }}
             >
-              {open ? "Details schließen" : "Trinkverlauf & Ziel"}
+              {open ? tr("Details schließen") : tr("Trinkverlauf & Ziel")}
               <ChevronDown size={16} className={open ? "rotate-180" : ""} />
             </button>
           </div>
@@ -150,14 +153,14 @@ export function WaterCard() {
                     disabled={disabled}
                     onClick={() => move(shift(day, -1))}
                   >
-                    Vortag
+                    {tr("Vortag")}
                   </button>
                   <button
                     className="secondary"
                     disabled={disabled || day >= current}
                     onClick={() => move(shift(day, 1))}
                   >
-                    Folgetag
+                    {tr("Folgetag")}
                   </button>
                   {day !== current && (
                     <button
@@ -165,7 +168,7 @@ export function WaterCard() {
                       onClick={() => move(current)}
                       disabled={disabled}
                     >
-                      Heute
+                      {tr("Heute")}
                     </button>
                   )}
                 </div>
@@ -177,7 +180,7 @@ export function WaterCard() {
                   }}
                 >
                   <label className="muted grow">
-                    Eigene Menge (ml)
+                    {tr("Eigene Menge (ml)")}
                     <input
                       required
                       type="number"
@@ -190,17 +193,19 @@ export function WaterCard() {
                     />
                   </label>
                   <button disabled={disabled} className="action">
-                    Wasser eintragen
+                    {tr("Wasser eintragen")}
                   </button>
                 </form>
-                <h3 className="font-bold">Einträge · {displayDate(day)}</h3>
+                <h3 className="font-bold">
+                  {tr("Einträge ·")} {displayDate(day)}
+                </h3>
                 {!d.entries.length && (
-                  <p className="muted">Noch keine Einträge.</p>
+                  <p className="muted">{tr("Noch keine Einträge.")}</p>
                 )}
                 {d.entries.map((e) => (
                   <div key={e.id} className="row text-sm">
                     <span>
-                      {ml(e.ml)} · erfasst um {clockTime(e.created_at)}
+                      {ml(e.ml)} {tr("· erfasst um")} {clockTime(e.created_at)}
                     </span>
                     {removing === e.id ? (
                       <>
@@ -214,9 +219,11 @@ export function WaterCard() {
                             )
                           }
                         >
-                          Löschen bestätigen
+                          {tr("Löschen bestätigen")}
                         </button>
-                        <button onClick={() => confirm("")}>Abbrechen</button>
+                        <button onClick={() => confirm("")}>
+                          {tr("Abbrechen")}
+                        </button>
                       </>
                     ) : (
                       <button
@@ -224,15 +231,15 @@ export function WaterCard() {
                         disabled={disabled}
                         onClick={() => confirm(e.id)}
                       >
-                        Entfernen
+                        {tr("Entfernen")}
                       </button>
                     )}
                   </div>
                 ))}
               </div>
               <div className="space-y-3">
-                <h3 className="font-bold">Letzte sieben Tage</h3>
-                <p className="muted">{stats.summary}</p>
+                <h3 className="font-bold">{tr("Letzte sieben Tage")}</h3>
+                <p className="muted">{tr(stats.summary)}</p>
                 {stats.week.map(([iso, v]) => (
                   <div key={iso} className="flex items-center gap-2 text-xs">
                     <span>{displayDate(iso)}</span>
@@ -262,7 +269,7 @@ export function WaterCard() {
                   }}
                 >
                   <label className="muted">
-                    Trinkziel pro Tag (ml)
+                    {tr("Trinkziel pro Tag (ml)")}
                     <input
                       className="field"
                       inputMode="numeric"
@@ -275,7 +282,7 @@ export function WaterCard() {
                     />
                   </label>
                   <label className="muted">
-                    Erinnerung ab (0–23 Uhr)
+                    {tr("Erinnerung ab (0–23 Uhr)")}
                     <input
                       className="field"
                       inputMode="numeric"
@@ -287,9 +294,9 @@ export function WaterCard() {
                       onChange={(e) => changeHour(e.target.value)}
                     />
                   </label>
-                  <p className="muted">{scheduleHint}</p>
+                  <p className="muted">{tr(scheduleHint)}</p>
                   <button className="action" disabled={disabled}>
-                    Trinkziel speichern
+                    {tr("Trinkziel speichern")}
                   </button>
                 </form>
               </div>

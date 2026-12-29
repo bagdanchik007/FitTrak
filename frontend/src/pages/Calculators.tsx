@@ -130,19 +130,21 @@ export function Calculators() {
     }
   }
 
-  if (loading) return <p role="status">Rechner wird geladen …</p>;
+  if (loading) return <p role="status">{tr("Rechner wird geladen …")}</p>;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">
         {tr("Kalorien- und Schrittrechner")}
       </h1>
       <p className="text-sm text-slate-400">
-        Schätzungen zur Orientierung. Eingaben werden nicht gespeichert.{" "}
-        {source} Die Strecke im Rechner wird aus der Größe geschätzt. Im
-        Schritttagebuch gilt deine Schrittlänge.
+        {tr("Schätzungen zur Orientierung. Eingaben werden nicht gespeichert.")}{" "}
+        {source}{" "}
+        {tr(
+          "Die Strecke im Rechner wird aus der Größe geschätzt. Im Schritttagebuch gilt deine Schrittlänge.",
+        )}
       </p>
       {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+        <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
       )}
 
       <form
@@ -150,10 +152,10 @@ export function Calculators() {
         className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
       >
         <h2 className="text-sm font-medium text-slate-300">
-          Kalorienverbrauch beim Training
+          {tr("Kalorienverbrauch beim Training")}
         </h2>
         <label className="block text-sm text-slate-400">
-          Gewicht (kg)
+          {tr("Gewicht (kg)")}
           <input
             type="number"
             required
@@ -166,7 +168,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Dauer (Minuten)
+          {tr("Dauer (Minuten)")}
           <input
             type="number"
             required
@@ -196,12 +198,12 @@ export function Calculators() {
           disabled={pending}
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Kalorien schätzen
+          {tr("Kalorien schätzen")}
         </button>
         {kcal != null && (
           <div className="pt-2">
             <StatCard
-              label="Geschätzter Verbrauch"
+              label={tr("Geschätzter Verbrauch")}
               value={`${kcal} kcal`}
               hint={sport[activity]}
             />
@@ -226,7 +228,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Größe (cm)
+          {tr("Größe (cm)")}
           <input
             type="number"
             required
@@ -243,17 +245,17 @@ export function Calculators() {
           disabled={pending}
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Strecke und Verbrauch schätzen
+          {tr("Strecke und Verbrauch schätzen")}
         </button>
         {stepResult && (
           <div className="grid gap-3 sm:grid-cols-3 pt-2">
             <StatCard label={tr("Schritte")} value={stepResult.steps} />
             <StatCard
-              label="Strecke (geschätzt)"
+              label={tr("Strecke (geschätzt)")}
               value={stepResult.distance_km.toLocaleString("de-DE") + " km"}
             />
             <StatCard
-              label="kcal (geschätzt)"
+              label={tr("kcal (geschätzt)")}
               value={stepResult.kcal_estimate}
             />
           </div>

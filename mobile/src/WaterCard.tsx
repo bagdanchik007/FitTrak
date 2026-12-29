@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useEffect, useState } from "react";
 import {
   AccessibilityInfo,
@@ -36,6 +37,8 @@ import {
 } from "../../frontend/src/api/water";
 
 function Level({ value }: { value: number }) {
+  const { t: tr } = useLanguage();
+
   const [position] = useState(() => new Animated.Value(0));
   useEffect(() => {
     let active = true;
@@ -61,7 +64,7 @@ function Level({ value }: { value: number }) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel="Trinkziel"
+      accessibilityLabel={tr("Trinkziel")}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}
       style={{
         height: 10,
@@ -85,6 +88,8 @@ function Level({ value }: { value: number }) {
 }
 
 export function WaterCard() {
+  const { t: tr } = useLanguage();
+
   const [now, tick] = useState(() => new Date());
   const [past, pick] = useState("");
   const [open, expand] = useState(false);
@@ -127,17 +132,19 @@ export function WaterCard() {
     enter("");
   }
   return (
-    <Card title="Wasser">
+    <Card title={tr("Wasser")}>
       <Feedback s={s} />
       {d && stats && (
         <>
-          <Hint>{day === current ? "Heute" : date(day)} · manuell</Hint>
+          <Hint>
+            {day === current ? tr("Heute") : date(day)} {tr("· manuell")}
+          </Hint>
           <Row>
             <Text style={styles.title}>
               {ml(d.total_ml)}
               {d.goal_ml ? " / " + ml(d.goal_ml) : ""}
             </Text>
-            <Hint>{stats.label}</Hint>
+            <Hint>{tr(stats.label)}</Hint>
           </Row>
           {!!d.goal_ml && <Level value={stats.progress} />}
           {stats.reminder && (
@@ -145,7 +152,7 @@ export function WaterCard() {
               accessibilityLiveRegion="polite"
               style={{ color: palette.accent }}
             >
-              {reminderText}
+              {tr(reminderText)}
             </Text>
           )}
           <Row>
@@ -161,7 +168,7 @@ export function WaterCard() {
           </Row>
           <Button
             disabled={s.busy}
-            label={open ? "Details schließen" : "Trinkverlauf & Ziel"}
+            label={open ? tr("Details schließen") : tr("Trinkverlauf & Ziel")}
             press={() => {
               expand(!open);
               move(current);
@@ -171,18 +178,18 @@ export function WaterCard() {
             <>
               <Row>
                 <Button
-                  label="Vortag"
+                  label={tr("Vortag")}
                   disabled={s.busy}
                   press={() => move(shift(day, -1))}
                 />
                 <Button
-                  label="Folgetag"
+                  label={tr("Folgetag")}
                   disabled={s.busy || day >= current}
                   press={() => move(shift(day, 1))}
                 />
                 {day !== current && (
                   <Button
-                    label="Heute"
+                    label={tr("Heute")}
                     disabled={s.busy}
                     press={() => move(current)}
                   />
@@ -190,26 +197,28 @@ export function WaterCard() {
               </Row>
               <Field
                 numeric
-                label="Eigene Menge (ml)"
+                label={tr("Eigene Menge (ml)")}
                 value={amount}
                 onChangeText={enter}
               />
               <Button
-                label="Wasser eintragen"
+                label={tr("Wasser eintragen")}
                 disabled={disabled || !amount}
                 press={() => add(amount, true)}
               />
-              <Text style={styles.title}>Einträge · {date(day)}</Text>
-              {!d.entries.length && <Hint>Noch keine Einträge.</Hint>}
+              <Text style={styles.title}>
+                {tr("Einträge ·")} {date(day)}
+              </Text>
+              {!d.entries.length && <Hint>{tr("Noch keine Einträge.")}</Hint>}
               {d.entries.map((e) => (
                 <Row key={e.id}>
                   <T>
-                    {ml(e.ml)} · erfasst um {clockTime(e.created_at)}
+                    {ml(e.ml)} {tr("· erfasst um")} {clockTime(e.created_at)}
                   </T>
                   {removing === e.id ? (
                     <>
                       <Button
-                        label="Löschen bestätigen"
+                        label={tr("Löschen bestätigen")}
                         disabled={disabled}
                         press={() =>
                           s.save(
@@ -218,11 +227,14 @@ export function WaterCard() {
                           )
                         }
                       />
-                      <Button label="Abbrechen" press={() => confirm("")} />
+                      <Button
+                        label={tr("Abbrechen")}
+                        press={() => confirm("")}
+                      />
                     </>
                   ) : (
                     <Button
-                      label="Entfernen"
+                      label={tr("Entfernen")}
                       disabled={disabled}
                       press={() => confirm(e.id)}
                     />
@@ -230,12 +242,12 @@ export function WaterCard() {
                 </Row>
               ))}
               <Button
-                label="Wasser aktualisieren"
+                label={tr("Wasser aktualisieren")}
                 disabled={s.loading || s.busy}
                 press={s.reload}
               />
-              <Text style={styles.title}>Letzte sieben Tage</Text>
-              <Hint>{stats.summary}</Hint>
+              <Text style={styles.title}>{tr("Letzte sieben Tage")}</Text>
+              <Hint>{tr(stats.summary)}</Hint>
               {stats.week.map(([iso, v]) => (
                 <View key={iso} style={{ gap: 4 }}>
                   <T>
@@ -261,23 +273,24 @@ export function WaterCard() {
               ))}
               <Field
                 numeric
-                label="Trinkziel pro Tag (ml)"
+                label={tr("Trinkziel pro Tag (ml)")}
                 editable={!disabled}
                 value={target}
                 onChangeText={changeGoal}
               />
               <Field
                 numeric
-                label="Erinnerung ab (0–23 Uhr)"
+                label={tr("Erinnerung ab (0–23 Uhr)")}
                 editable={!disabled}
                 value={start}
                 onChangeText={changeHour}
               />
               <Hint>
-                {scheduleHint} Push separat unter „Hinweise“ aktivieren.
+                {tr(scheduleHint)}{" "}
+                {tr("Push separat unter „Hinweise“ aktivieren.")}
               </Hint>
               <Button
-                label="Trinkziel speichern"
+                label={tr("Trinkziel speichern")}
                 primary
                 disabled={disabled}
                 press={async () => {

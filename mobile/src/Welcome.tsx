@@ -66,8 +66,9 @@ export function Welcome({
         </View>
         {process.env.EXPO_PUBLIC_FITTRACK_USB === "1" && (
           <Hint>
-            USB-Test · PC mit laufendem FitTrack-Backend und USB-Weiterleitung
-            erforderlich. Nur ein Testkonto verwenden.
+            {tr(
+              "USB-Test · PC mit laufendem FitTrack-Backend und USB-Weiterleitung erforderlich. Nur ein Testkonto verwenden.",
+            )}
           </Hint>
         )}
         <View

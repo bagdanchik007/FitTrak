@@ -82,23 +82,23 @@ export function Templates() {
       <form onSubmit={load} className="panel">
         <div className="fields">
           <label>
-            Ziel
+            {tr("Ziel")}
             <select name="goal">
-              <option>Muskelaufbau</option>
-              <option>Kraft</option>
-              <option>Kraftausdauer</option>
+              <option>{tr("Muskelaufbau")}</option>
+              <option>{tr("Kraft")}</option>
+              <option>{tr("Kraftausdauer")}</option>
             </select>
           </label>
           <label>
-            Erfahrung
+            {tr("Erfahrung")}
             <select name="level">
-              <option>Einstieg</option>
-              <option>Geübt</option>
-              <option>Fortgeschritten</option>
+              <option>{tr("Einstieg")}</option>
+              <option>{tr("Geübt")}</option>
+              <option>{tr("Fortgeschritten")}</option>
             </select>
           </label>
           <label>
-            Tage pro Woche
+            {tr("Tage pro Woche")}
             <input
               type="number"
               name="days"
@@ -121,39 +121,39 @@ export function Templates() {
                   defaultChecked={v === "bodyweight"}
                   value={v}
                 />{" "}
-                {label}
+                {tr(label)}
               </label>
             ))}
           </div>
         </fieldset>
         <p className="muted">
-          Das Ziel bestimmt die Wiederholungen, deine Erfahrung die Satzzahl. Ab
-          vier Tagen wechseln die Muskelgruppen. Standardübungen werden ergänzt
-          und jeder Tag als Vorlage gespeichert.
+          {tr(
+            "Das Ziel bestimmt die Wiederholungen, deine Erfahrung die Satzzahl. Ab vier Tagen wechseln die Muskelgruppen. Standardübungen werden ergänzt und jeder Tag als Vorlage gespeichert.",
+          )}
         </p>
         <button className="action" disabled={busy}>
-          Wochenplan erstellen und speichern
+          {tr("Wochenplan erstellen und speichern")}
         </button>
       </form>
       <p role="status" className="text-brand-700">
-        {notice}
+        {tr(notice)}
       </p>
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
       {busy ? (
-        <p>Pläne werden geladen …</p>
+        <p>{tr("Pläne werden geladen …")}</p>
       ) : (
-        !plans.length && !error && <p>Noch keine Pläne gespeichert.</p>
+        !plans.length && !error && <p>{tr("Noch keine Pläne gespeichert.")}</p>
       )}
       <section className="panel">
-        <h2>Nächste Steigerung</h2>
+        <h2>{tr("Nächste Steigerung")}</h2>
         {Object.entries(tips).map(([id, t]) => (
           <p key={id}>
-            <strong>{name(id)}</strong> · {t}
+            <strong>{tr(name(id))}</strong> · {tr(t)}
           </p>
         ))}
         {!Object.keys(tips).length && (
           <p className="muted">
-            Speichere zuerst ein Training mit Wiederholungen.
+            {tr("Speichere zuerst ein Training mit Wiederholungen.")}
           </p>
         )}
       </section>
@@ -166,8 +166,8 @@ export function Templates() {
               .sort((a, b) => a.sort_order - b.sort_order)
               .map((x, i) => (
                 <p key={i}>
-                  {name(x.exercise_id)} · {x.target_sets} ×{" "}
-                  {x.target_reps ?? "frei"}
+                  {tr(name(x.exercise_id))} · {x.target_sets} ×{" "}
+                  {x.target_reps ?? tr("frei")}
                 </p>
               ))}
             <div className="row">
@@ -185,7 +185,7 @@ export function Templates() {
                     );
                 }}
               >
-                Umbenennen
+                {tr("Umbenennen")}
               </button>
               <button
                 disabled={busy}
@@ -214,17 +214,17 @@ export function Templates() {
                   }
                 }}
               >
-                Training starten
+                {tr("Training starten")}
               </button>
               <button
                 disabled={busy}
                 className="text-rose-300"
                 onClick={() => {
-                  if (confirm("Vorlage entfernen?"))
+                  if (confirm(tr("Vorlage entfernen?")))
                     modify(p.id, "DELETE", "", "Vorlage entfernt.");
                 }}
               >
-                Entfernen
+                {tr("Entfernen")}
               </button>
             </div>
           </section>

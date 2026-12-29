@@ -27,22 +27,28 @@ type RecordEntry = {
   estimated_1rm: number | null;
 };
 function PeriodStats({ values }: { values: Series }) {
+  const { t: tr } = useLanguage();
+
   const s = useResource(
     () => fetchVolumeSummary(Object.values(values)),
     JSON.stringify(values),
   );
   if (s.error)
-    return <p className="muted">Vergleich der Abschnitte nicht verfügbar.</p>;
+    return (
+      <p className="muted">{tr("Vergleich der Abschnitte nicht verfügbar.")}</p>
+    );
   return s.data ? (
     <p className="text-sm text-brand-500">
-      Pro Abschnitt inklusive Pausen · Mittelwert {formatKg(s.data.avg)} ·
-      Höchster Wert {formatKg(s.data.max)}
+      {tr("Pro Abschnitt inklusive Pausen · Mittelwert")} {formatKg(s.data.avg)}{" "}
+      {tr("· Höchster Wert")} {formatKg(s.data.max)}
     </p>
   ) : (
-    <p role="status">Mittelwert wird berechnet …</p>
+    <p role="status">{tr("Mittelwert wird berechnet …")}</p>
   );
 }
 function Bars({ values, unit }: { values: Series; unit: string }) {
+  const { lang } = useLanguage();
+
   const max = Math.max(1, ...Object.values(values));
   return (
     <ul className="space-y-2 max-h-80 overflow-y-auto">
@@ -56,7 +62,7 @@ function Bars({ values, unit }: { values: Series; unit: string }) {
             />
           </div>
           <span className="w-24 text-right">
-            {v.toLocaleString("de-DE")} {unit}
+            {v.toLocaleString(lang)} {unit}
           </span>
         </li>
       ))}
@@ -64,12 +70,14 @@ function Bars({ values, unit }: { values: Series; unit: string }) {
   );
 }
 function RecordCheck({ record: r }: { record: RecordEntry }) {
+  const { t: tr } = useLanguage();
+
   const [result, show] = useState("");
   const [busy, wait] = useState(false);
   return (
     <details>
       <summary className="py-3 text-sm text-brand-500">
-        Gewichtsrekord prüfen
+        {tr("Gewichtsrekord prüfen")}
       </summary>
       <form
         className="space-y-3"
@@ -106,15 +114,15 @@ function RecordCheck({ record: r }: { record: RecordEntry }) {
         }}
       >
         <p className="muted">
-          Vorschau ohne Speichern. Verglichen wird nur das Gewicht.
+          {tr("Vorschau ohne Speichern. Verglichen wird nur das Gewicht.")}
         </p>
         <div className="fields">
           <label>
-            Gewicht (kg)
+            {tr("Gewicht (kg)")}
             <input required type="number" step=".01" min=".01" name="kg" />
           </label>
           <label>
-            Wiederholungen
+            {tr("Wiederholungen")}
             <input
               required
               type="number"
@@ -125,7 +133,7 @@ function RecordCheck({ record: r }: { record: RecordEntry }) {
           </label>
         </div>
         <button className="secondary" disabled={busy}>
-          {busy ? "Wird geprüft …" : "Vergleichen"}
+          {busy ? tr("Wird geprüft …") : tr("Vergleichen")}
         </button>
         <p role="status">{result}</p>
       </form>
@@ -180,7 +188,7 @@ export function Progress() {
           </select>
         </label>
       </div>
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
       {!data && !error && <p>{tr("Auswertung wird geladen …")}</p>}
       {data && <MuscleOverview days={Number(days)} report={data} />}
       {data &&
@@ -196,10 +204,15 @@ export function Progress() {
             <section className="panel">
               <h2>{tr("Trainingsvolumen")}</h2>
               <p className="muted">
-                Gewicht × Wiederholungen ab dem angezeigten Datum, jeweils{" "}
-                {data.interval === 1 ? "ein Tag" : data.interval + " Tage"}. Der
-                letzte Abschnitt endet heute. Sätze ohne Gewicht zählen mit 0
-                kg.
+                {tr(
+                  "Gewicht × Wiederholungen ab dem angezeigten Datum, jeweils",
+                )}{" "}
+                {data.interval === 1
+                  ? tr("ein Tag")
+                  : data.interval + (" " + tr("Tage") + "")}
+                {tr(
+                  ". Der letzte Abschnitt endet heute. Sätze ohne Gewicht zählen mit 0 kg.",
+                )}
               </p>
               <PeriodStats values={data.volume} />
               <Bars values={data.volume} unit="kg" />
@@ -211,15 +224,19 @@ export function Progress() {
                 <select value={ex.id} onChange={(e) => choose(e.target.value)}>
                   {data.strength.map((e) => (
                     <option value={e.id} key={e.id}>
-                      {de(e.name)}
+                      {tr(de(e.name))}
                     </option>
                   ))}
                 </select>
               </label>
               <p className="muted">
                 {weighted
-                  ? "Geschätztes Maximalgewicht für eine Wiederholung pro Trainingstag mit Gewichtsangabe (Epley)."
-                  : "Höchste Wiederholungszahl in einem Satz am jeweiligen Tag."}
+                  ? tr(
+                      "Geschätztes Maximalgewicht für eine Wiederholung pro Trainingstag mit Gewichtsangabe (Epley).",
+                    )
+                  : tr(
+                      "Höchste Wiederholungszahl in einem Satz am jeweiligen Tag.",
+                    )}
               </p>
               <Bars
                 values={weighted ? ex.estimated : ex.reps}
@@ -232,17 +249,17 @@ export function Progress() {
         <section className="panel">
           <h2>{tr("Persönliche Bestleistungen · gesamte Zeit")}</h2>
           <p className="muted">
-            Gewicht und Wiederholungen sind unabhängige Bestwerte.
+            {tr("Gewicht und Wiederholungen sind unabhängige Bestwerte.")}
           </p>
           {records.map((r) => (
             <div key={r.exercise_id} className="border-t border-slate-800 pt-3">
-              <strong>{de(r.exercise_name)}</strong>
+              <strong>{tr(de(r.exercise_name))}</strong>
               <p>
-                {r.max_reps} Wdh.{" "}
+                {r.max_reps} {tr("Wdh.")}{" "}
                 {r.max_weight_kg != null && (
                   <>
                     {" "}
-                    · {formatKg(r.max_weight_kg)} · geschätztes Maximum{" "}
+                    · {formatKg(r.max_weight_kg)} {tr("· geschätztes Maximum")}{" "}
                     {formatKg(r.estimated_1rm)}
                   </>
                 )}

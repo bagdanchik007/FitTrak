@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { pushToken } from "./pushPermission";
 import React, { useState } from "react";
 import { Platform } from "react-native";
@@ -23,6 +24,8 @@ type Options = {
   quiet_to: number;
 };
 export function Push() {
+  const { t: tr } = useLanguage();
+
   const s = useData(
     "push",
     async () =>
@@ -77,17 +80,17 @@ export function Push() {
     );
   }
   return (
-    <Card title="Push-Mitteilungen">
+    <Card title={tr("Push-Mitteilungen")}>
       <Hint>
-        Wähle deine Erinnerungen. Expo verarbeitet die Gerätekennung und den
-        Nachrichtentext. Auf dem Sperrbildschirm können andere Personen Hinweise
-        sehen.
+        {tr(
+          "Wähle deine Erinnerungen. Expo verarbeitet die Gerätekennung und den Nachrichtentext. Auf dem Sperrbildschirm können andere Personen Hinweise sehen.",
+        )}
       </Hint>
       <Row>
         {Object.entries(labels).map(([k, label]) => (
           <Button
             key={k}
-            label={(cats.includes(k) ? "✓ " : "") + label}
+            label={(cats.includes(k) ? "✓ " : "") + tr(label)}
             primary={cats.includes(k)}
             press={() =>
               select(
@@ -98,30 +101,36 @@ export function Push() {
         ))}
       </Row>
       <Hint>
-        Ortszeit · {Intl.DateTimeFormat().resolvedOptions().timeZone}.
-        Wochenbericht am Sonntag. Schrittziel nach Erreichen außerhalb der
-        Ruhezeit.
+        {tr("Ortszeit ·")} {Intl.DateTimeFormat().resolvedOptions().timeZone}
+        {tr(
+          ". Wochenbericht am Sonntag. Schrittziel nach Erreichen außerhalb der Ruhezeit.",
+        )}
       </Hint>
       <Field
         numeric
-        label="Erinnerungen ab (0–23 Uhr)"
+        label={tr("Erinnerungen ab (0–23 Uhr)")}
         value={values[0]}
         onChangeText={h}
       />
-      <Field numeric label="Ruhe ab" value={values[1]} onChangeText={f} />
-      <Field numeric label="Ruhe bis" value={values[2]} onChangeText={t} />
+      <Field numeric label={tr("Ruhe ab")} value={values[1]} onChangeText={f} />
+      <Field
+        numeric
+        label={tr("Ruhe bis")}
+        value={values[2]}
+        onChangeText={t}
+      />
       <Button
         primary
         disabled={s.busy || s.loading}
-        label={cats.length ? "Auswahl speichern" : "Push deaktivieren"}
+        label={cats.length ? tr("Auswahl speichern") : tr("Push deaktivieren")}
         press={() => s.save(save)}
       />
       <Hint>
         {s.busy
-          ? "Speichere …"
-          : s.error ||
-            s.notice ||
-            (s.data ? "Auf diesem Gerät aktiviert" : "Deaktiviert")}
+          ? tr("Speichere …")
+          : tr(s.error) ||
+            tr(s.notice) ||
+            (s.data ? tr("Auf diesem Gerät aktiviert") : tr("Deaktiviert"))}
       </Hint>
     </Card>
   );

@@ -41,18 +41,28 @@ export function Goals() {
     [values, edit] = useState<Record<string, string>>({});
   return (
     <Page s={s}>
-      <Card title="Neues Ziel">
-        <Field label="Ziel" maxLength={150} value={title} onChangeText={name} />
-        <Field numeric label="Zielwert" value={target} onChangeText={set} />
+      <Card title={tr("Neues Ziel")}>
         <Field
-          label="Einheit"
+          label={tr("Ziel")}
+          maxLength={150}
+          value={title}
+          onChangeText={name}
+        />
+        <Field
+          numeric
+          label={tr("Zielwert")}
+          value={target}
+          onChangeText={set}
+        />
+        <Field
+          label={tr("Einheit")}
           value={unit}
           maxLength={40}
           onChangeText={units}
         />
         <Button
           primary
-          label="Ziel anlegen"
+          label={tr("Ziel anlegen")}
           disabled={s.busy || !title.trim() || !target}
           press={() =>
             s.save(async () => {
@@ -69,7 +79,7 @@ export function Goals() {
           }
         />
       </Card>
-      {s.data?.length === 0 && <Hint>Noch keine Ziele angelegt.</Hint>}
+      {s.data?.length === 0 && <Hint>{tr("Noch keine Ziele angelegt.")}</Hint>}
       {s.data?.map((g) => (
         <Card key={g.id} title={g.title}>
           {g.current_value != null && (
@@ -82,21 +92,21 @@ export function Goals() {
           )}
           <Hint>
             {g.is_completed
-              ? "Erreicht"
+              ? tr("Erreicht")
               : g.is_overdue
-                ? "Termin überschritten"
-                : "In Arbeit"}
+                ? tr("Termin überschritten")
+                : tr("In Arbeit")}
           </Hint>
           {!g.is_completed && (
             <>
               <Field
-                label={"Neuer Stand " + (g.unit ?? "")}
+                label={"" + tr("Neuer Stand") + " " + (g.unit ?? "")}
                 numeric
                 value={values[g.id] ?? ""}
                 onChangeText={(v) => edit({ ...values, [g.id]: v })}
               />
               <Button
-                label="Stand speichern"
+                label={tr("Stand speichern")}
                 disabled={s.busy || !values[g.id]}
                 press={() =>
                   s.save(() =>
@@ -110,7 +120,11 @@ export function Goals() {
           )}
           <Button
             disabled={s.busy}
-            label={g.is_completed ? "Wieder öffnen" : "Als erreicht markieren"}
+            label={
+              g.is_completed
+                ? tr("Wieder öffnen")
+                : tr("Als erreicht markieren")
+            }
             press={() =>
               s.save(() =>
                 s.api.api(
@@ -126,6 +140,8 @@ export function Goals() {
   );
 }
 export function Weight() {
+  const { t: tr } = useLanguage();
+
   const s = useData("weight", (c) =>
     c.api<
       { id: string; weight_kg: number; recorded_at: string; note?: string }[]
@@ -136,14 +152,14 @@ export function Weight() {
     <Page s={s}>
       <Card title={date(today())}>
         <Field
-          label="Körpergewicht in kg"
+          label={tr("Körpergewicht in kg")}
           numeric
           value={kg}
           onChangeText={set}
         />
         <Button
           primary
-          label="Gewicht speichern"
+          label={tr("Gewicht speichern")}
           disabled={!kg || s.busy}
           press={() =>
             s.save(async () => {
@@ -157,8 +173,8 @@ export function Weight() {
         />
       </Card>
       {s.data && (
-        <Card title="Letzte Messungen">
-          {!s.data.length && <Hint>Noch keine Messungen.</Hint>}
+        <Card title={tr("Letzte Messungen")}>
+          {!s.data.length && <Hint>{tr("Noch keine Messungen.")}</Hint>}
           {s.data.map((x) => (
             <Row key={x.id}>
               <Hint>{date(x.recorded_at)}</Hint>
@@ -179,6 +195,8 @@ type Note = {
   mood?: string;
 };
 function Notes({ journal = false }) {
+  const { t: tr } = useLanguage();
+
   const path = journal ? "/journal?limit=30" : "/notifications";
   const s = useData(path, (c) => c.api<Note[]>(path));
   const [title, name] = useState(""),
@@ -188,28 +206,28 @@ function Notes({ journal = false }) {
     <Page s={s}>
       {!journal && Platform.OS !== "web" && <Push />}
       {journal && (
-        <Card title="Neuer Eintrag">
+        <Card title={tr("Neuer Eintrag")}>
           <Field
-            label="Titel"
+            label={tr("Titel")}
             maxLength={150}
             value={title}
             onChangeText={name}
           />
           <Field
-            label="Wie lief dein Tag?"
+            label={tr("Wie lief dein Tag?")}
             multiline
             value={body}
             onChangeText={write}
           />
           <Field
-            label="Stimmung (optional)"
+            label={tr("Stimmung (optional)")}
             maxLength={40}
             value={mood}
             onChangeText={feel}
           />
           <Button
             primary
-            label="Eintrag speichern"
+            label={tr("Eintrag speichern")}
             disabled={s.busy || !title.trim() || !body.trim()}
             press={() =>
               s.save(async () => {
@@ -228,7 +246,7 @@ function Notes({ journal = false }) {
       )}
       {s.data?.length === 0 && (
         <Hint>
-          {journal ? "Noch keine Einträge." : "Keine neuen Hinweise."}
+          {journal ? tr("Noch keine Einträge.") : tr("Keine neuen Hinweise.")}
         </Hint>
       )}
       {s.data?.map((x, i) => (
@@ -296,8 +314,10 @@ export function Progress() {
             {top > 0 ? (
               <>
                 <Hint>
-                  Ab dem angezeigten Datum, jeweils bis zu {d.interval} Tag(en).
-                  Vergleich mit dem höchsten Volumen im Zeitraum.
+                  {tr("Ab dem angezeigten Datum, jeweils bis zu")} {d.interval}{" "}
+                  {tr(
+                    "Tag(en). Vergleich mit dem höchsten Volumen im Zeitraum.",
+                  )}
                 </Hint>
                 {Object.entries(d.volume).map(([k, v]) => (
                   <Meter
@@ -310,15 +330,15 @@ export function Progress() {
                 ))}
               </>
             ) : (
-              <Hint>Keine Gewichte im Zeitraum erfasst.</Hint>
+              <Hint>{tr("Keine Gewichte im Zeitraum erfasst.")}</Hint>
             )}
           </Card>
           {exercise && (
-            <Card title="Kraftverlauf">
+            <Card title={tr("Kraftverlauf")}>
               <Row>
                 {d.strength.map((x) => (
                   <Button
-                    label={de(x.name)}
+                    label={tr(de(x.name))}
                     key={x.id}
                     primary={x === exercise}
                     press={() => select(x.id)}
@@ -326,12 +346,13 @@ export function Progress() {
                 ))}
               </Row>
               <Hint>
-                Wiederholungen und geschätztes Maximalgewicht für eine
-                Wiederholung
+                {tr(
+                  "Wiederholungen und geschätztes Maximalgewicht für eine Wiederholung",
+                )}
               </Hint>
               {Object.entries(exercise.reps).map(([day, reps]) => (
                 <T key={day}>
-                  {date(day)} · {reps} Wdh.
+                  {date(day)} · {reps} {tr("Wdh.")}
                   {exercise.estimated[day] != null
                     ? " · " + fmt(exercise.estimated[day]) + " kg"
                     : ""}
@@ -342,11 +363,11 @@ export function Progress() {
         </>
       )}
       {records && (
-        <Card title="Bestleistungen seit Beginn">
-          {!records.length && <Hint>Noch keine Bestleistungen.</Hint>}
+        <Card title={tr("Bestleistungen seit Beginn")}>
+          {!records.length && <Hint>{tr("Noch keine Bestleistungen.")}</Hint>}
           {records.map((x) => (
             <React.Fragment key={x.exercise_id}>
-              <T>{de(x.exercise_name)}</T>
+              <T>{tr(de(x.exercise_name))}</T>
               <Hint>
                 {[
                   x.max_weight_kg != null ? fmt(x.max_weight_kg) + " kg" : "",

@@ -67,26 +67,26 @@ function Weights() {
       {d && (
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard
-            label="Zuletzt"
+            label={tr("Zuletzt")}
             value={formatKg(d.last?.weight_kg)}
             hint={
               (d.last && displayDate(d.last.recorded_at)) ||
-              "Noch keine Messung"
+              tr("Noch keine Messung")
             }
           />
-          <StatCard label="Änderung · 7 Tage" value={formatKg(d.week)} />
+          <StatCard label={tr("Änderung · 7 Tage")} value={formatKg(d.week)} />
           <StatCard
-            label="Änderung · Gesamt"
+            label={tr("Änderung · Gesamt")}
             value={formatKg(d.total)}
-            hint={d.count + " Einträge"}
+            hint={d.count + (" " + tr("Einträge") + "")}
           />
         </div>
       )}
       <form onSubmit={save} key={edit?.id ?? revision} className="panel">
-        <h2>{edit ? "Eintrag bearbeiten" : "Gewicht erfassen"}</h2>
+        <h2>{edit ? tr("Eintrag bearbeiten") : tr("Gewicht erfassen")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label>
-            Gewicht (kg)
+            {tr("Gewicht (kg)")}
             <input
               name="weight"
               type="number"
@@ -108,12 +108,12 @@ function Weights() {
           </label>
         </div>
         <label>
-          Notiz
+          {tr("Notiz")}
           <input name="note" maxLength={255} defaultValue={edit?.note ?? ""} />
         </label>
         <div className="row">
           <button disabled={s.saving} className="action">
-            Gewicht speichern
+            {tr("Gewicht speichern")}
           </button>
           {edit && (
             <button
@@ -142,13 +142,13 @@ function Weights() {
                 window.scrollTo(0, 0);
               }}
             >
-              Bearbeiten
+              {tr("Bearbeiten")}
             </button>
             <button
               className="danger"
               disabled={s.saving}
               onClick={() => {
-                if (confirm("Diesen Gewichtseintrag endgültig löschen?")) {
+                if (confirm(tr("Diesen Gewichtseintrag endgültig löschen?"))) {
                   select(undefined);
                   s.act(
                     () => send("/body-weights/" + item.id, "DELETE"),

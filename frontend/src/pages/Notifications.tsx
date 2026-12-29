@@ -26,7 +26,7 @@ function Inbox() {
         {items.length === 0 && !s.pending && !s.error && (
           <li>
             <EmptyState
-              title="Keine neuen Hinweise"
+              title={tr("Keine neuen Hinweise")}
               hint="Neue Hinweise erscheinen hier."
             />
           </li>
@@ -38,10 +38,10 @@ function Inbox() {
           >
             <p className="text-xs uppercase tracking-wide text-slate-500">
               {n.kind === "goal"
-                ? "Ziel"
+                ? tr("Ziel")
                 : n.kind === "streak"
-                  ? "Trainingsserie"
-                  : "Tipp"}
+                  ? tr("Trainingsserie")
+                  : tr("Tipp")}
             </p>
             <Link
               className="inline-flex min-h-11 items-center font-bold text-brand-500"

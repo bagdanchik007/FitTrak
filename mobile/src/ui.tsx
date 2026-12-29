@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import * as Haptics from "expo-haptics";
 import React, {
   createContext,
@@ -123,6 +124,8 @@ export function Button({
   primary?: boolean;
   disabled?: boolean;
 }) {
+  const { t: tr } = useLanguage();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -146,7 +149,7 @@ export function Button({
           color: primary ? "#0a0a0a" : "#f5f5f5",
         }}
       >
-        {label}
+        {tr(label)}
       </Text>
     </Pressable>
   );
@@ -156,12 +159,14 @@ export function Field({
   numeric,
   ...props
 }: TextInputProps & { label: string; numeric?: boolean }) {
+  const { t: tr } = useLanguage();
+
   const [focused, focus] = useState(false);
   return (
     <View style={{ gap: 5, minWidth: 0 }}>
-      <Hint>{label}</Hint>
+      <Hint>{tr(label)}</Hint>
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         placeholderTextColor="#a3a3a3"
         keyboardType={numeric ? "decimal-pad" : "default"}
         selectionColor={palette.accent}
@@ -240,6 +245,8 @@ export function Meter({
   unit?: string;
   color?: string;
 }) {
+  const { t: tr } = useLanguage();
+
   return (
     <View style={{ gap: 7 }}>
       <Row>
@@ -269,7 +276,7 @@ export function Meter({
             ))}
           </View>
         )}
-        <Hint>{label}</Hint>
+        <Hint>{tr(label)}</Hint>
         <Text style={{ ...styles.text, color, fontWeight: "700" }}>
           {fmt(value)}
           {goal ? " / " + fmt(goal) : ""} {unit}
@@ -278,7 +285,7 @@ export function Meter({
       {!!goal && (
         <View
           accessibilityRole="progressbar"
-          accessibilityLabel={label}
+          accessibilityLabel={tr(label)}
           accessibilityValue={{ min: 0, max: goal, now: Math.min(goal, value) }}
           style={{
             height: 8,
@@ -387,18 +394,21 @@ type Status = {
   offline?: boolean;
 };
 export function Feedback({ s }: { s: Status }) {
+  const { t: tr } = useLanguage();
+
   return (
     <>
       {(s.loading || s.busy) && (
         <ActivityIndicator
           color={palette.brand}
-          accessibilityLabel="Wird geladen"
+          accessibilityLabel={tr("Wird geladen")}
         />
       )}
       {s.offline && (
         <T>
-          Offline · letzter geladener Stand. Zum Aktualisieren nach unten
-          ziehen.
+          {tr(
+            "Offline · letzter geladener Stand. Zum Aktualisieren nach unten ziehen.",
+          )}
         </T>
       )}
       {!!s.error && (
@@ -406,7 +416,7 @@ export function Feedback({ s }: { s: Status }) {
           accessibilityRole="alert"
           style={{ ...styles.text, color: "#ffacb7" }}
         >
-          {s.error}
+          {tr(s.error)}
         </Text>
       )}
       {!!s.notice && (
@@ -414,11 +424,11 @@ export function Feedback({ s }: { s: Status }) {
           accessibilityLiveRegion="polite"
           style={{ ...styles.text, color: palette.brand }}
         >
-          {s.notice}
+          {tr(s.notice)}
         </Text>
       )}
       {!!s.error && s.reload && (
-        <Button label="Erneut laden" press={s.reload} />
+        <Button label={tr("Erneut laden")} press={s.reload} />
       )}
     </>
   );

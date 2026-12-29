@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useEffect, useState } from "react";
 
 /** Chromium beforeinstallprompt event (not in standard TS lib). */
@@ -20,6 +21,8 @@ export function InstallAppButton({
   className = "",
   downloadUrl = DEFAULT_DOWNLOAD,
 }: Props) {
+  const { t: tr } = useLanguage();
+
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(
     null,
   );
@@ -27,8 +30,9 @@ export function InstallAppButton({
   const [hint, setHint] = useState<string | null>(null);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches;
+    const isStandalone = window.matchMedia(
+      "(display-mode: standalone)",
+    ).matches;
     if (isStandalone) {
       setInstalled(true);
       return;
@@ -76,7 +80,7 @@ export function InstallAppButton({
   if (installed) {
     return (
       <p className={`text-sm text-slate-400 ${className}`}>
-        Web-App im eigenständigen Fenster
+        {tr("Web-App im eigenständigen Fenster")}
       </p>
     );
   }
@@ -90,7 +94,7 @@ export function InstallAppButton({
         onClick={handleInstall}
         className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 touch-target"
       >
-        {deferred ? "Web-App installieren" : "Hinweise zur Web-App"}
+        {deferred ? tr("Web-App installieren") : tr("Hinweise zur Web-App")}
       </button>
       <a
         href={downloadUrl}
@@ -98,9 +102,9 @@ export function InstallAppButton({
         rel="noopener noreferrer"
         className="rounded-lg border border-slate-600 px-4 py-2.5 text-center text-sm text-slate-200 hover:bg-slate-800"
       >
-        Projektversionen
+        {tr("Projektversionen")}
       </a>
-      {hint && <p className="w-full text-xs text-slate-400">{hint}</p>}
+      {hint && <p className="w-full text-xs text-slate-400">{tr(hint)}</p>}
     </div>
   );
 }

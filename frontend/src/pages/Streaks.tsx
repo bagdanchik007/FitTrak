@@ -34,33 +34,33 @@ function Summary() {
       <h1>{tr("Trainingsserie")}</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
-          label="Aktuelle Serie (Tage)"
+          label={tr("Aktuelle Serie (Tage)")}
           value={String(s.current_streak_days)}
         />
         <StatCard
-          label="Längste Serie (Tage)"
+          label={tr("Längste Serie (Tage)")}
           value={String(s.longest_streak_days)}
         />
         <StatCard
-          label="Trainingstage insgesamt"
+          label={tr("Trainingstage insgesamt")}
           value={String(s.total_workout_days)}
         />
         <StatCard
-          label="Anteil der Trainingstage"
+          label={tr("Anteil der Trainingstage")}
           value={Math.round(Number(c.score) * 100) + " %"}
           hint="Letzte 28 Tage"
         />
       </div>
       <section className="panel">
-        <h2>Trainingspause</h2>
+        <h2>{tr("Trainingspause")}</h2>
         {r.last_workout_date ? (
           <p>
-            Letztes Training am {displayDate(r.last_workout_date)} · vergangene
-            Tage {r.rest_days}. Das ist eine zeitliche Orientierung für deine
-            Erholung.
+            {tr("Letztes Training am")} {displayDate(r.last_workout_date)}{" "}
+            {tr("· vergangene Tage")} {r.rest_days}
+            {tr(". Das ist eine zeitliche Orientierung für deine Erholung.")}
           </p>
         ) : (
-          <p>Noch kein Training erfasst.</p>
+          <p>{tr("Noch kein Training erfasst.")}</p>
         )}
       </section>
     </div>

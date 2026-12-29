@@ -99,17 +99,17 @@ function Session() {
           <div className="row">
             <strong className="text-3xl">{formatMmss(seconds)}</strong>
             <span role="status" className="text-brand-500">
-              {ended ? "Training beendet" : status}
+              {ended ? tr("Training beendet") : tr(status)}
             </span>
           </div>
           {state.data[1].active && (
             <p className="muted">
-              Du bist einer laufenden Sitzung beigetreten.
+              {tr("Du bist einer laufenden Sitzung beigetreten.")}
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{tr(error)}</p>}
           <p aria-live="polite">
-            Sätze in der Sitzung · {session?.set_count ?? 0}{" "}
+            {tr("Sätze in der Sitzung ·")} {session?.set_count ?? 0}{" "}
             {session?.exercise_name && " · " + session.exercise_name}
           </p>
           {!ended && (
@@ -121,7 +121,7 @@ function Session() {
                   maxLength={120}
                   value={exercise}
                   onChange={(e) => choose(e.target.value)}
-                  placeholder="Übung suchen oder eingeben"
+                  placeholder={tr("Übung suchen oder eingeben")}
                 />
               </label>
               <datalist id="exercises">
@@ -135,27 +135,26 @@ function Session() {
                   disabled={!exercise.trim()}
                   onClick={() => send("set_logged")}
                 >
-                  Satz zählen
+                  {tr("Satz zählen")}
                 </button>
                 <button
                   className="secondary"
                   disabled={!exercise.trim()}
                   onClick={() => send("exercise_changed")}
                 >
-                  Übung wechseln
+                  {tr("Übung wechseln")}
                 </button>
                 <button className="secondary" onClick={() => send("ended")}>
-                  Training beenden
+                  {tr("Training beenden")}
                 </button>
               </div>
             </fieldset>
           )}
-          <h2>Auf diesem Gerät bestätigt</h2>
+          <h2>{tr("Auf diesem Gerät bestätigt")}</h2>
           <p className="muted">
-            Nur die hier gezählten Sätze werden ins Formular übernommen. Ergänze
-            dort Wiederholungen, Gewicht und gegebenenfalls die Übung. Erst beim
-            Speichern entsteht ein Training. Beim Verlassen geht der Entwurf
-            verloren.
+            {tr(
+              "Nur die hier gezählten Sätze werden ins Formular übernommen. Ergänze dort Wiederholungen, Gewicht und gegebenenfalls die Übung. Erst beim Speichern entsteht ein Training. Beim Verlassen geht der Entwurf verloren.",
+            )}
           </p>
           {logged.length ? (
             <>
@@ -172,11 +171,11 @@ function Session() {
                   plan: { name: "Live-Training", items },
                 }}
               >
-                Sätze ins Protokoll übernehmen
+                {tr("Sätze ins Protokoll übernehmen")}
               </Link>
             </>
           ) : (
-            <p>Noch keine Sätze gezählt.</p>
+            <p>{tr("Noch keine Sätze gezählt.")}</p>
           )}
         </section>
       )}

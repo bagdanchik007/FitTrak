@@ -59,9 +59,11 @@ function Meter({
   value: number;
   goal?: number | null;
 }) {
+  const { t: tr } = useLanguage();
+
   return (
     <div>
-      <span className="muted">{label}</span>
+      <span className="muted">{tr(label)}</span>
       <strong className="text-xl">{num(value)}</strong>
       {goal ? (
         <>
@@ -72,7 +74,7 @@ function Meter({
             · {Math.round((value / goal) * 100)} %
           </span>
           <progress
-            aria-label={label}
+            aria-label={tr(label)}
             value={Math.min(value, goal)}
             max={goal}
           />
@@ -98,20 +100,20 @@ export function Daily({ steps = false }) {
         <div className="flex items-center gap-1">
           <button
             className="secondary"
-            aria-label="Vorheriger Tag"
+            aria-label={tr("Vorheriger Tag")}
             onClick={() => shift(-1)}
           >
             <ChevronLeft size={16} />
           </button>
           <input
-            aria-label="Tag"
+            aria-label={tr("Tag")}
             type="date"
             value={day}
             onChange={(e) => e.target.value && setDay(e.target.value)}
           />
           <button
             className="secondary"
-            aria-label="Nächster Tag"
+            aria-label={tr("Nächster Tag")}
             onClick={() => shift(1)}
           >
             <ChevronRight size={16} />
@@ -123,7 +125,7 @@ export function Daily({ steps = false }) {
   );
 }
 function Entries({ day, steps }: { day: string; steps: boolean }) {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const url = "/daily/" + day;
   const [data, set] = useState<Report>();
@@ -171,16 +173,16 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
   }
   if (!data)
     return error ? (
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
     ) : (
-      <p role="status">Tagesdaten werden geladen …</p>
+      <p role="status">{tr("Tagesdaten werden geladen …")}</p>
     );
   const { profile: p, estimate, log, meals, totals, distance } = data;
   function macros(goals = false) {
     return keys.map((k) => (
       <label key={k}>
-        {labels[k]}
-        {goals && k === "kcal" ? " · optional" : ""}
+        {tr(labels[k])}
+        {goals && k === "kcal" ? " " + tr("· optional") + "" : ""}
         <input
           type="number"
           name={k}
@@ -195,9 +197,9 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
   }
   return (
     <>
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
       <p className="empty:hidden text-brand-700" role="status">
-        {busy ? "Wird gespeichert …" : notice}
+        {busy ? tr("Wird gespeichert …") : tr(notice)}
       </p>
       {steps ? (
         <section className="panel">
@@ -205,7 +207,9 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Meter
                 label={
-                  "Schritte · " +
+                  "" +
+                  tr("Schritte ·") +
+                  " " +
                   ({
                     manual: "manuell",
                     health_connect: "Health Connect",
@@ -219,25 +223,25 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               <div>
                 <span className="muted">
                   {log.distance_m == null
-                    ? "Geschätzte Strecke"
-                    : "Übernommene Strecke"}
+                    ? tr("Geschätzte Strecke")
+                    : tr("Übernommene Strecke")}
                 </span>
                 {log.synced_at && (
                   <p>
-                    Synchronisiert am{" "}
-                    {new Date(log.synced_at).toLocaleString("de-DE")}
+                    {tr("Synchronisiert am")}{" "}
+                    {new Date(log.synced_at).toLocaleString(lang)}
                   </p>
                 )}
                 <strong className="text-xl">{num(distance!)} km</strong>
               </div>
             </div>
           ) : (
-            <p>Noch keine Schritte eingetragen.</p>
+            <p>{tr("Noch keine Schritte eingetragen.")}</p>
           )}
           <form className="space-y-4" onSubmit={(e) => save("steps", e)}>
             <div className="fields">
               <label>
-                Schritte am Tag
+                {tr("Schritte am Tag")}
                 <input
                   required
                   type="number"
@@ -248,7 +252,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                 />
               </label>
               <label>
-                Schrittlänge (cm)
+                {tr("Schrittlänge (cm)")}
                 <input
                   required
                   type="number"
@@ -261,11 +265,12 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               </label>
             </div>
             <p className="muted">
-              Manuelle Eingabe ersetzt die Tagessumme. 75 cm sind ein Startwert.
-              Strecke = Schritte × Schrittlänge.
+              {tr(
+                "Manuelle Eingabe ersetzt die Tagessumme. 75 cm sind ein Startwert. Strecke = Schritte × Schrittlänge.",
+              )}
             </p>
             <button disabled={busy} className="action">
-              Schritte speichern
+              {tr("Schritte speichern")}
             </button>
           </form>
         </section>
@@ -276,7 +281,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               {keys.map((k) => (
                 <Meter
                   key={k}
-                  label={labels[k]}
+                  label={tr(labels[k])}
                   value={totals[k]}
                   goal={p?.[k] ?? (k === "kcal" ? estimate : null)}
                 />
@@ -285,13 +290,14 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
             <p className="muted">
               {data.remaining != null &&
                 (data.remaining < 0
-                  ? num(-data.remaining) + " kcal über dem Ziel · "
-                  : num(data.remaining) + " kcal übrig · ")}
+                  ? num(-data.remaining) +
+                    (" " + tr("kcal über dem Ziel ·") + " ")
+                  : num(data.remaining) + (" " + tr("kcal übrig ·") + " "))}
               {p?.kcal
-                ? "Kalorienziel selbst gewählt"
+                ? tr("Kalorienziel selbst gewählt")
                 : p
-                  ? "Kalorienziel geschätzt"
-                  : "Tagesziele unten einrichten"}
+                  ? tr("Kalorienziel geschätzt")
+                  : tr("Tagesziele unten einrichten")}
             </p>
           </section>
           <MealLibrary meals={meals} day={day} saved={set} />
@@ -307,28 +313,28 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
             }}
           />
           <form className="panel" onSubmit={(e) => save("meals", e)}>
-            <h2>Mahlzeit manuell eintragen</h2>
+            <h2>{tr("Mahlzeit manuell eintragen")}</h2>
             <Category optional />
             <label>
-              Bezeichnung
+              {tr("Bezeichnung")}
               <input
                 name="name"
                 required
                 maxLength={120}
                 pattern=".*\S.*"
-                placeholder="z. B. Haferflocken mit Obst"
+                placeholder={tr("z. B. Haferflocken mit Obst")}
               />
             </label>
             <div className="fields">{macros()}</div>
             <button className="action" disabled={busy}>
-              Mahlzeit speichern
+              {tr("Mahlzeit speichern")}
             </button>
           </form>
           <section className="panel">
-            <h2>Ernährungstagebuch</h2>
+            <h2>{tr("Ernährungstagebuch")}</h2>
             {!meals.length && (
               <p className="muted">
-                Für diesen Tag gibt es noch keine Mahlzeiten.
+                {tr("Für diesen Tag gibt es noch keine Mahlzeiten.")}
               </p>
             )}
             {meals.map((m) => (
@@ -340,26 +346,27 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                   className="float-right text-rose-300"
                   disabled={busy}
                   onClick={() => {
-                    if (confirm("Mahlzeit entfernen?")) save("meals/" + m.id);
+                    if (confirm(tr("Mahlzeit entfernen?")))
+                      save("meals/" + m.id);
                   }}
                 >
-                  Entfernen
+                  {tr("Entfernen")}
                 </button>
                 <strong>
                   {m.name} · {num(m.kcal)} kcal
                 </strong>
                 <p className="muted">
-                  {m.meal_type && m.meal_type + " · "}
+                  {m.meal_type && tr(m.meal_type) + " · "}
                   {m.food_id && m.quantity
                     ? num(m.quantity) +
                       " " +
                       m.quantity_unit +
-                      " · Open Food Facts"
-                    : "Manuell"}
+                      (" " + tr("· Open Food Facts") + "")
+                    : tr("Manuell")}
                 </p>
                 <p className="muted">
-                  {num(m.protein)} g Eiweiß · {num(m.carbs)} g Kohlenhydrate ·{" "}
-                  {num(m.fat)} g Fett
+                  {num(m.protein)} {tr("g Eiweiß ·")} {num(m.carbs)}{" "}
+                  {tr("g Kohlenhydrate ·")} {num(m.fat)} {tr("g Fett")}
                 </p>
               </div>
             ))}
@@ -368,17 +375,17 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
       )}
       <details className="panel" open={!p}>
         <summary className="cursor-pointer font-semibold">
-          Profil & Tagesziele für alle Tage
+          {tr("Profil & Tagesziele für alle Tage")}
         </summary>
         <p className="muted">
-          Geschätzter Erhaltungsbedarf für Erwachsene nach Mifflin-St Jeor. Die
-          Aktivität umfasst auch Training und Schritte. Lass das Kalorienziel
-          leer, um die Schätzung zu verwenden.
+          {tr(
+            "Geschätzter Erhaltungsbedarf für Erwachsene nach Mifflin-St Jeor. Die Aktivität umfasst auch Training und Schritte. Lass das Kalorienziel leer, um die Schätzung zu verwenden.",
+          )}
         </p>
         <form className="space-y-4" onSubmit={(e) => save("profile", e)}>
           <div className="fields">
             <label>
-              Gewicht (kg)
+              {tr("Gewicht (kg)")}
               <input
                 required
                 type="number"
@@ -390,7 +397,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               />
             </label>
             <label>
-              Größe (cm)
+              {tr("Größe (cm)")}
               <input
                 required
                 type="number"
@@ -401,7 +408,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               />
             </label>
             <label>
-              Alter (Jahre)
+              {tr("Alter (Jahre)")}
               <input
                 required
                 type="number"
@@ -412,23 +419,23 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               />
             </label>
             <label>
-              Formelvariante
+              {tr("Formelvariante")}
               <select required name="sex" defaultValue={p?.sex ?? ""}>
-                <option value="">Bitte wählen</option>
-                <option value="w">Weiblich</option>
-                <option value="m">Männlich</option>
+                <option value="">{tr("Bitte wählen")}</option>
+                <option value="w">{tr("Weiblich")}</option>
+                <option value="m">{tr("Männlich")}</option>
               </select>
             </label>
             <label>
               {tr("Aktivität")}
               <select name="activity" defaultValue={p?.activity}>
-                <option value="low">Gering</option>
-                <option value="medium">Mittel</option>
-                <option value="high">Hoch</option>
+                <option value="low">{tr("Gering")}</option>
+                <option value="medium">{tr("Mittel")}</option>
+                <option value="high">{tr("Hoch")}</option>
               </select>
             </label>
             <label>
-              Schrittziel
+              {tr("Schrittziel")}
               <input
                 required
                 type="number"
@@ -441,12 +448,14 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
             {macros(true)}
           </div>
           <button className="action" disabled={busy}>
-            Ziele speichern
+            {tr("Ziele speichern")}
           </button>
         </form>
       </details>
       {estimate != null && (
-        <p>Geschätzter Tagesbedarf · {num(estimate)} kcal</p>
+        <p>
+          {tr("Geschätzter Tagesbedarf ·")} {num(estimate)} kcal
+        </p>
       )}
     </>
   );

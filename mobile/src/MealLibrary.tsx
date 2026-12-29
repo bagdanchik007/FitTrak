@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useState } from "react";
 import {
   root,
@@ -17,11 +18,13 @@ type Props = {
   save: (task: () => Promise<unknown>, message?: string) => Promise<boolean>;
 };
 export function MealLibrary(props: Props) {
+  const { t: tr } = useLanguage();
+
   const [open, show] = useState(false);
   return (
     <Card>
       <Button
-        label={"Vorlagen & Favoriten " + (open ? "−" : "+")}
+        label={"" + tr("Vorlagen & Favoriten") + " " + (open ? "−" : "+")}
         press={() => show(!open)}
       />
       {open && <Library {...props} />}
@@ -29,6 +32,8 @@ export function MealLibrary(props: Props) {
   );
 }
 function Library({ day, meals, save }: Props) {
+  const { t: tr } = useLanguage();
+
   const s = useData("meal-templates", (c) => c.api<Template[]>(root));
   const [adding, setAdding] = useState(false);
   const act = s.save,
@@ -66,51 +71,57 @@ function Library({ day, meals, save }: Props) {
       <Feedback s={s} />
       {meals.length ? (
         <>
-          <T>Aus Tagesprotokoll erstellen</T>
-          <Hint>Wähle bis zu 30 Einträge.</Hint>
+          <T>{tr("Aus Tagesprotokoll erstellen")}</T>
+          <Hint>{tr("Wähle bis zu 30 Einträge.")}</Hint>
           {meals.map((m) => (
             <Button
               key={m.id}
               primary={ids.includes(m.id)}
-              label={(ids.includes(m.id) ? "✓ " : "+ ") + portion(m)}
+              label={(ids.includes(m.id) ? "✓ " : "+ ") + portion(m, tr)}
               press={() => select(toggle(ids, m.id))}
             />
           ))}
           <Field
-            label="Vorlagenname"
+            label={tr("Vorlagenname")}
             maxLength={100}
             value={name}
             onChangeText={setName}
           />
-          <Button label="Vorlage speichern" disabled={invalid} press={create} />
+          <Button
+            label={tr("Vorlage speichern")}
+            disabled={invalid}
+            press={create}
+          />
         </>
       ) : (
-        <Hint>Erfasse eine Mahlzeit, um sie als Vorlage zu speichern.</Hint>
+        <Hint>
+          {tr("Erfasse eine Mahlzeit, um sie als Vorlage zu speichern.")}
+        </Hint>
       )}
       {!!s.data?.length && (
-        <Field label="Vorlagen suchen" value={q} onChangeText={setQ} />
+        <Field label={tr("Vorlagen suchen")} value={q} onChangeText={setQ} />
       )}
       {s.data && !rows.length && (
-        <Hint>{q ? "Keine Treffer." : "Noch keine Vorlagen."}</Hint>
+        <Hint>{q ? tr("Keine Treffer.") : tr("Noch keine Vorlagen.")}</Hint>
       )}
       {rows.map((m) => {
         const path = root + "/" + m.id;
         return (
           <Card key={m.id} title={(m.favorite ? "★ " : "") + m.name}>
-            <T>{summary(m)}</T>
+            <T>{summary(m, tr)}</T>
             {m.items.map((item, i) => (
-              <Hint key={i}>{portion(item)}</Hint>
+              <Hint key={i}>{portion(item, tr)}</Hint>
             ))}
             <Button
               primary
               disabled={busy}
-              label={applyLabel(day)}
+              label={tr(applyLabel(day))}
               press={() => apply(path + "/apply/" + day)}
             />
             <Row>
               <Button
                 disabled={busy}
-                label={m.favorite ? "Favorit entfernen" : "Als Favorit"}
+                label={m.favorite ? tr("Favorit entfernen") : tr("Als Favorit")}
                 press={() =>
                   act(
                     () => request(path, "PATCH", { favorite: !m.favorite }),
@@ -120,15 +131,15 @@ function Library({ day, meals, save }: Props) {
               />
               <Button
                 disabled={busy}
-                label="Vorlage löschen"
+                label={tr("Vorlage löschen")}
                 press={() =>
                   Alert.alert(
-                    "Nur die Vorlage löschen?",
-                    "Tagebucheinträge bleiben erhalten.",
+                    tr("Nur die Vorlage löschen?"),
+                    tr("Tagebucheinträge bleiben erhalten."),
                     [
-                      { text: "Abbrechen" },
+                      { text: tr("Abbrechen") },
                       {
-                        text: "Löschen",
+                        text: tr("Löschen"),
                         onPress: () =>
                           void act(
                             () => request(path, "DELETE"),

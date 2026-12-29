@@ -23,9 +23,7 @@ export function Login() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(
-        tr("Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort."),
-      );
+      setError("Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.");
     } finally {
       setLoading(false);
     }
@@ -62,7 +60,7 @@ export function Login() {
           />
         </label>
         {error && (
-          <ErrorBanner message={error} onDismiss={() => setError(null)} />
+          <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
         )}
         <button
           type="submit"

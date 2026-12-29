@@ -193,7 +193,7 @@ export function MuscleOverview({
               )}
               <p className="text-sm">
                 <span className="muted">{tr("Übungen im Zeitraum")}</span>
-                {m.exercises.map(de).join(", ")}
+                {m.exercises.map((v) => tr(de(v))).join(", ")}
               </p>
             </>
           ) : (

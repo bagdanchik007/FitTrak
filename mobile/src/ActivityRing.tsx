@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Text, View } from "react-native";
 import { fmt, palette, styles } from "./ui";
@@ -9,6 +10,8 @@ export function ActivityRing({
   steps?: number;
   goal?: number;
 }) {
+  const { t: tr } = useLanguage();
+
   const [progress] = useState(() => new Animated.Value(0));
   const fraction = steps != null && goal ? Math.min(steps / goal, 1) : 0;
   useEffect(() => {
@@ -82,7 +85,9 @@ export function ActivityRing({
       >
         {steps == null ? "–" : fmt(steps)}
       </Text>
-      <Text style={{ color: palette.muted, fontSize: 12 }}>Schritte</Text>
+      <Text style={{ color: palette.muted, fontSize: 12 }}>
+        {tr("Schritte")}
+      </Text>
     </View>
   );
 }

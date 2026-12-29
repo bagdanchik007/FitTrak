@@ -1,5 +1,6 @@
-import {MealLibrary} from "./MealLibrary";
-import {MealPhoto} from "./MealPhoto";
+import { useLanguage } from "./Language";
+import { MealLibrary } from "./MealLibrary";
+import { MealPhoto } from "./MealPhoto";
 import { Devices, sources } from "./Devices";
 import React, { useState, useRef } from "react";
 import { Alert, Image, Linking, Platform, View } from "react-native";
@@ -81,6 +82,8 @@ type Save = (
   message?: string,
 ) => Promise<boolean>;
 function Day({ steps = false }: { steps?: boolean }) {
+  const { t: tr } = useLanguage();
+
   const [day, set] = useState(today);
   const path = "/daily/" + day;
   const s = useData(path, (c) => c.api<Report>(path));
@@ -92,10 +95,10 @@ function Day({ steps = false }: { steps?: boolean }) {
   return (
     <Page s={s}>
       <Row>
-        <Button label="Vortag" press={() => shift(-1)} />
+        <Button label={tr("Vortag")} press={() => shift(-1)} />
         <T>{date(day)}</T>
         <Button
-          label="Weiter"
+          label={tr("Weiter")}
           disabled={day >= today()}
           press={() => shift(1)}
         />
@@ -124,6 +127,8 @@ function Entries({
   path: string;
   save: Save;
 }) {
+  const { t: tr, lang } = useLanguage();
+
   const api = useApi(),
     p = d.profile;
   const [count, change] = useState(String(d.log?.steps ?? "")),
@@ -139,7 +144,7 @@ function Entries({
   return (
     <>
       {steps ? (
-        <Card title="Schritte & Distanz">
+        <Card title={tr("Schritte & Distanz")}>
           {d.log ? (
             <>
               <Meter
@@ -149,42 +154,44 @@ function Entries({
               />
               <T>
                 {fmt(d.distance!)} km{" "}
-                {d.log.distance_m == null ? "geschätzt" : "übernommen"}
+                {d.log.distance_m == null ? tr("geschätzt") : tr("übernommen")}
               </T>
               {d.activity_kcal != null && (
                 <Hint>
-                  Aktivität · {fmt(d.activity_kcal)} kcal{" "}
-                  {d.log.active_kcal == null ? "geschätzt" : "übernommen"}
+                  {tr("Aktivität ·")} {fmt(d.activity_kcal)} kcal{" "}
+                  {d.log.active_kcal == null
+                    ? tr("geschätzt")
+                    : tr("übernommen")}
                 </Hint>
               )}
               {!!d.log.synced_at && (
                 <Hint>
-                  Synchronisiert am{" "}
-                  {new Date(d.log.synced_at).toLocaleString("de-DE")}
+                  {tr("Synchronisiert am")}{" "}
+                  {new Date(d.log.synced_at).toLocaleString(lang)}
                 </Hint>
               )}
             </>
           ) : (
-            <Hint>Noch keine Schritte eingetragen.</Hint>
+            <Hint>{tr("Noch keine Schritte eingetragen.")}</Hint>
           )}
           <Field
             numeric
-            label="Tagessumme"
+            label={tr("Tagessumme")}
             value={count}
             onChangeText={change}
           />
           <Field
             numeric
-            label="Schrittlänge (cm)"
+            label={tr("Schrittlänge (cm)")}
             value={stride}
             onChangeText={length}
           />
           <Hint>
-            75 cm sind ein Startwert. Speichern ersetzt die Tagessumme.
+            {tr("75 cm sind ein Startwert. Speichern ersetzt die Tagessumme.")}
           </Hint>
           <Button
             primary
-            label="Schritte speichern"
+            label={tr("Schritte speichern")}
             press={() =>
               save(() =>
                 api.api(path + "/steps", "PUT", {
@@ -197,11 +204,11 @@ function Entries({
         </Card>
       ) : (
         <>
-          <Card title="Deine Tageswerte">
+          <Card title={tr("Deine Tageswerte")}>
             {keys.map((k) => (
               <Meter
                 key={k}
-                label={labels[k]}
+                label={tr(labels[k])}
                 value={d.totals[k]}
                 unit={k === "kcal" ? "kcal" : "g"}
                 goal={p?.[k] ?? (k === "kcal" ? d.estimate : null)}
@@ -210,13 +217,13 @@ function Entries({
             {d.remaining != null && (
               <Hint>
                 {fmt(Math.abs(d.remaining))} kcal{" "}
-                {d.remaining < 0 ? "über Ziel" : "übrig"} ·{" "}
-                {p?.kcal ? "eigenes Ziel" : "Ziel geschätzt"}
+                {d.remaining < 0 ? tr("über Ziel") : tr("übrig")} ·{" "}
+                {p?.kcal ? tr("eigenes Ziel") : tr("Ziel geschätzt")}
               </Hint>
             )}
           </Card>
-          <MealLibrary meals={d.meals} day={path.slice(7)} save={save}/>
-          <Card title="Mahlzeit hinzufügen">
+          <MealLibrary meals={d.meals} day={path.slice(7)} save={save} />
+          <Card title={tr("Mahlzeit hinzufügen")}>
             <Choice
               values={["Frühstück", "Mittagessen", "Abendessen", "Snack"]}
               value={category}
@@ -224,31 +231,40 @@ function Entries({
             />
             <Row>
               <Button
-                label="Produktsuche"
+                label={tr("Produktsuche")}
                 primary={!manual}
                 press={() => toggle(false)}
               />
               <Button
-                label="Manuell"
+                label={tr("Manuell")}
                 primary={manual}
                 press={() => toggle(true)}
               />
             </Row>
             {manual ? (
               <>
-                <Field label="Bezeichnung" value={name} onChangeText={set} />
+                <Field
+                  label={tr("Bezeichnung")}
+                  value={name}
+                  onChangeText={set}
+                />
                 {keys.map((k) => (
                   <Field
                     numeric
                     key={k}
-                    label={labels[k] + (k === "kcal" ? " (kcal)" : " (g)")}
+                    label={
+                      tr(labels[k]) +
+                      (k === "kcal"
+                        ? " " + tr("(kcal)") + ""
+                        : " " + tr("(g)") + "")
+                    }
                     value={values[k] ?? ""}
                     onChangeText={(v) => edit({ ...values, [k]: v })}
                   />
                 ))}
                 <Button
                   primary
-                  label="Mahlzeit speichern"
+                  label={tr("Mahlzeit speichern")}
                   disabled={!name.trim()}
                   press={async () => {
                     if (
@@ -272,30 +288,33 @@ function Entries({
               <Search save={save} post={post} category={category} />
             )}
           </Card>
-          <MealPhoto category={category} save={(body)=>save(()=>post(body))}/>
-<Card title="Ernährungstagebuch">
-            {!d.meals.length && <Hint>Noch keine Mahlzeiten.</Hint>}
+          <MealPhoto
+            category={category}
+            save={(body) => save(() => post(body))}
+          />
+          <Card title={tr("Ernährungstagebuch")}>
+            {!d.meals.length && <Hint>{tr("Noch keine Mahlzeiten.")}</Hint>}
             {d.meals.map((m) => (
               <View key={m.id} style={{ gap: 6 }}>
                 <T>
                   {m.name} · {fmt(m.kcal)} kcal
                 </T>
                 <Hint>
-                  {m.meal_type} ·{" "}
+                  {tr(m.meal_type)} ·{" "}
                   {m.quantity
                     ? fmt(m.quantity) +
                       " " +
                       m.quantity_unit +
-                      " · Open Food Facts"
-                    : "Manuell"}
+                      (" " + tr("· Open Food Facts") + "")
+                    : tr("Manuell")}
                 </Hint>
                 <Button
-                  label="Entfernen"
+                  label={tr("Entfernen")}
                   press={() =>
-                    Alert.alert("Mahlzeit entfernen?", m.name, [
-                      { text: "Abbrechen" },
+                    Alert.alert(tr("Mahlzeit entfernen?"), m.name, [
+                      { text: tr("Abbrechen") },
                       {
-                        text: "Entfernen",
+                        text: tr("Entfernen"),
                         style: "destructive",
                         onPress: () => {
                           void save(
@@ -312,7 +331,10 @@ function Entries({
           </Card>
         </>
       )}
-      <Button label="Tagesziele und Profil" press={() => expand(!expanded)} />
+      <Button
+        label={tr("Tagesziele und Profil")}
+        press={() => expand(!expanded)}
+      />
       {expanded && (
         <Targets
           profile={p}
@@ -329,6 +351,8 @@ function Targets({
   profile: Profile | null;
   save: (body: object) => Promise<boolean>;
 }) {
+  const { t: tr } = useLanguage();
+
   const names = {
     weight: "Gewicht (kg)",
     height: "Größe (cm)",
@@ -351,23 +375,23 @@ function Targets({
   const fields = Object.keys(names) as (keyof typeof names)[];
   const val = (k: keyof typeof names) => draft[k] ?? String(p?.[k] ?? "");
   return (
-    <Card title="Tagesziele für alle Tage">
-      <Hint>Profil für die Schätzung des Kalorienbedarfs</Hint>
+    <Card title={tr("Tagesziele für alle Tage")}>
+      <Hint>{tr("Profil für die Schätzung des Kalorienbedarfs")}</Hint>
       <Choice values={["Männlich", "Weiblich"]} value={sex} change={sexSet} />
-      <Hint>Aktivität</Hint>
+      <Hint>{tr("Aktivität")}</Hint>
       <Choice values={levels} value={activity} change={level} />
       {fields.map((k) => (
         <Field
           key={k}
           numeric
-          label={names[k]}
+          label={tr(names[k])}
           value={val(k)}
           onChangeText={(v) => set({ ...draft, [k]: v })}
         />
       ))}
       <Button
         primary
-        label="Ziele speichern"
+        label={tr("Ziele speichern")}
         disabled={
           !sex || !activity || fields.some((k) => k !== "kcal" && !val(k))
         }
@@ -396,6 +420,8 @@ function Search({
   post: (body: object) => Promise<unknown>;
   category: string;
 }) {
+  const { t: tr } = useLanguage();
+
   const c = useApi(),
     s = useAction(),
     focused = useIsFocused();
@@ -429,7 +455,7 @@ function Search({
       {!item ? (
         <>
           <Field
-            label="Name oder Barcode"
+            label={tr("Name oder Barcode")}
             value={q}
             onChangeText={(v) => {
               type(v);
@@ -438,7 +464,7 @@ function Search({
           />
           <Row>
             <Button
-              label="Suchen"
+              label={tr("Suchen")}
               primary
               disabled={q.trim().length < 2 || s.busy}
               press={() =>
@@ -449,7 +475,9 @@ function Search({
             />
             {Platform.OS !== "web" && (
               <Button
-                label={scanning ? "Scanner schließen" : "Barcode scannen"}
+                label={
+                  scanning ? tr("Scanner schließen") : tr("Barcode scannen")
+                }
                 disabled={s.busy}
                 press={() =>
                   s.run(async () => {
@@ -481,7 +509,7 @@ function Search({
               }}
             />
           )}
-          {hits?.length === 0 && <Hint>Keine Produkte gefunden.</Hint>}
+          {hits?.length === 0 && <Hint>{tr("Keine Produkte gefunden.")}</Hint>}
           {hits?.map((p) => (
             <Button
               key={p.barcode}
@@ -513,18 +541,18 @@ function Search({
             />
           )}
           {item.warning ? (
-            <Hint>{item.warning}</Hint>
+            <Hint>{tr(item.warning)}</Hint>
           ) : (
             <>
               <Field
                 numeric
-                label={"Menge (" + item.unit + ")"}
+                label={tr("Menge (") + item.unit + ")"}
                 value={qty}
                 onChangeText={amount}
               />
               {keys.map((k) => (
                 <T key={k}>
-                  {labels[k]} ·{" "}
+                  {tr(labels[k])} ·{" "}
                   {n > 0 && item[k] != null
                     ? fmt(
                         Math.round(
@@ -538,14 +566,14 @@ function Search({
               ))}
               {item.confirm_unit && (
                 <Button
-                  label="Auf der Packung je 100 ml bestätigt"
+                  label={tr("Auf der Packung je 100 ml bestätigt")}
                   primary={confirm}
                   press={() => check(!confirm)}
                 />
               )}
               <Button
                 primary
-                label="Portion übernehmen"
+                label={tr("Portion übernehmen")}
                 disabled={
                   !(n > 0 && n <= 10000) || (item.confirm_unit && !confirm)
                 }
@@ -570,12 +598,12 @@ function Search({
               />
             </>
           )}
-          <Button label="Zur Suche" press={() => pick(undefined)} />
+          <Button label={tr("Zur Suche")} press={() => pick(undefined)} />
         </>
       )}
-      <Hint>Daten von Open Food Facts · ODbL · Bilder CC BY-SA</Hint>
+      <Hint>{tr("Daten von Open Food Facts · ODbL · Bilder CC BY-SA")}</Hint>
       <Button
-        label="Quelle und Lizenz"
+        label={tr("Quelle und Lizenz")}
         press={() =>
           Linking.openURL("https://world.openfoodfacts.org/terms-of-use")
         }

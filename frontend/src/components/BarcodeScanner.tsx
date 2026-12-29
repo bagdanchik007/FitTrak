@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
 
@@ -20,6 +21,8 @@ export function BarcodeScanner({
   close: () => void;
   found: (code: string) => void;
 }) {
+  const { t: tr } = useLanguage();
+
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const running = useRef(0);
@@ -167,11 +170,11 @@ export function BarcodeScanner({
       className="m-auto max-h-[92dvh] w-[94vw] max-w-lg overflow-auto rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 backdrop:bg-black/80"
     >
       <div className="row">
-        <h2 id="scan-title">Barcode scannen</h2>
+        <h2 id="scan-title">{tr("Barcode scannen")}</h2>
         <button
           className="secondary"
           type="button"
-          aria-label="Scanner schließen"
+          aria-label={tr("Scanner schließen")}
           onClick={close}
         >
           <X size={20} />
@@ -197,18 +200,18 @@ export function BarcodeScanner({
         />
       </div>
       <p role="status" className="my-3 text-sm">
-        {status}
+        {tr(status)}
       </p>
       {error && (
         <p role="alert" className="mb-3 text-sm text-amber-200">
-          {error}
+          {tr(error)}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         {available && error && (
           <button type="button" className="action" onClick={start}>
             <Camera size={18} />
-            Kamera starten
+            {tr("Kamera starten")}
           </button>
         )}
         <button
@@ -223,7 +226,7 @@ export function BarcodeScanner({
           }}
         >
           <ImagePlus size={18} />
-          Foto auswählen
+          {tr("Foto auswählen")}
         </button>
         <input
           hidden
@@ -237,12 +240,13 @@ export function BarcodeScanner({
           }}
         />
         <button type="button" className="secondary" onClick={close}>
-          Nummer eingeben
+          {tr("Nummer eingeben")}
         </button>
       </div>
       <p className="muted mt-3">
-        Das Bild bleibt auf deinem Gerät. Nur die erkannte Nummer geht an die
-        Produktsuche.
+        {tr(
+          "Das Bild bleibt auf deinem Gerät. Nur die erkannte Nummer geht an die Produktsuche.",
+        )}
       </p>
     </dialog>
   );

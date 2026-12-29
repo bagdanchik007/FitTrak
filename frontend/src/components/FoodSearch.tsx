@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useEffect, useRef, useState } from "react";
 import { Barcode, Search, ShoppingBasket, ScanBarcode } from "lucide-react";
 import { BarcodeScanner } from "./BarcodeScanner";
@@ -33,15 +34,17 @@ function amount(p: Product, key: Key, quantity?: number) {
   return displayNutrient(p[key], key === "kcal", quantity);
 }
 export function Category({ optional = false }: { optional?: boolean }) {
+  const { t: tr } = useLanguage();
+
   return (
     <label>
-      Mahlzeit
+      {tr("Mahlzeit")}
       <select name="meal_type" required={!optional} defaultValue="">
         {optional ? (
-          <option value="">Ohne Kategorie</option>
+          <option value="">{tr("Ohne Kategorie")}</option>
         ) : (
           <option value="" disabled>
-            Bitte wählen
+            {tr("Bitte wählen")}
           </option>
         )}
         {["Frühstück", "Mittagessen", "Abendessen", "Snack"].map((x) => (
@@ -77,6 +80,8 @@ export function FoodSearch({
   wait: (b: boolean) => void;
   saved: (r: Report) => void;
 }) {
+  const { t: tr } = useLanguage();
+
   const [barcode, mode] = useState(false);
   const [scanning, scan] = useState(false);
   const [query, type] = useState("");
@@ -122,7 +127,7 @@ export function FoodSearch({
   const qty = Number(quantity);
   return (
     <section className="panel">
-      <h2 ref={heading}>Lebensmittel suchen</h2>
+      <h2 ref={heading}>{tr("Lebensmittel suchen")}</h2>
       {scanning && (
         <BarcodeScanner
           close={() => scan(false)}
@@ -176,7 +181,7 @@ export function FoodSearch({
                   }}
                 >
                   {b ? <Barcode size={17} /> : <Search size={17} />}
-                  {b ? "Barcode" : "Produktname"}
+                  {b ? tr("Barcode") : tr("Produktname")}
                 </button>
               ))}
             </div>
@@ -191,17 +196,19 @@ export function FoodSearch({
               }}
             >
               <ScanBarcode size={20} />
-              Barcode scannen
+              {tr("Barcode scannen")}
             </button>
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex-1 basis-52">
-                {barcode ? "Barcode (EAN)" : "Name oder Marke"}
+                {barcode ? tr("Barcode (EAN)") : tr("Name oder Marke")}
                 <input
                   type="search"
                   inputMode={barcode ? "numeric" : "search"}
                   maxLength={barcode ? 14 : 100}
                   placeholder={
-                    barcode ? "Ziffern der Verpackung" : "z. B. Haferflocken"
+                    barcode
+                      ? tr("Ziffern der Verpackung")
+                      : tr("z. B. Haferflocken")
                   }
                   value={query}
                   onChange={(e) => {
@@ -211,20 +218,20 @@ export function FoodSearch({
                   required
                 />
               </label>
-              <button className="action">Suchen</button>
+              <button className="action">{tr("Suchen")}</button>
             </div>
           </fieldset>
         </form>
       )}
       <p className="muted text-xs">
-        Daten von{" "}
+        {tr("Daten von")}{" "}
         <a
           className="underline"
           href="https://world.openfoodfacts.org/"
           target="_blank"
           rel="noreferrer"
         >
-          Open Food Facts
+          {tr("Open Food Facts")}
         </a>{" "}
         ·{" "}
         <a
@@ -238,24 +245,27 @@ export function FoodSearch({
           className="underline"
           href="https://world.openfoodfacts.org/terms-of-use"
         >
-          Bilder CC BY-SA
+          {tr("Bilder CC BY-SA")}
         </a>
-        . Angaben mit der Verpackung abgleichen. „k. A.“ bedeutet fehlende
-        Angabe.
+        {tr(
+          ". Angaben mit der Verpackung abgleichen. „k. A.“ bedeutet fehlende Angabe.",
+        )}
       </p>
       {error && (
         <p role="alert" className="text-rose-300">
-          {error}
+          {tr(error)}
         </p>
       )}
       <p className="empty:hidden text-brand-500" role="status">
-        {loading ? "Produktdaten werden geladen …" : notice}
+        {loading ? tr("Produktdaten werden geladen …") : tr(notice)}
       </p>
       {!food &&
         results &&
         (!results.length ? (
           <p>
-            Keine Treffer. Versuche eine andere Schreibweise oder den Barcode.
+            {tr(
+              "Keine Treffer. Versuche eine andere Schreibweise oder den Barcode.",
+            )}
           </p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
@@ -270,12 +280,18 @@ export function FoodSearch({
                 <Photo p={p} />
                 <span className="min-w-0 text-sm">
                   <strong>{p.name}</strong>
-                  <span className="muted">{p.brand || "Marke unbekannt"}</span>
+                  <span className="muted">
+                    {p.brand || tr("Marke unbekannt")}
+                  </span>
                   <span className="block text-brand-500">
                     {amount(p, "kcal")} ·{" "}
                     {p.unit
-                      ? "je 100 " + p.unit + (p.confirm_unit ? "?" : "")
-                      : "Basis unklar"}
+                      ? "" +
+                        tr("je 100") +
+                        " " +
+                        p.unit +
+                        (p.confirm_unit ? "?" : "")
+                      : tr("Basis unklar")}
                   </span>
                   <span className="block text-xs leading-5 text-slate-300">
                     {keys
@@ -340,7 +356,7 @@ export function FoodSearch({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Produktseite · {food.barcode}
+                  {tr("Produktseite ·")} {food.barcode}
                 </a>
               </div>
             </div>
@@ -353,17 +369,18 @@ export function FoodSearch({
                 fail("");
               }}
             >
-              Zurück zur Suche
+              {tr("Zurück zur Suche")}
             </button>
           </div>
           {food.warning ? (
             <p role="alert" className="text-amber-300">
-              {food.warning}
+              {tr(food.warning)}
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <label>
-                Menge ({food.unit})
+                {tr("Menge (")}
+                {food.unit})
                 <input
                   type="number"
                   step="0.01"
@@ -386,22 +403,23 @@ export function FoodSearch({
                 name="confirmed"
                 required
               />
-              Die Datenquelle nennt Gramm bei einer Flüssigkeit. Ich habe auf
-              der Packung geprüft, dass diese Werte für 100 ml gelten.
+              {tr(
+                "Die Datenquelle nennt Gramm bei einer Flüssigkeit. Ich habe auf der Packung geprüft, dass diese Werte für 100 ml gelten.",
+              )}
             </label>
           )}
           <div className="text-sm" aria-live="polite">
             <div className="grid grid-cols-3 gap-1 pb-2 text-right text-slate-400">
-              <span className="text-left">Nährwert</span>
+              <span className="text-left">{tr("Nährwert")}</span>
               <span>
                 {food.unit
                   ? "100 " + food.unit + (food.confirm_unit ? "?" : "")
-                  : "Basis unklar"}
+                  : tr("Basis unklar")}
               </span>
               <span>
                 {qty > 0 && food.unit && !food.warning
                   ? fmt(qty) + " " + food.unit
-                  : "Portion"}
+                  : tr("Portion")}
               </span>
             </div>
             {keys.map((k) => (
@@ -409,7 +427,7 @@ export function FoodSearch({
                 key={k}
                 className="grid grid-cols-3 gap-1 border-t border-slate-800 py-2 text-right"
               >
-                <span className="text-left">{labels[k]}</span>
+                <span className="text-left">{tr(labels[k])}</span>
                 <span>{amount(food, k)}</span>
                 <strong className="text-brand-500">
                   {food.warning ? "–" : amount(food, k, qty)}
@@ -419,7 +437,9 @@ export function FoodSearch({
           </div>
           {!food.warning && (
             <button className="action w-full" disabled={busy}>
-              {busy ? "Wird gespeichert …" : "Portion ins Tagebuch übernehmen"}
+              {busy
+                ? tr("Wird gespeichert …")
+                : tr("Portion ins Tagebuch übernehmen")}
             </button>
           )}
         </form>

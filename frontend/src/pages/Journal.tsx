@@ -61,7 +61,7 @@ function Diary() {
       <div className="row">
         <h1>{tr("Tagebuch")}</h1>
         <button className="action" onClick={() => select({ id: "" })}>
-          + Neuer Eintrag
+          {tr("+ Neuer Eintrag")}
         </button>
       </div>
       <Feedback state={s} />
@@ -77,7 +77,7 @@ function Diary() {
             />
           </label>
           <label>
-            Wie war dein Training?
+            {tr("Wie war dein Training?")}
             <textarea
               className="field"
               name="body"
@@ -87,12 +87,12 @@ function Diary() {
             />
           </label>
           <label>
-            Stimmung
+            {tr("Stimmung")}
             <input name="mood" maxLength={40} defaultValue={edit.mood ?? ""} />
           </label>
           <div className="row">
             <button className="action" disabled={s.saving}>
-              Eintrag speichern
+              {tr("Eintrag speichern")}
             </button>
             <button
               type="button"
@@ -106,17 +106,20 @@ function Diary() {
       )}
       {s.data && (
         <details className="panel">
-          <summary>Stimmungen · {s.data[1].count} Einträge</summary>
+          <summary>
+            {tr("Stimmungen ·")} {s.data[1].count} {tr("Einträge")}
+          </summary>
           <p>
             {Object.entries(s.data[2].counts)
               .sort((a, b) => b[1] - a[1])
               .map(([a, b]) => a + " (" + b + ")")
-              .join(" · ") || "Keine Angaben"}
+              .join(" · ") || tr("Keine Angaben")}
           </p>
           <p className="muted">
-            Nach Stichworten geschätzt · {s.data[3].positive} positiv ·{" "}
-            {s.data[3].neutral} neutral oder unbekannt · {s.data[3].negative}{" "}
-            negativ
+            {tr("Nach Stichworten geschätzt ·")} {s.data[3].positive}{" "}
+            {tr("positiv ·")} {s.data[3].neutral}{" "}
+            {tr("neutral oder unbekannt ·")} {s.data[3].negative}{" "}
+            {tr("negativ")}
           </p>
         </details>
       )}
@@ -129,17 +132,17 @@ function Diary() {
         }}
       >
         <label className="flex-1">
-          Titel, Text oder Stimmung
+          {tr("Titel, Text oder Stimmung")}
           <input type="search" name="q" />
         </label>
-        <button className="secondary">Suchen</button>
+        <button className="secondary">{tr("Suchen")}</button>
       </form>
-      {entries && !entries.length && <p>Keine passenden Einträge.</p>}
+      {entries && !entries.length && <p>{tr("Keine passenden Einträge.")}</p>}
       {entries?.slice(0, 10).map((item) => (
         <article key={item.id} className="panel">
           <span className="muted">
             {item.created_at && displayDate(item.created_at)} ·{" "}
-            {item.mood || "Ohne Stimmung"}
+            {item.mood || tr("Ohne Stimmung")}
           </span>
           <h2>{item.title}</h2>
           <p className="whitespace-pre-wrap">{item.body}</p>
@@ -151,13 +154,13 @@ function Diary() {
                 window.scrollTo(0, 0);
               }}
             >
-              Bearbeiten
+              {tr("Bearbeiten")}
             </button>
             <button
               className="danger"
               disabled={s.saving}
               onClick={() => {
-                if (confirm("Eintrag entfernen?")) {
+                if (confirm(tr("Eintrag entfernen?"))) {
                   select(undefined);
                   s.act(
                     () => send("/journal/" + item.id, "DELETE"),

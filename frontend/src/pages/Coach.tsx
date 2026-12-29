@@ -48,7 +48,7 @@ function CopyText({ text }: { text: string }) {
 export function Coach() {
   const { t: tr } = useLanguage();
 
-  useDocumentTitle("FitTrack · KI-Coach");
+  useDocumentTitle(tr("FitTrack · KI-Coach"));
   const [session] = useState(
     () =>
       new ChatSession(
@@ -77,13 +77,16 @@ export function Coach() {
   const full = messages.length >= 200;
   return (
     <>
-      <section className={"coach " + (light ? "day" : "")} aria-label="KI-Chat">
+      <section
+        className={"coach " + (light ? "day" : "")}
+        aria-label={tr("KI-Chat")}
+      >
         <header>
           <h1>
-            <Sparkles size={20} /> FitTrack Coach
+            <Sparkles size={20} /> {tr("FitTrack Coach")}
           </h1>
           <button
-            aria-label="Farbschema wechseln"
+            aria-label={tr("Farbschema wechseln")}
             onClick={() => toggle(!light)}
           >
             {light ? <Moon /> : <Sun />}
@@ -200,7 +203,7 @@ export function Coach() {
         <footer>
           {s.error && (
             <p role="alert">
-              {s.error}{" "}
+              {tr(s.error)}{" "}
               <button
                 disabled={s.busy}
                 onClick={() =>
@@ -213,10 +216,12 @@ export function Coach() {
           )}
           {!s.provider && !s.busy && !s.error && (
             <p role="status">
-              Der Chat ist derzeit nicht verfügbar. Versuche es später erneut.
+              {tr(
+                "Der Chat ist derzeit nicht verfügbar. Versuche es später erneut.",
+              )}
             </p>
           )}
-          {full && <p>Chat voll. Bitte einen neuen Chat starten.</p>}
+          {full && <p>{tr("Chat voll. Bitte einen neuen Chat starten.")}</p>}
           <label>
             <input
               type="checkbox"
@@ -262,7 +267,7 @@ export function Coach() {
             </button>
           </form>
           <small>
-            {s.provider || "KI"}{" "}
+            {s.provider || tr("KI")}{" "}
             {tr(
               "erhält die Nachricht und den jüngsten Verlauf, auch zuvor geteilte Angaben. Keine Diagnosen.",
             )}
@@ -273,7 +278,7 @@ export function Coach() {
       </section>
       <details className="my-4">
         <summary className="cursor-pointer py-3">
-          Tageswerte und Trainingsvorschlag
+          {tr("Tageswerte und Trainingsvorschlag")}
         </summary>
         <TrainingTools />
       </details>

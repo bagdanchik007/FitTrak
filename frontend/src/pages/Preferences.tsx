@@ -1,3 +1,4 @@
+import { codes, languages, validLanguage } from "../api/languages";
 import { useLanguage } from "../components/Language";
 import { Account } from "../components/Account";
 import { Link } from "react-router-dom";
@@ -19,7 +20,7 @@ import {
 } from "../lib/softDeleteCopy";
 
 export function Preferences() {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang, change } = useLanguage();
 
   useDocumentTitle(tr("Einstellungen"));
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export function Preferences() {
   const [saving, setSaving] = useState(false);
   const [loaded, ready] = useState(false);
   const [unit, setUnit] = useState("kg");
-  const [language, setLanguage] = useState("en");
+
   const [weeklyGoal, setWeeklyGoal] = useState(3);
   const [reminders, setReminders] = useState(false);
   const [currentPw, setCurrentPw] = useState("");
@@ -44,7 +45,7 @@ export function Preferences() {
       .then((p) => {
         ready(true);
         setUnit(String(p.weight_unit ?? "kg"));
-        setLanguage(String(p.language ?? "en"));
+
         setWeeklyGoal(Number(p.weekly_goal_workouts ?? 3));
         setReminders(Boolean(p.email_reminders));
       })
@@ -69,7 +70,7 @@ export function Preferences() {
     try {
       await updatePreferences({
         weight_unit: unit,
-        language,
+
         weekly_goal_workouts: weeklyGoal,
         email_reminders: reminders,
       });
@@ -83,7 +84,7 @@ export function Preferences() {
   }
 
   async function onReset() {
-    if (!confirm("Einstellungen zurücksetzen?")) return;
+    if (!confirm(tr("Einstellungen zurücksetzen?"))) return;
     setError(null);
     setSaving(true);
     notify("");
@@ -119,7 +120,8 @@ export function Preferences() {
   }
 
   async function onSoftDelete() {
-    if (!window.confirm(`${softDeleteWarning()}\n\nFortfahren?`)) return;
+    if (!window.confirm(`${tr(softDeleteWarning())}\n\n${tr("Fortfahren?")}`))
+      return;
     setError(null);
     try {
       await softDeleteAccount();
@@ -137,30 +139,31 @@ export function Preferences() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{tr("Profil & Einstellungen")}</h1>
       {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+        <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
       )}
 
       <Account />
       <Link to="/nutrition" className="block text-brand-700">
-        Körperdaten & Tagesziele bearbeiten →
+        {tr("Körperdaten & Tagesziele bearbeiten →")}
       </Link>
-      <p role="status">{status}</p>
+      <p role="status">{tr(status)}</p>
       {!loaded ? (
-        <p role="status">Einstellungen werden geladen …</p>
+        <p role="status">{tr("Einstellungen werden geladen …")}</p>
       ) : (
         <form
           onSubmit={onSave}
           className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
         >
           <h2 className="text-sm font-medium text-slate-300">
-            Trainingseinstellungen
+            {tr("Trainingseinstellungen")}
           </h2>
           <p className="muted">
-            Sprache und Einheit sind gespeicherte Präferenzen. Diese Oberfläche
-            verwendet Deutsch und Kilogramm.
+            {tr(
+              "Sprache und Einheit sind gespeicherte Präferenzen. Diese Oberfläche verwendet Deutsch und Kilogramm.",
+            )}
           </p>
           <label className="block text-sm">
-            <span className="text-slate-400">Gewichtseinheit</span>
+            <span className="text-slate-400">{tr("Gewichtseinheit")}</span>
             <select
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
               value={unit}
@@ -174,17 +177,20 @@ export function Preferences() {
             <span className="text-slate-400">{tr("Sprache")}</span>
             <select
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
+              value={lang}
+              onChange={(e) => change(validLanguage(e.target.value))}
             >
-              <option value="en">Englisch</option>
-              <option value="de">Deutsch</option>
-              <option value="uk">Українська</option>
-              <option value="pl">Polski</option>
+              {codes.map((c) => (
+                <option key={c} value={c} lang={c}>
+                  {languages[c]}
+                </option>
+              ))}
             </select>
           </label>
           <label className="block text-sm">
-            <span className="text-slate-400">Trainingsziel pro Woche</span>
+            <span className="text-slate-400">
+              {tr("Trainingsziel pro Woche")}
+            </span>
             <input
               type="number"
               min={1}
@@ -200,7 +206,7 @@ export function Preferences() {
               checked={reminders}
               onChange={(e) => setReminders(e.target.checked)}
             />
-            Erinnerungen per E-Mail (Wunsch speichern)
+            {tr("Erinnerungen per E-Mail (Wunsch speichern)")}
           </label>
           <div className="flex flex-wrap gap-2">
             <button
@@ -208,7 +214,7 @@ export function Preferences() {
               disabled={saving}
               className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
             >
-              {saving ? "Speichern …" : "Einstellungen speichern"}
+              {saving ? tr("Speichern …") : tr("Einstellungen speichern")}
             </button>
             <button
               type="button"
@@ -216,7 +222,7 @@ export function Preferences() {
               disabled={saving}
               className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
             >
-              Zurücksetzen
+              {tr("Zurücksetzen")}
             </button>
           </div>
         </form>
@@ -226,13 +232,15 @@ export function Preferences() {
         onSubmit={onChangePassword}
         className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
       >
-        <h2 className="text-sm font-medium text-slate-300">Passwort ändern</h2>
-        {pwMsg && <p className="text-sm text-brand-700">{pwMsg}</p>}
+        <h2 className="text-sm font-medium text-slate-300">
+          {tr("Passwort ändern")}
+        </h2>
+        {pwMsg && <p className="text-sm text-brand-700">{tr(pwMsg)}</p>}
         <input
           type="password"
           required
           minLength={8}
-          placeholder="Aktuelles Passwort"
+          placeholder={tr("Aktuelles Passwort")}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
           value={currentPw}
           onChange={(e) => setCurrentPw(e.target.value)}
@@ -241,7 +249,7 @@ export function Preferences() {
           type="password"
           required
           minLength={8}
-          placeholder="Neues Passwort"
+          placeholder={tr("Neues Passwort")}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
           value={newPw}
           onChange={(e) => setNewPw(e.target.value)}
@@ -250,37 +258,43 @@ export function Preferences() {
           type="submit"
           className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium hover:bg-brand-700"
         >
-          Passwort aktualisieren
+          {tr("Passwort aktualisieren")}
         </button>
       </form>
 
       <section className="panel">
-        <h2>Fitnessuhren & Sensoren</h2>
+        <h2>{tr("Fitnessuhren & Sensoren")}</h2>
         <p>
           {!insights
-            ? "Status nicht verfügbar"
+            ? tr("Status nicht verfügbar")
             : insights.wearable.connected
-              ? "Verbunden mit " + insights.wearable.provider
+              ? "" + tr("Verbunden mit") + " " + insights.wearable.provider
               : insights.wearable.provider
-                ? "Letzte Datenquelle · " +
+                ? "" +
+                  tr("Letzte Datenquelle ·") +
+                  " " +
                   insights.wearable.provider +
-                  " · Berechtigungen am Handy prüfen."
-                : "Noch kein Plattformimport. Unter Schritte auf dem Handy einrichten."}
+                  (" " + tr("· Berechtigungen am Handy prüfen.") + "")
+                : tr(
+                    "Noch kein Plattformimport. Unter Schritte auf dem Handy einrichten.",
+                  )}
         </p>
         <Link to="/steps" className="block text-brand-700">
-          Schritte manuell erfassen →
+          {tr("Schritte manuell erfassen →")}
         </Link>
       </section>
 
       <section className="rounded-xl border border-red-900/40 bg-red-950/20 p-4 text-sm">
-        <p className="font-medium text-red-300">{softDeleteConfirmLabel()}</p>
-        <p className="mt-1 text-slate-400">{softDeleteWarning()}</p>
+        <p className="font-medium text-red-300">
+          {tr(softDeleteConfirmLabel())}
+        </p>
+        <p className="mt-1 text-slate-400">{tr(softDeleteWarning())}</p>
         <button
           type="button"
           onClick={onSoftDelete}
           className="mt-3 rounded-lg border border-red-800 px-3 py-1.5 text-sm text-red-300 hover:bg-red-950"
         >
-          {softDeleteConfirmLabel()}
+          {tr(softDeleteConfirmLabel())}
         </button>
       </section>
     </div>

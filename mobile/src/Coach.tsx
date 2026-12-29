@@ -122,7 +122,7 @@ export function Coach() {
         backgroundColor: card,
       }}
     >
-      <Text style={{ color: accent, fontWeight: "600" }}>{label}</Text>
+      <Text style={{ color: accent, fontWeight: "600" }}>{tr(label)}</Text>
     </Pressable>
   );
   const row = {
@@ -155,16 +155,16 @@ export function Coach() {
             session.open("");
           })}
           {button(tr(light ? "Dunkel" : "Hell"), () => toggle(!light))}
-          {button(history ? "Zurück" : "Verlauf", () => show(!history))}
+          {button(history ? tr("Zurück") : tr("Verlauf"), () => show(!history))}
           {!!s.chat?.id &&
             button(tr("Löschen"), () =>
               Alert.alert(
-                "Chat löschen?",
-                "Dieser Verlauf wird dauerhaft entfernt.",
+                tr("Chat löschen?"),
+                tr("Dieser Verlauf wird dauerhaft entfernt."),
                 [
-                  { text: "Abbrechen" },
+                  { text: tr("Abbrechen") },
                   {
-                    text: "Löschen",
+                    text: tr("Löschen"),
                     style: "destructive",
                     onPress: () => {
                       void session.remove();
@@ -177,7 +177,7 @@ export function Coach() {
         {!!s.error && (
           <View>
             <Text accessibilityRole="alert" style={{ color }}>
-              {s.error}
+              {tr(s.error)}
             </Text>
             {button(tr("Neu laden"), () =>
               s.chat?.id ? session.open(s.chat.id) : session.load(),
@@ -186,7 +186,9 @@ export function Coach() {
         )}
         {history ? (
           <ScrollView contentContainerStyle={{ gap: 8 }}>
-            {!s.list.length && <Text style={{ color }}>Noch keine Chats.</Text>}
+            {!s.list.length && (
+              <Text style={{ color }}>{tr("Noch keine Chats.")}</Text>
+            )}
             {s.list.map((c) => (
               <View key={c.id}>
                 {button(c.title, () => {
@@ -252,13 +254,13 @@ export function Coach() {
                             mark(i);
                             setTimeout(() => mark(-1), 2000);
                           } catch {
-                            Alert.alert("Bitte Text manuell auswählen.");
+                            Alert.alert(tr("Bitte Text manuell auswählen."));
                           }
                         },
                       )}
                       {i === messages.length - 1 &&
                         button(
-                          "Neu generieren",
+                          tr("Neu generieren"),
                           () => session.send(true),
                           s.busy || !s.provider,
                         )}
@@ -267,7 +269,10 @@ export function Coach() {
                 ),
               )}
               {s.busy && (
-                <ActivityIndicator color={accent} accessibilityLabel="Lädt" />
+                <ActivityIndicator
+                  color={accent}
+                  accessibilityLabel={tr("Lädt")}
+                />
               )}
             </ScrollView>
             <Text style={{ color, fontSize: 12 }}>
@@ -280,8 +285,8 @@ export function Coach() {
                   " " +
                   tr("FitTrack löscht Chats 90 Tage nach der letzten Antwort.")
                 : s.busy
-                  ? "Verbinde …"
-                  : "KI nicht eingerichtet."}
+                  ? tr("Verbinde …")
+                  : tr("KI nicht eingerichtet.")}
             </Text>
             {button(
               (s.fitness ? "✓ " : "") +
@@ -292,7 +297,7 @@ export function Coach() {
             )}
             {messages.length >= 200 ? (
               <Text style={{ color }}>
-                Chat voll. Bitte neuen Chat starten.
+                {tr("Chat voll. Bitte neuen Chat starten.")}
               </Text>
             ) : (
               <View

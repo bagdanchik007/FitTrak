@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.ts";
 export const languages = {
   de: "Deutsch",
   en: "English",
@@ -17,6 +18,7 @@ export const translations: Record<
   string,
   [string, string, string, string, string, string]
 > = {
+  ...catalog,
   Sprache: ["Language", "Язык", "Lingua", "Langue", "Idioma", "Idioma"],
   Übersicht: ["Overview", "Обзор", "Riepilogo", "Aperçu", "Resumen", "Resumo"],
   Wochenbericht: [
@@ -1235,8 +1237,41 @@ export const translations: Record<
   Hell: ["Light", "Светлая", "Chiaro", "Clair", "Claro", "Claro"],
   Dunkel: ["Dark", "Тёмная", "Scuro", "Sombre", "Oscuro", "Escuro"],
 };
+
+// Match only numeric slots in known API messages. Never substitute arbitrary prose.
+const templates = Object.keys(translations)
+  .filter((key) => key.includes("{0}"))
+  .map((key) => ({
+    key,
+    pattern: new RegExp(
+      "^" +
+        key
+          .replace(/[.]/g, "\\.")
+          .replace(/\{\d\}/g, "([0-9]+(?:[.,][0-9]+)*)") +
+        "(?= |$|\\.)",
+    ),
+  }));
 export function translator(lang: Language) {
   const index = codes.indexOf(lang) - 1;
-  return (text: string): string =>
-    index < 0 ? text : (translations[text]?.[index] ?? text);
+  function lookup(key: string): string | undefined {
+    if (Object.prototype.hasOwnProperty.call(translations, key))
+      return translations[key][index];
+    for (const { key: template, pattern } of templates) {
+      const match = pattern.exec(key);
+      if (!match) continue;
+      const prefix = translations[template][index].replace(
+        /\{(\d)\}/g,
+        (_, i) => match[Number(i) + 1],
+      );
+      const rest = key.slice(match[0].length).trim();
+      if (!rest) return prefix;
+      const suffix = lookup(rest);
+      if (suffix) return prefix + (rest.startsWith(".") ? "" : " ") + suffix;
+    }
+  }
+  return (text?: string | null): string => {
+    if (!text || index < 0) return text ?? "";
+    const result = lookup(text.trim().replace(/\s+/g, " "));
+    return result ? text.replace(/\S[\s\S]*\S|\S/, () => result) : text;
+  };
 }

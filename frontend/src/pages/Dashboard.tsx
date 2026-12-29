@@ -134,7 +134,7 @@ function Chart({ week, series }: { week: Week; series: Point[] }) {
       </div>
       <p className="pt-3 text-sm text-brand-500" aria-live="polite">
         {displayDate(current.date)} · {formatKg(current.kg)} · {current.sets}{" "}
-        {current.sets === 1 ? "Satz" : tr("Sätze")}
+        {current.sets === 1 ? tr("Satz") : tr("Sätze")}
       </p>
     </div>
   );
@@ -328,8 +328,8 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
         }}
       >
         {compact
-          ? "Wochenbericht und Coach anzeigen"
-          : "Wochenbericht und Coach ausblenden"}
+          ? tr("Wochenbericht und Coach anzeigen")
+          : tr("Wochenbericht und Coach ausblenden")}
       </button>
       {!compact && (
         <div className="grid gap-4 md:grid-cols-5">
@@ -350,9 +350,10 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
               <p className="muted">
                 {days.training_days}{" "}
                 {days.training_days === 1
-                  ? "Trainingstag"
+                  ? tr("Trainingstag")
                   : tr("Trainingstage")}{" "}
-                · {week.total_sets} Sätze · {week.total_duration_minutes} min
+                · {week.total_sets} {tr("Sätze ·")}{" "}
+                {week.total_duration_minutes} min
               </p>
             </div>
             {week.workouts ? (
@@ -362,7 +363,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
             )}
             <div className="row">
               <span className="muted">
-                Davor · {formatKg(trend.previous_7d_volume_kg)}
+                {tr("Davor ·")} {formatKg(trend.previous_7d_volume_kg)}
               </span>
               <Link className="text-sm text-brand-500" to="/progress">
                 {tr("Kraftverlauf →")}
@@ -374,14 +375,16 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
               <Sparkles size={20} />
               {tr("Dein Coach")}
             </h2>
-            <p className="font-semibold">{info.training}</p>
+            <p className="font-semibold">{tr(info.training)}</p>
             <p className="text-sm leading-relaxed text-slate-300">
-              {info.recovery}
+              {tr(info.recovery)}
             </p>
             {split && (
               <p>
-                <span className="muted">Möglicher nächster Schwerpunkt</span>
-                {terms[split.focus] ?? split.label}
+                <span className="muted">
+                  {tr("Möglicher nächster Schwerpunkt")}
+                </span>
+                {tr(terms[split.focus] ?? split.label)}
               </p>
             )}
             <Link className="secondary w-full" to="/coach">

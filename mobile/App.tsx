@@ -88,7 +88,7 @@ function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
           />
           {!!s.error && (
             <Text accessibilityRole="alert" style={{ color: "#ffacb7" }}>
-              {s.error}
+              {tr(s.error)}
             </Text>
           )}
           <Button
@@ -268,7 +268,7 @@ function Home() {
             {d[0].remaining != null && (
               <Hint>
                 {fmt(Math.abs(d[0].remaining))} kcal{" "}
-                {d[0].remaining < 0 ? "über dem Ziel" : tr("übrig")}
+                {d[0].remaining < 0 ? tr("über dem Ziel") : tr("übrig")}
               </Hint>
             )}
           </Card>
@@ -294,14 +294,17 @@ function Home() {
                 color="#ff9a3d"
               />
               <T>
-                {fmt(d[1].total_volume_kg)} kg Volumen · {d[1].total_sets} Sätze
-                · {d[1].total_duration_minutes} min
+                {fmt(d[1].total_volume_kg)} {tr("kg Volumen ·")}{" "}
+                {d[1].total_sets} {tr("Sätze ·")} {d[1].total_duration_minutes}{" "}
+                min
               </T>
             </Card>
           )}
           <Button
             label={
-              compact ? "Wochenbericht anzeigen" : "Wochenbericht ausblenden"
+              compact
+                ? tr("Wochenbericht anzeigen")
+                : tr("Wochenbericht ausblenden")
             }
             press={() => {
               if (!key) return;
@@ -405,15 +408,19 @@ function Profile() {
               }
             />
           </Card>
-          <Card title="Fitnessuhr">
+          <Card title={tr("Fitnessuhr")}>
             {d[2].wearable.connected ? (
               <T>{d[2].wearable.provider}</T>
             ) : (
               <Hint>
                 {d[2].wearable.provider
-                  ? "Letzte Quelle · " + d[2].wearable.provider + ". "
+                  ? "" +
+                    tr("Letzte Quelle ·") +
+                    " " +
+                    d[2].wearable.provider +
+                    ". "
                   : ""}
-                Verbindung und Berechtigungen unter Schritte verwalten.
+                {tr("Verbindung und Berechtigungen unter Schritte verwalten.")}
               </Hint>
             )}
           </Card>
@@ -467,9 +474,9 @@ function Root() {
         <NavigationContainer theme={theme}>
           {error ? (
             <SafeAreaView>
-              <T>Sitzung konnte nicht gelesen werden.</T>
+              <T>{tr("Sitzung konnte nicht gelesen werden.")}</T>
               <Button
-                label="Lokal abmelden"
+                label={tr("Lokal abmelden")}
                 press={() => api.logout().then(() => fail(false))}
               />
             </SafeAreaView>

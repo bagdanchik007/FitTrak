@@ -65,7 +65,9 @@ export function DashboardOrder({
             {tr("Reihenfolge zurücksetzen")}
           </button>
           {error && (
-            <p role="alert">Einstellungen konnten nicht gespeichert werden.</p>
+            <p role="alert">
+              {tr("Einstellungen konnten nicht gespeichert werden.")}
+            </p>
           )}
         </div>
       </details>

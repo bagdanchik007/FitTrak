@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useState } from "react";
 import { Camera } from "lucide-react";
 import { apiFetch } from "../api/client";
@@ -20,6 +21,8 @@ export function MealPhoto({
   url: string;
   saved: (r: Report) => void;
 }) {
+  const { t: tr } = useLanguage();
+
   const [src, pick] = useState(""),
     [crop, cut] = useState(false),
     [context, note] = useState(""),
@@ -94,12 +97,12 @@ export function MealPhoto({
   return (
     <details className="panel photo">
       <summary>
-        <Camera size={22} /> Mahlzeit per Foto erfassen
+        <Camera size={22} /> {tr("Mahlzeit per Foto erfassen")}
       </summary>
       <fieldset disabled={busy} className="space-y-3 mt-4">
-        <p>{privacy}</p>
+        <p>{tr(privacy)}</p>
         <input
-          aria-label="Foto auswählen"
+          aria-label={tr("Foto auswählen")}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => {
@@ -111,7 +114,7 @@ export function MealPhoto({
         {src && (
           <>
             <img
-              alt="Vorschau der Mahlzeit"
+              alt={tr("Vorschau der Mahlzeit")}
               className="rounded-2xl mx-auto max-h-72"
               style={
                 crop
@@ -133,11 +136,13 @@ export function MealPhoto({
                   set(undefined);
                 }}
               />{" "}
-              Quadratisch zuschneiden
+              {tr("Quadratisch zuschneiden")}
             </label>
-            {draft?.questions.map((q, i) => <p key={i}>{q}</p>)}
+            {draft?.questions.map((q, i) => (
+              <p key={i}>{q}</p>
+            ))}
             <label>
-              Ergänzungen zu Öl, Mengen und Zubereitung
+              {tr("Ergänzungen zu Öl, Mengen und Zubereitung")}
               <input
                 maxLength={400}
                 value={context}
@@ -145,7 +150,8 @@ export function MealPhoto({
               />
             </label>
             <button className="action" onClick={() => run(analyze)}>
-              Zustimmen und {draft ? "neu " : ""}analysieren
+              {tr("Zustimmen und")} {draft ? "" + tr("neu") + " " : ""}
+              {tr("analysieren")}
             </button>
             <button
               onClick={() => {
@@ -154,15 +160,16 @@ export function MealPhoto({
                 note("");
               }}
             >
-              Verwerfen
+              {tr("Verwerfen")}
             </button>
           </>
         )}
         {draft && (
           <>
             <p>
-              Schätzung · Nährwerte pro 100 g prüfen. Bei erneuter Analyse
-              werden Änderungen ersetzt.
+              {tr(
+                "Schätzung · Nährwerte pro 100 g prüfen. Bei erneuter Analyse werden Änderungen ersetzt.",
+              )}
             </p>
             {draft.items.map((x, i) => (
               <div className="photo-item" key={i}>
@@ -170,7 +177,7 @@ export function MealPhoto({
                 <div className="fields">
                   {fields.map((k) => (
                     <label key={k}>
-                      {labels[k]}
+                      {tr(labels[k])}
                       <input
                         value={x[k]}
                         inputMode={k === "name" ? "text" : "decimal"}
@@ -194,7 +201,7 @@ export function MealPhoto({
                     })
                   }
                 >
-                  Zutat entfernen
+                  {tr("Zutat entfernen")}
                 </button>
               </div>
             ))}
@@ -203,10 +210,10 @@ export function MealPhoto({
                 set({ ...draft, items: [...draft.items, empty()] })
               }
             >
-              + Zutat ergänzen
+              {tr("+ Zutat ergänzen")}
             </button>
             <select
-              aria-label="Mahlzeit"
+              aria-label={tr("Mahlzeit")}
               value={category}
               onChange={(e) => choose(e.target.value)}
             >
@@ -236,12 +243,12 @@ export function MealPhoto({
                 })
               }
             >
-              Geprüft und im Tagebuch speichern
+              {tr("Geprüft und im Tagebuch speichern")}
             </button>
           </>
         )}
       </fieldset>
-      <p role="status">{busy ? "Wird verarbeitet …" : error}</p>
+      <p role="status">{busy ? tr("Wird verarbeitet …") : tr(error)}</p>
     </details>
   );
 }

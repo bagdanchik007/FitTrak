@@ -157,15 +157,15 @@ export function Workouts() {
           disabled={exporting}
           className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-50"
         >
-          {exporting ? "Export läuft …" : "CSV exportieren"}
+          {exporting ? tr("Export läuft …") : tr("CSV exportieren")}
         </button>
       </div>
       {error && (
-        <ErrorBanner message={error} onDismiss={() => setError(null)} />
+        <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
       )}
 
       <p role="status" className="text-brand-700">
-        {notice}
+        {tr(notice)}
       </p>
       <div className="row">
         <button
@@ -173,7 +173,7 @@ export function Workouts() {
           aria-expanded={expanded}
           onClick={() => expand(!expanded)}
         >
-          {expanded ? "Eingabe einklappen" : "+ Training erfassen"}
+          {expanded ? tr("Eingabe einklappen") : tr("+ Training erfassen")}
         </button>
         <button className="secondary" onClick={() => navigate("/live")}>
           {tr("Live-Training")}
@@ -189,8 +189,8 @@ export function Workouts() {
           </h2>
           <input
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            aria-label="Trainingstitel"
-            placeholder="Titel, z. B. Beintraining"
+            aria-label={tr("Trainingstitel")}
+            placeholder={tr("Titel, z. B. Beintraining")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -208,7 +208,7 @@ export function Workouts() {
               />
             </label>
             <label className="block text-xs text-slate-500">
-              Dauer (Minuten)
+              {tr("Dauer (Minuten)")}
               <input
                 type="number"
                 min={0}
@@ -220,10 +220,11 @@ export function Workouts() {
             </label>
           </div>
           <fieldset className="space-y-3">
-            <legend className="font-semibold">Absolvierte Sätze</legend>
+            <legend className="font-semibold">{tr("Absolvierte Sätze")}</legend>
             <p className="muted">
-              Übernimm nur ausgeführte Sätze und passe Wiederholungen und
-              Zusatzgewicht an.
+              {tr(
+                "Übernimm nur ausgeführte Sätze und passe Wiederholungen und Zusatzgewicht an.",
+              )}
             </p>
             {sets.map((x, i) => (
               <div
@@ -231,23 +232,23 @@ export function Workouts() {
                 key={i}
               >
                 <label className="col-span-3 muted">
-                  Satz {i + 1} · Übung
+                  {tr("Satz")} {i + 1} {tr("· Übung")}
                   <select
                     className="field"
                     required
                     value={x.id}
                     onChange={(e) => change(i, { id: e.target.value })}
                   >
-                    <option value="">Bitte wählen</option>
+                    <option value="">{tr("Bitte wählen")}</option>
                     {catalog.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {de(c.name)}
+                        {tr(de(c.name))}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="muted">
-                  Wdh.
+                  {tr("Wdh.")}
                   <input
                     className="field"
                     type="number"
@@ -269,7 +270,7 @@ export function Workouts() {
                   />
                 </label>
                 <label className="muted">
-                  Belastung
+                  {tr("Belastung")}
                   <input
                     className="field"
                     placeholder="1–10"
@@ -286,7 +287,7 @@ export function Workouts() {
                   className="text-sm text-rose-300"
                   onClick={() => edit(sets.filter((_, j) => j !== i))}
                 >
-                  Entfernen
+                  {tr("Entfernen")}
                 </button>
                 {x.id &&
                   !sets
@@ -294,18 +295,18 @@ export function Workouts() {
                     .some((previous) => previous.id === x.id) && (
                     <p className="col-span-full text-sm text-brand-700">
                       {advice.pending
-                        ? "Verlauf wird geladen …"
+                        ? tr("Verlauf wird geladen …")
                         : advice.error
-                          ? "Trainingshinweis nicht verfügbar."
+                          ? tr("Trainingshinweis nicht verfügbar.")
                           : (advice.data?.[x.id] ??
-                            "Noch kein vorheriger Satz für diese Übung.")}
+                            tr("Noch kein vorheriger Satz für diese Übung."))}
                     </p>
                   )}
               </div>
             ))}
             {sets.length > 0 && <SetHint sets={sets} />}
             {loading ? (
-              <p role="status">Übungen werden geladen …</p>
+              <p role="status">{tr("Übungen werden geladen …")}</p>
             ) : catalog.length ? (
               <button
                 type="button"
@@ -323,7 +324,7 @@ export function Workouts() {
                   ])
                 }
               >
-                + Satz hinzufügen
+                {tr("+ Satz hinzufügen")}
               </button>
             ) : (
               <button
@@ -338,14 +339,14 @@ export function Workouts() {
                     )
                 }
               >
-                Standardübungen ergänzen
+                {tr("Standardübungen ergänzen")}
               </button>
             )}
           </fieldset>
           <textarea
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
             rows={2}
-            placeholder="Notizen (optional)"
+            placeholder={tr("Notizen (optional)")}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -354,7 +355,7 @@ export function Workouts() {
             disabled={saving || loading}
             className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium hover:bg-brand-700 disabled:opacity-50"
           >
-            {saving ? "Speichern …" : "Training speichern"}
+            {saving ? tr("Speichern …") : tr("Training speichern")}
           </button>
           <button
             type="button"
@@ -362,10 +363,10 @@ export function Workouts() {
             onClick={savePlan}
             className="secondary ml-1"
           >
-            Als Vorlage speichern
+            {tr("Als Vorlage speichern")}
           </button>
-          {error && <ErrorBanner message={error} />}
-          {notice && <p role="status">{notice}</p>}
+          {error && <ErrorBanner message={tr(error)} />}
+          {notice && <p role="status">{tr(notice)}</p>}
         </form>
       )}
       <History key={revision} catalog={catalog} />

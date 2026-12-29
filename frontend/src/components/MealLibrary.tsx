@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useState } from "react";
 import {
   root,
@@ -15,6 +16,8 @@ import type { Report } from "../pages/Daily";
 import { Feedback } from "./Feedback";
 type Props = { day: string; meals: Entry[]; saved: (d: Report) => void };
 export function MealLibrary(props: Props) {
+  const { t: tr } = useLanguage();
+
   const [open, show] = useState(false);
   return (
     <section className="panel">
@@ -23,13 +26,15 @@ export function MealLibrary(props: Props) {
         aria-expanded={open}
         onClick={() => show(!open)}
       >
-        Vorlagen & Favoriten {open ? "−" : "+"}
+        {tr("Vorlagen & Favoriten")} {open ? "−" : "+"}
       </button>
       {open && <Library {...props} />}
     </section>
   );
 }
 function Library({ day, meals, saved }: Props) {
+  const { t: tr } = useLanguage();
+
   const s = useResource(() => apiFetch<Template[]>(root));
   const act = s.act,
     request = send,
@@ -65,9 +70,9 @@ function Library({ day, meals, saved }: Props) {
         {meals.length > 0 ? (
           <details>
             <summary className="cursor-pointer py-3">
-              Aus Tagesprotokoll erstellen
+              {tr("Aus Tagesprotokoll erstellen")}
             </summary>
-            <p>Wähle bis zu 30 Einträge.</p>
+            <p>{tr("Wähle bis zu 30 Einträge.")}</p>
             {meals.map((m) => (
               <button
                 key={m.id}
@@ -76,11 +81,11 @@ function Library({ day, meals, saved }: Props) {
                 onClick={() => select(toggle(ids, m.id))}
               >
                 {ids.includes(m.id) ? "✓ " : "+ "}
-                {portion(m)}
+                {portion(m, tr)}
               </button>
             ))}
             <label>
-              Vorlagenname
+              {tr("Vorlagenname")}
               <input
                 maxLength={100}
                 value={name}
@@ -88,22 +93,22 @@ function Library({ day, meals, saved }: Props) {
               />
             </label>
             <button className="action" disabled={invalid} onClick={create}>
-              Vorlage speichern
+              {tr("Vorlage speichern")}
             </button>
           </details>
         ) : (
-          <p>Erfasse eine Mahlzeit, um sie als Vorlage zu speichern.</p>
+          <p>{tr("Erfasse eine Mahlzeit, um sie als Vorlage zu speichern.")}</p>
         )}
         {!!s.data?.length && (
           <input
-            aria-label="Vorlagen suchen"
-            placeholder="Name oder Zutat"
+            aria-label={tr("Vorlagen suchen")}
+            placeholder={tr("Name oder Zutat")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         )}
         {s.data && !rows.length && (
-          <p>{q ? "Keine Treffer." : "Noch keine Vorlagen."}</p>
+          <p>{q ? tr("Keine Treffer.") : tr("Noch keine Vorlagen.")}</p>
         )}
         {rows.map((m) => {
           const path = root + "/" + m.id;
@@ -116,10 +121,10 @@ function Library({ day, meals, saved }: Props) {
                 {m.favorite ? "★ " : ""}
                 {m.name}
               </strong>
-              <p>{summary(m)}</p>
+              <p>{summary(m, tr)}</p>
               {m.items.map((item, i) => (
                 <p key={i} className="text-sm">
-                  {portion(item)}
+                  {portion(item, tr)}
                 </p>
               ))}
               <div className="flex flex-wrap gap-2">
@@ -128,7 +133,7 @@ function Library({ day, meals, saved }: Props) {
                   disabled={busy}
                   onClick={() => apply(path + "/apply/" + day)}
                 >
-                  {applyLabel(day)}
+                  {tr(applyLabel(day))}
                 </button>
                 <button
                   className="secondary"
@@ -140,7 +145,7 @@ function Library({ day, meals, saved }: Props) {
                     )
                   }
                 >
-                  {m.favorite ? "Favorit entfernen" : "Als Favorit"}
+                  {m.favorite ? tr("Favorit entfernen") : tr("Als Favorit")}
                 </button>
                 <button
                   className="secondary"
@@ -157,7 +162,7 @@ function Library({ day, meals, saved }: Props) {
                       );
                   }}
                 >
-                  Vorlage löschen
+                  {tr("Vorlage löschen")}
                 </button>
               </div>
             </article>

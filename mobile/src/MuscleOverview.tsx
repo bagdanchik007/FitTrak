@@ -172,9 +172,10 @@ export function MuscleOverview({
             </Hint>
           )}
           <T>
-            {m.sets} {tr("Sätze")} · {number.format(m.volume)} kg Volumen
+            {m.sets} {tr("Sätze")} · {number.format(m.volume)}{" "}
+            {tr("kg Volumen")}
           </T>
-          <Hint>{m.exercises.map((v) => de(v)).join(", ")}</Hint>
+          <Hint>{m.exercises.map((v) => tr(de(v))).join(", ")}</Hint>
           {!!week.length && (
             <>
               <T>{tr("Sätze der letzten 7 Tage")}</T>

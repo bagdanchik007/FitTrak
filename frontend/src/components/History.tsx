@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import {
   useEffect,
   useState,
@@ -15,6 +16,8 @@ import { formatKg } from "../lib/format";
 import { ErrorBanner } from "./ErrorBanner";
 
 export function SetHint({ sets }: { sets: (SetValues & { id: string })[] }) {
+  const { t: tr } = useLanguage();
+
   const [selected, select] = useState(-1);
   const index =
     selected < 0 || selected >= sets.length ? sets.length - 1 : selected;
@@ -68,25 +71,25 @@ export function SetHint({ sets }: { sets: (SetValues & { id: string })[] }) {
     };
   }, [kg, reps, rpe]);
   return (
-    <section className="panel" aria-label="Satzpause">
+    <section className="panel" aria-label={tr("Satzpause")}>
       <div className="row">
-        <h3 className="font-bold">Satzpause</h3>
+        <h3 className="font-bold">{tr("Satzpause")}</h3>
         <select
-          aria-label="Satz für die Pause"
+          aria-label={tr("Satz für die Pause")}
           className="bg-slate-950 p-2"
           value={selected >= sets.length ? -1 : selected}
           onChange={(e) => select(Number(e.target.value))}
         >
-          <option value={-1}>Letzter Satz</option>
+          <option value={-1}>{tr("Letzter Satz")}</option>
           {sets.map((_, i) => (
             <option key={i} value={i}>
-              Satz {i + 1}
+              {tr("Satz")} {i + 1}
             </option>
           ))}
         </select>
       </div>
       <p className="muted" role="status">
-        {hint || "Wiederholungen für einen Pausenvorschlag eintragen."}
+        {tr(hint) || tr("Wiederholungen für einen Pausenvorschlag eintragen.")}
       </p>
       {left === null ? (
         <div className="flex flex-wrap gap-2">
@@ -96,7 +99,7 @@ export function SetHint({ sets }: { sets: (SetValues & { id: string })[] }) {
               className="action"
               onClick={() => clock.start(seconds)}
             >
-              Vorschlag starten
+              {tr("Vorschlag starten")}
             </button>
           )}
           {[60, 90, 120].map((n) => (
@@ -117,13 +120,13 @@ export function SetHint({ sets }: { sets: (SetValues & { id: string })[] }) {
               {formatMmss(left)}
             </strong>
           ) : (
-            <strong role="status">Pause beendet</strong>
+            <strong role="status">{tr("Pause beendet")}</strong>
           )}
           <button type="button" className="secondary" onClick={clock.extend}>
-            +15 s
+            {tr("+15 s")}
           </button>
           <button type="button" className="secondary" onClick={clock.stop}>
-            {left ? "Beenden" : "Zurücksetzen"}
+            {left ? tr("Beenden") : tr("Zurücksetzen")}
           </button>
         </div>
       )}
@@ -156,6 +159,8 @@ function Detail({
   catalog: Exercise[];
   refresh: (message: string) => void;
 }) {
+  const { t: tr, lang } = useLanguage();
+
   const url = "/workouts/" + id;
   const { data, error, act, saving } = useResource(
     () =>
@@ -164,9 +169,9 @@ function Detail({
   );
   if (!data)
     return error ? (
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
     ) : (
-      <p>Details werden geladen …</p>
+      <p>{tr("Details werden geladen …")}</p>
     );
   const [w, m] = data;
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -191,9 +196,9 @@ function Detail({
   return (
     <div className="space-y-4 pb-4">
       <p className="muted">
-        {m.completed_sets} absolvierte Sätze · Ø Last{" "}
-        {formatKg(m.average_working_weight_kg)} · Ø Belastung{" "}
-        {m.average_rpe?.toLocaleString("de-DE") ?? "–"} / 10
+        {m.completed_sets} {tr("absolvierte Sätze · Ø Last")}{" "}
+        {formatKg(m.average_working_weight_kg)} {tr("· Ø Belastung")}{" "}
+        {m.average_rpe?.toLocaleString(lang) ?? "–"} / 10
       </p>
       <ol className="divide-y divide-slate-800">
         {[...w.sets]
@@ -205,23 +210,23 @@ function Detail({
                 {de(catalog.find((c) => c.id === s.exercise_id)?.name)}
               </span>
               <span>
-                {s.reps ?? "–"} Wdh.{" "}
+                {s.reps ?? "–"} {tr("Wdh.")}{" "}
                 {s.weight_kg != null && " · " + formatKg(s.weight_kg)}{" "}
-                {s.rpe && " · Belastung " + s.rpe}
+                {s.rpe && " " + tr("· Belastung") + " " + s.rpe}
               </span>
               {s.notes && <p>{s.notes}</p>}
             </li>
           ))}
       </ol>
-      {!w.sets.length && <p>Keine einzelnen Sätze erfasst.</p>}
+      {!w.sets.length && <p>{tr("Keine einzelnen Sätze erfasst.")}</p>}
       {w.notes && <p>{w.notes}</p>}
       <details>
         <summary className="cursor-pointer text-brand-700">
-          Training bearbeiten
+          {tr("Training bearbeiten")}
         </summary>
         <form onSubmit={save} className="space-y-3">
           <label>
-            Titel
+            {tr("Titel")}
             <input
               name="title"
               defaultValue={w.title}
@@ -231,7 +236,7 @@ function Detail({
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
-              Datum
+              {tr("Datum")}
               <input
                 name="date"
                 type="date"
@@ -240,7 +245,7 @@ function Detail({
               />
             </label>
             <label>
-              Dauer (Minuten)
+              {tr("Dauer (Minuten)")}
               <input
                 name="minutes"
                 type="number"
@@ -251,7 +256,7 @@ function Detail({
             </label>
           </div>
           <label>
-            Notizen
+            {tr("Notizen")}
             <textarea
               name="notes"
               className="field"
@@ -260,14 +265,14 @@ function Detail({
           </label>
           <div className="row">
             <button disabled={saving} className="action">
-              Änderungen speichern
+              {tr("Änderungen speichern")}
             </button>
             <button
               type="button"
               className="danger"
               disabled={saving}
               onClick={async () => {
-                if (confirm("Training aus dem Verlauf entfernen?"))
+                if (confirm(tr("Training aus dem Verlauf entfernen?")))
                   try {
                     await send(url, "DELETE");
                     refresh("Training entfernt.");
@@ -276,16 +281,18 @@ function Detail({
                   }
               }}
             >
-              Training löschen
+              {tr("Training löschen")}
             </button>
           </div>
         </form>
       </details>
-      <ErrorBanner message={error} />
+      <ErrorBanner message={tr(error)} />
     </div>
   );
 }
 export function History({ catalog }: { catalog: Exercise[] }) {
+  const { t: tr } = useLanguage();
+
   const [query, filter] = useState("");
   const [skip, page] = useState(0);
   const [id, open] = useState("");
@@ -305,7 +312,10 @@ export function History({ catalog }: { catalog: Exercise[] }) {
   }
   return (
     <section className="fitness panel">
-      <h2>Trainingsverlauf {data && "· " + data[1].count + " insgesamt"}</h2>
+      <h2>
+        {tr("Trainingsverlauf")}{" "}
+        {data && "· " + data[1].count + (" " + tr("insgesamt") + "")}
+      </h2>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -319,24 +329,24 @@ export function History({ catalog }: { catalog: Exercise[] }) {
         }}
       >
         <label>
-          Trainings suchen
-          <input type="search" name="search" placeholder="Titel" />
+          {tr("Trainings suchen")}
+          <input type="search" name="search" placeholder={tr("Titel")} />
         </label>
         <div className="grid gap-2 sm:grid-cols-3 sm:items-end">
           <label>
-            Von
+            {tr("Von")}
             <input type="date" name="from_date" />
           </label>
           <label>
-            Bis
+            {tr("Bis")}
             <input type="date" name="to_date" />
           </label>
-          <button className="secondary">Filtern</button>
+          <button className="secondary">{tr("Filtern")}</button>
         </div>
       </form>
-      <ErrorBanner message={error} />
-      <p role="status">{pending ? "Verlauf wird geladen …" : notice}</p>
-      {data && !data[0].length && <p>Keine Trainings gefunden.</p>}
+      <ErrorBanner message={tr(error)} />
+      <p role="status">{pending ? tr("Verlauf wird geladen …") : tr(notice)}</p>
+      {data && !data[0].length && <p>{tr("Keine Trainings gefunden.")}</p>}
       {data?.[0].slice(0, 10).map((w) => (
         <article key={w.id} className="border-t border-slate-800">
           <button
@@ -376,15 +386,17 @@ export function History({ catalog }: { catalog: Exercise[] }) {
             disabled={!skip}
             onClick={() => go(skip - 10)}
           >
-            Zurück
+            {tr("Zurück")}
           </button>
-          <span>Seite {skip / 10 + 1}</span>
+          <span>
+            {tr("Seite")} {skip / 10 + 1}
+          </span>
           <button
             className="secondary"
             disabled={data[0].length <= 10}
             onClick={() => go(skip + 10)}
           >
-            Weiter
+            {tr("Weiter")}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { me } from "../api/auth";
@@ -40,6 +41,8 @@ async function downloadProfile(id: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function Connection() {
+  const { t: tr } = useLanguage();
+
   const [message, show] = useState("");
   const [busy, wait] = useState(false);
   async function check() {
@@ -78,15 +81,17 @@ function Connection() {
         onClick={check}
         type="button"
       >
-        Verbindung prüfen
+        {tr("Verbindung prüfen")}
       </button>
       <p className="muted" role="status">
-        {busy ? "Prüfung läuft …" : message}
+        {busy ? tr("Prüfung läuft …") : tr(message)}
       </p>
     </div>
   );
 }
 export function Account() {
+  const { t: tr } = useLanguage();
+
   const s = useResource(profile);
   const nav = useNavigate();
   const [code, type] = useState("");
@@ -101,8 +106,8 @@ export function Account() {
         <>
           <h2>{d.user.email}</h2>
           <p className="muted">
-            {d.summary.total_workouts} Trainings ·{" "}
-            {d.summary.workouts_last_7_days} in sieben Tagen · FitTrack{" "}
+            {d.summary.total_workouts} {tr("Trainings ·")}{" "}
+            {d.summary.workouts_last_7_days} {tr("in sieben Tagen · FitTrack")}{" "}
             {d.version.version}
           </p>
           <button
@@ -113,7 +118,7 @@ export function Account() {
               s.act(() => downloadProfile(d.user.id), "Download gestartet.")
             }
           >
-            Profil und Ziele als JSON laden
+            {tr("Profil und Ziele als JSON laden")}
           </button>
           <form
             className="row"
@@ -130,7 +135,7 @@ export function Account() {
             }}
           >
             <label className="flex-1">
-              Anzeigename
+              {tr("Anzeigename")}
               <input
                 required
                 maxLength={150}
@@ -139,14 +144,14 @@ export function Account() {
               />
             </label>
             <button className="secondary self-end" disabled={s.saving}>
-              Name speichern
+              {tr("Name speichern")}
             </button>
           </form>
           {d.status.verified ? (
-            <p className="text-brand-700">E-Mail bestätigt</p>
+            <p className="text-brand-700">{tr("E-Mail bestätigt")}</p>
           ) : (
             <details>
-              <summary>E-Mail bestätigen</summary>
+              <summary>{tr("E-Mail bestätigen")}</summary>
               <button
                 className="secondary"
                 disabled={s.saving}
@@ -163,11 +168,13 @@ export function Account() {
                   }, "Bestätigungscode angefordert.")
                 }
               >
-                Code anfordern
+                {tr("Code anfordern")}
               </button>
               {dev && (
                 <p className="muted">
-                  Lokaler Testcode eingesetzt. Es wurde keine E-Mail verschickt.
+                  {tr(
+                    "Lokaler Testcode eingesetzt. Es wurde keine E-Mail verschickt.",
+                  )}
                 </p>
               )}
               <button
@@ -178,7 +185,7 @@ export function Account() {
                   s.act(() => downloadProfile(d.user.id), "Download gestartet.")
                 }
               >
-                Profil und Ziele als JSON laden
+                {tr("Profil und Ziele als JSON laden")}
               </button>
               <form
                 className="row"
@@ -192,7 +199,7 @@ export function Account() {
                 }}
               >
                 <label>
-                  Bestätigungscode
+                  {tr("Bestätigungscode")}
                   <input
                     required
                     value={code}
@@ -200,7 +207,7 @@ export function Account() {
                   />
                 </label>
                 <button className="action" disabled={s.saving}>
-                  Bestätigen
+                  {tr("Bestätigen")}
                 </button>
               </form>
             </details>
@@ -224,7 +231,7 @@ export function Account() {
                 }
               }}
             >
-              Aktive Vorgaben prüfen
+              {tr("Aktive Vorgaben prüfen")}
             </button>
             <button
               className="secondary"
@@ -244,7 +251,7 @@ export function Account() {
                 }
               }}
             >
-              Überall abmelden
+              {tr("Überall abmelden")}
             </button>
           </div>
           <p role="status">{info}</p>

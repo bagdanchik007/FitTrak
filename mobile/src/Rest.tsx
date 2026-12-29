@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Text } from "react-native";
 import {
@@ -8,6 +9,8 @@ import {
 import { Button, Card, Hint, Row, palette, styles, useApi } from "./ui";
 
 export function Rest({ sets }: { sets: SetValues[] }) {
+  const { t: tr } = useLanguage();
+
   const api = useApi();
   const [offset, choose] = useState(0);
   const index = Math.max(0, sets.length - 1 - offset);
@@ -39,37 +42,41 @@ export function Rest({ sets }: { sets: SetValues[] }) {
     };
   }, [kg, reps, rpe, api, query]);
   return (
-    <Card title="Satzpause">
+    <Card title={tr("Satzpause")}>
       <Row>
         <Button
-          label="Vorheriger"
+          label={tr("Vorheriger")}
           disabled={!index}
           press={() => choose(sets.length - index)}
         />
-        <Hint>Satz {index + 1}</Hint>
+        <Hint>
+          {tr("Satz")} {index + 1}
+        </Hint>
         <Button
-          label="Nächster"
+          label={tr("Nächster")}
           disabled={index === sets.length - 1}
           press={() => choose(sets.length - index - 2)}
         />
       </Row>
       <Hint>
         {error
-          ? "Pausenvorschlag nicht verfügbar."
+          ? tr("Pausenvorschlag nicht verfügbar.")
           : seconds
-            ? "Vorschlag nach " +
-              (rpe ? "Belastung" : "Wiederholungen und Gewicht") +
+            ? "" +
+              tr("Vorschlag nach") +
+              " " +
+              (rpe ? tr("Belastung") : tr("Wiederholungen und Gewicht")) +
               " · " +
               seconds +
               " s"
-            : "Wiederholungen für einen Pausenvorschlag eintragen."}
+            : tr("Wiederholungen für einen Pausenvorschlag eintragen.")}
       </Hint>
       {left === null ? (
         <Row>
           {seconds !== null && (
             <Button
               primary
-              label="Vorschlag starten"
+              label={tr("Vorschlag starten")}
               press={() => clock.start(seconds)}
             />
           )}
@@ -85,11 +92,11 @@ export function Rest({ sets }: { sets: SetValues[] }) {
           >
             {left
               ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0")
-              : "Pause beendet"}
+              : tr("Pause beendet")}
           </Text>
-          <Button label="+15 s" press={clock.extend} />
+          <Button label={tr("+15 s")} press={clock.extend} />
           <Button
-            label={left ? "Beenden" : "Zurücksetzen"}
+            label={left ? tr("Beenden") : tr("Zurücksetzen")}
             press={clock.stop}
           />
         </Row>

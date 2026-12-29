@@ -87,7 +87,7 @@ export function DashboardOrder({
       )}
       {error && (
         <Hint>
-          Einstellungen konnten nicht geladen oder gespeichert werden.
+          {tr("Einstellungen konnten nicht geladen oder gespeichert werden.")}
         </Hint>
       )}
       {order.map((id) => (

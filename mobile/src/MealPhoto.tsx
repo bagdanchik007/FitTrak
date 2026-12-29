@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useState } from "react";
 import { Image, View } from "react-native";
 import * as Picker from "expo-image-picker";
@@ -20,6 +21,8 @@ export function MealPhoto({
   save: (body: object) => Promise<boolean>;
   category: string;
 }) {
+  const { t: tr } = useLanguage();
+
   const s = useAction(),
     api = useApi();
   const [src, pick] = useState<Picker.ImagePickerAsset>(),
@@ -56,24 +59,26 @@ export function MealPhoto({
     pick(a);
   }
   return (
-    <Card title="Mahlzeit per Foto">
-      <Hint>{privacy}</Hint>
+    <Card title={tr("Mahlzeit per Foto")}>
+      <Hint>{tr(privacy)}</Hint>
       <Row>
         <Button
           disabled={s.busy}
-          label="Kamera"
+          label={tr("Kamera")}
           primary
           press={() => s.run(() => load(true))}
         />
         <Button
           disabled={s.busy}
-          label="Galerie"
+          label={tr("Galerie")}
           press={() => s.run(() => load(false))}
         />
       </Row>
       <Button
         disabled={s.busy}
-        label={crop ? "✓ Zuschnitt bei Aufnahme" : "Zuschnitt aktivieren"}
+        label={
+          crop ? tr("✓ Zuschnitt bei Aufnahme") : tr("Zuschnitt aktivieren")
+        }
         press={() => cut(!crop)}
       />
       {src && (
@@ -82,19 +87,21 @@ export function MealPhoto({
             source={{ uri: src.uri }}
             style={{ width: "100%", height: 220, borderRadius: 18 }}
             resizeMode="contain"
-            accessibilityLabel="Foto der Mahlzeit"
+            accessibilityLabel={tr("Foto der Mahlzeit")}
           />
-          {draft?.questions.map((q, i) => <T key={i}>{q}</T>)}
+          {draft?.questions.map((q, i) => (
+            <T key={i}>{q}</T>
+          ))}
           <Field
             maxLength={400}
-            label="Öl, Mengen und Zubereitung"
+            label={tr("Öl, Mengen und Zubereitung")}
             value={context}
             onChangeText={note}
           />
           <Button
             disabled={s.busy}
             primary
-            label="Zustimmen und analysieren"
+            label={tr("Zustimmen und analysieren")}
             press={() =>
               s.run(async () =>
                 set(
@@ -107,13 +114,15 @@ export function MealPhoto({
               )
             }
           />
-          <Button disabled={s.busy} label="Verwerfen" press={clear} />
+          <Button disabled={s.busy} label={tr("Verwerfen")} press={clear} />
         </>
       )}
       {draft && (
         <>
           <Hint>
-            Schätzung · Werte pro 100 g prüfen. Neue Analyse ersetzt Änderungen.
+            {tr(
+              "Schätzung · Werte pro 100 g prüfen. Neue Analyse ersetzt Änderungen.",
+            )}
           </Hint>
           {draft.items.map((x, i) => (
             <View key={i} style={{ gap: 8 }}>
@@ -121,7 +130,7 @@ export function MealPhoto({
               {fields.map((k) => (
                 <Field
                   key={k}
-                  label={labels[k]}
+                  label={tr(labels[k])}
                   numeric={k !== "name"}
                   value={String(x[k])}
                   onChangeText={(v) =>
@@ -135,7 +144,7 @@ export function MealPhoto({
                 />
               ))}
               <Button
-                label="Entfernen"
+                label={tr("Entfernen")}
                 press={() =>
                   set({
                     ...draft,
@@ -146,14 +155,20 @@ export function MealPhoto({
             </View>
           ))}
           <Button
-            label="+ Zutat ergänzen"
+            label={tr("+ Zutat ergänzen")}
             press={() => set({ ...draft, items: [...draft.items, empty()] })}
           />
           <T>{summary(body)}</T>
           <Button
             disabled={!body || s.busy}
             primary
-            label={"Geprüft als " + category + " speichern"}
+            label={
+              "" +
+              tr("Geprüft als") +
+              " " +
+              category +
+              (" " + tr("speichern") + "")
+            }
             press={() =>
               s.run(async () => {
                 if (
@@ -166,7 +181,7 @@ export function MealPhoto({
           />
         </>
       )}
-      <Hint>{s.busy ? "Wird verarbeitet …" : s.error}</Hint>
+      <Hint>{s.busy ? tr("Wird verarbeitet …") : tr(s.error)}</Hint>
     </Card>
   );
 }

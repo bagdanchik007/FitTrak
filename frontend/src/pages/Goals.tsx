@@ -13,22 +13,24 @@ export function Goals() {
   return isAuthenticated() ? <Tracker /> : <Navigate to="/login" replace />;
 }
 function CurrentProgress({ id }: { id: string }) {
+  const { t: tr, lang } = useLanguage();
+
   const s = useResource(() => apiFetch<Goal>("/goals/" + id + "/progress"), id);
   return s.data ? (
     <p className="muted">
-      Gespeicherter Stand ·{" "}
+      {tr("Gespeicherter Stand ·")}{" "}
       {s.data.is_completed
-        ? "Erreicht"
+        ? tr("Erreicht")
         : s.data.percent_complete != null
-          ? s.data.percent_complete.toLocaleString("de-DE") + " %"
-          : "Ohne Zielwert"}
+          ? s.data.percent_complete.toLocaleString(lang) + " %"
+          : tr("Ohne Zielwert")}
     </p>
   ) : (
     <Feedback state={s} />
   );
 }
 function Tracker() {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const s = useResource(fetchGoalsWithProgress);
   const [edit, select] = useState<Goal>();
@@ -67,7 +69,7 @@ function Tracker() {
       <div className="row">
         <h1>{tr("Ziele")}</h1>
         <button className="action" onClick={() => select({ id: "" })}>
-          + Neues Ziel
+          {tr("+ Neues Ziel")}
         </button>
       </div>
       <Feedback state={s} />
@@ -85,7 +87,7 @@ function Tracker() {
           </label>
           <div className="fields">
             <label>
-              Aktueller Wert
+              {tr("Aktueller Wert")}
               <input
                 type="number"
                 step="any"
@@ -94,7 +96,7 @@ function Tracker() {
               />
             </label>
             <label>
-              Zielwert
+              {tr("Zielwert")}
               <input
                 name="target"
                 type="number"
@@ -103,17 +105,17 @@ function Tracker() {
               />
             </label>
             <label>
-              Einheit
+              {tr("Einheit")}
               <input
                 name="unit"
                 maxLength={40}
                 defaultValue={edit.unit ?? ""}
-                placeholder="z. B. kg"
+                placeholder={tr("z. B. kg")}
               />
             </label>
           </div>
           <label>
-            Frist
+            {tr("Frist")}
             <input
               type="date"
               name="deadline"
@@ -121,7 +123,7 @@ function Tracker() {
             />
           </label>
           <label>
-            Beschreibung
+            {tr("Beschreibung")}
             <textarea
               className="field"
               name="description"
@@ -130,7 +132,7 @@ function Tracker() {
           </label>
           <div className="row">
             <button disabled={s.saving} className="action">
-              Ziel speichern
+              {tr("Ziel speichern")}
             </button>
             <button
               type="button"
@@ -153,27 +155,27 @@ function Tracker() {
           </button>
         ))}
       </div>
-      {shown && !shown.length && <p>Noch keine passenden Ziele.</p>}
+      {shown && !shown.length && <p>{tr("Noch keine passenden Ziele.")}</p>}
       {shown?.map((g) => (
         <article key={g.id} className="panel">
           <div className="row">
             <h2>{g.title}</h2>
             <span className={g.is_overdue ? "text-rose-300" : "text-brand-700"}>
               {g.is_completed
-                ? "Erreicht"
+                ? tr("Erreicht")
                 : g.is_overdue
-                  ? "Überfällig"
-                  : "Offen"}{" "}
+                  ? tr("Überfällig")
+                  : tr("Offen")}{" "}
               {g.deadline && " · " + displayDate(g.deadline)}
             </span>
           </div>
           {g.description && <p>{g.description}</p>}
           {g.target_value != null && (
             <p>
-              {(g.current_value ?? 0).toLocaleString("de-DE")} /{" "}
-              {g.target_value.toLocaleString("de-DE")} {g.unit}{" "}
+              {(g.current_value ?? 0).toLocaleString(lang)} /{" "}
+              {g.target_value.toLocaleString(lang)} {g.unit}{" "}
               {g.percent_complete != null &&
-                " · " + g.percent_complete.toLocaleString("de-DE") + " %"}
+                " · " + g.percent_complete.toLocaleString(lang) + " %"}
             </p>
           )}
           {g.percent_complete != null && (
@@ -187,7 +189,7 @@ function Tracker() {
                 window.scrollTo(0, 0);
               }}
             >
-              Bearbeiten
+              {tr("Bearbeiten")}
             </button>
             <button
               disabled={s.saving}
@@ -205,13 +207,13 @@ function Tracker() {
                 )
               }
             >
-              {g.is_completed ? "Wieder öffnen" : "Abschließen"}
+              {g.is_completed ? tr("Wieder öffnen") : tr("Abschließen")}
             </button>
             <button
               disabled={s.saving}
               className="danger"
               onClick={() => {
-                if (confirm("Ziel entfernen?")) {
+                if (confirm(tr("Ziel entfernen?"))) {
                   select(undefined);
                   s.act(
                     () => send("/goals/" + g.id, "DELETE"),

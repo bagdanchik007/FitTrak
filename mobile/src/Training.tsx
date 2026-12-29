@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { Rest } from "./Rest";
 import React, { useEffect, useState, useRef } from "react";
 import { Image, Linking, Platform, View } from "react-native";
@@ -107,6 +108,8 @@ async function catalog(c: Client) {
 }
 const title = (x: Exercise) => de(x.name);
 export function Exercises() {
+  const { t: tr } = useLanguage();
+
   const nav = useNav(),
     s = useData("catalog", catalog);
   const [q, type] = useState(""),
@@ -119,7 +122,15 @@ export function Exercises() {
     (i) =>
       (muscle === "Alle" || de(i.muscle_group) === muscle) &&
       (gear === "Alle" || de(i.equipment) === gear) &&
-      [title(i), i.name, de(i.muscle_group), de(i.equipment)]
+      [
+        title(i),
+        tr(title(i)),
+        tr(de(i.muscle_group)),
+        tr(de(i.equipment)),
+        i.name,
+        de(i.muscle_group),
+        de(i.equipment),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
@@ -136,12 +147,12 @@ export function Exercises() {
     <Page s={s}>
       {s.data &&
         (x ? (
-          <Card title={title(x)}>
-            <Button label="Zur Liste" press={() => open("")} />
+          <Card title={tr(title(x))}>
+            <Button label={tr("Zur Liste")} press={() => open("")} />
             {x.guide?.image && pictures[x.guide.image] && (
               <>
                 <Image
-                  accessibilityLabel={title(x)}
+                  accessibilityLabel={tr(title(x))}
                   source={pictures[x.guide.image]}
                   resizeMode="contain"
                   style={{
@@ -151,49 +162,57 @@ export function Exercises() {
                     borderRadius: 12,
                   }}
                 />
-                <Hint>{x.guide.author} via wger · CC BY-SA 3.0</Hint>
+                <Hint>
+                  {x.guide.author} {tr("via wger · CC BY-SA 3.0")}
+                </Hint>
                 <Row>
                   <Button
-                    label="Original"
+                    label={tr("Original")}
                     press={() => Linking.openURL(x.guide!.source!)}
                   />
                   <Button
-                    label="Lizenz"
+                    label={tr("Lizenz")}
                     press={() => Linking.openURL(x.guide!.license!)}
                   />
                 </Row>
               </>
             )}
             <T>
-              {de(x.muscle_group)} · {de(x.equipment)}
+              {tr(de(x.muscle_group))} · {tr(de(x.equipment))}
             </T>
-            <Hint>{x.guide?.secondary}</Hint>
+            <Hint>{tr(x.guide?.secondary)}</Hint>
             {pictures["/exercises/zone-" + x.muscle_group + ".png"] && (
               <Image
-                accessibilityLabel={"Muskelregion · " + de(x.muscle_group)}
+                accessibilityLabel={
+                  "" + tr("Muskelregion ·") + " " + tr(de(x.muscle_group))
+                }
                 source={pictures["/exercises/zone-" + x.muscle_group + ".png"]}
                 resizeMode="contain"
                 style={{ width: "100%", height: 154 }}
               />
             )}
             {x.guide?.steps && (
-              <Card title={"Technik · " + x.guide.level}>
-                <Hint>Orientierung · Fachprüfung ausstehend</Hint>
+              <Card title={"" + tr("Technik ·") + " " + tr(x.guide.level)}>
+                <Hint>{tr("Orientierung · Fachprüfung ausstehend")}</Hint>
                 {x.guide.steps.map((v, i) => (
                   <T key={i}>
-                    {["01 Start", "02 Bewegung", "03 Abschluss"][i]} · {v}
+                    {[tr("01 Start"), tr("02 Bewegung"), tr("03 Abschluss")][i]}{" "}
+                    · {tr(v)}
                   </T>
                 ))}
                 <T>
-                  {x.guide.mistake}? {x.guide.correction}
+                  {tr(x.guide.mistake)}? {tr(x.guide.correction)}
                 </T>
-                <Hint>{x.guide.safety}</Hint>
+                <Hint>{tr(x.guide.safety)}</Hint>
               </Card>
             )}
-            <T>{x.description || "Keine Beschreibung vorhanden."}</T>
+            <T>
+              {(x.guide ? tr(x.description) : x.description) ||
+                tr("Keine Beschreibung vorhanden.")}
+            </T>
             <Button
               primary
-              label="Training starten"
+              label={tr("Training starten")}
               press={() =>
                 nav.navigate("Protokoll", {
                   title: title(x),
@@ -201,17 +220,17 @@ export function Exercises() {
                 })
               }
             />
-            <Hint>Alternativen nach Ausrüstung</Hint>
+            <Hint>{tr("Alternativen nach Ausrüstung")}</Hint>
             <Choice
               values={["Alle", ...Object.values(equipment)]}
               value={gear}
               change={choose}
             />
-            {!alt.length && <Hint>Keine passenden Alternativen.</Hint>}
+            {!alt.length && <Hint>{tr("Keine passenden Alternativen.")}</Hint>}
             {alt.map((i) => (
               <Button
                 key={i.id}
-                label={title(i) + " · " + de(i.equipment)}
+                label={tr(title(i)) + " · " + tr(de(i.equipment))}
                 press={() => open(i.id)}
               />
             ))}
@@ -219,8 +238,8 @@ export function Exercises() {
         ) : (
           <>
             <Card>
-              <Field label="Übung suchen" value={q} onChangeText={type} />
-              <Hint>Muskelgruppe</Hint>
+              <Field label={tr("Übung suchen")} value={q} onChangeText={type} />
+              <Hint>{tr("Muskelgruppe")}</Hint>
               <Choice
                 values={[
                   "Alle",
@@ -229,14 +248,14 @@ export function Exercises() {
                 value={muscle}
                 change={filter}
               />
-              <Hint>Ausrüstung</Hint>
+              <Hint>{tr("Ausrüstung")}</Hint>
               <Choice
                 values={["Alle", ...Object.values(equipment)]}
                 value={gear}
                 change={choose}
               />
               <Button
-                label="Standardübungen ergänzen"
+                label={tr("Standardübungen ergänzen")}
                 press={() =>
                   s.save(() => s.api.api("/exercises/seed-defaults", "POST"))
                 }
@@ -244,18 +263,20 @@ export function Exercises() {
             </Card>
             {!shown.length && (
               <Hint>
-                Keine Treffer. Prüfe die Filter oder ergänze Standardübungen.
+                {tr(
+                  "Keine Treffer. Prüfe die Filter oder ergänze Standardübungen.",
+                )}
               </Hint>
             )}
             {shown.map((i) => (
               <Button
                 key={i.id}
                 label={
-                  title(i) +
+                  tr(title(i)) +
                   " · " +
-                  de(i.muscle_group) +
+                  tr(de(i.muscle_group)) +
                   " · " +
-                  de(i.equipment)
+                  tr(de(i.equipment))
                 }
                 press={() => open(i.id)}
               />
@@ -266,6 +287,8 @@ export function Exercises() {
   );
 }
 export function Plans() {
+  const { t: tr } = useLanguage();
+
   const nav = useNav(),
     s = useData("plans", (c) =>
       Promise.all([
@@ -281,7 +304,7 @@ export function Plans() {
   const name = (id: string) => de(s.data?.[0].find((x) => x.id === id)?.name);
   return (
     <Page s={s}>
-      <Card title="Trainingsplan erstellen">
+      <Card title={tr("Trainingsplan erstellen")}>
         <Choice
           values={["Muskelaufbau", "Kraft", "Kraftausdauer"]}
           value={goal}
@@ -293,17 +316,17 @@ export function Plans() {
           change={experience}
         />
         <Field
-          label="Tage pro Woche"
+          label={tr("Tage pro Woche")}
           numeric
           value={days}
           onChangeText={count}
         />
-        <Hint>Ausrüstung · Mehrfachauswahl</Hint>
+        <Hint>{tr("Ausrüstung · Mehrfachauswahl")}</Hint>
         <Row>
           {Object.entries(equipment).map(([k, label]) => (
             <Button
               key={k}
-              label={label}
+              label={tr(label)}
               primary={gear.includes(k)}
               press={() =>
                 equip(
@@ -315,7 +338,7 @@ export function Plans() {
         </Row>
         <Button
           primary
-          label="Erstellen und speichern"
+          label={tr("Erstellen und speichern")}
           disabled={s.busy || !gear.length}
           press={() =>
             s.save(() =>
@@ -329,24 +352,24 @@ export function Plans() {
           }
         />
         <Button
-          label="Übungskatalog öffnen"
+          label={tr("Übungskatalog öffnen")}
           press={() => nav.navigate("Übungen")}
         />
       </Card>
-      {s.data && !s.data[1].length && <Hint>Noch keine Pläne.</Hint>}
+      {s.data && !s.data[1].length && <Hint>{tr("Noch keine Pläne.")}</Hint>}
       {s.data?.[1].map((p) => (
         <Card key={p.id} title={p.name}>
           {p.items.map((i) => (
             <View key={i.sort_order}>
               <T>
-                {name(i.exercise_id)} · {i.target_sets} ×{" "}
-                {i.target_reps ?? "offen"}
+                {tr(name(i.exercise_id))} · {i.target_sets} ×{" "}
+                {i.target_reps ?? tr("offen")}
               </T>
-              <Hint>{s.data?.[2][i.exercise_id]}</Hint>
+              <Hint>{tr(s.data?.[2][i.exercise_id])}</Hint>
             </View>
           ))}
           <Button
-            label="Plan starten"
+            label={tr("Plan starten")}
             press={() =>
               nav.push("Protokoll", {
                 title: p.name,
@@ -365,6 +388,8 @@ export function Plans() {
   );
 }
 export function Workouts() {
+  const { t: tr } = useLanguage();
+
   const nav = useNav();
   const s = useData("workouts", (c) =>
     Promise.all([catalog(c), c.api<Workout[]>("/workouts?limit=30")]),
@@ -373,7 +398,7 @@ export function Workouts() {
   return (
     <Page s={s}>
       <Button
-        label="Training erfassen"
+        label={tr("Training erfassen")}
         primary
         press={() => nav.push("Protokoll")}
       />
@@ -382,23 +407,28 @@ export function Workouts() {
           <Button key={v} label={v} press={() => nav.navigate(v)} />
         ))}
       </Row>
-      {s.data && !s.data[1].length && <Hint>Noch keine Trainings.</Hint>}
+      {s.data && !s.data[1].length && (
+        <Hint>{tr("Noch keine Trainings.")}</Hint>
+      )}
       {s.data?.[1].map((w) => (
         <Card title={w.title} key={w.id}>
           <Hint>
-            {date(w.performed_at)} · {fmt(w.total_volume_kg ?? 0)} kg Volumen
+            {date(w.performed_at)} · {fmt(w.total_volume_kg ?? 0)}{" "}
+            {tr("kg Volumen")}
           </Hint>
           <Button
-            label={w.sets.length + " Sätze"}
+            label={w.sets.length + (" " + tr("Sätze") + "")}
             press={() => show(id === w.id ? "" : w.id)}
           />
           {w.id === id &&
             w.sets.map((x, i) => (
               <T key={i}>
                 {de(s.data?.[0].find((y) => x.exercise_id === y.id)?.name)} ·{" "}
-                {x.reps} Wdh. ·{" "}
-                {x.weight_kg == null ? "ohne Last" : fmt(x.weight_kg) + " kg"}
-                {x.rpe ? " · Belastung " + fmt(x.rpe) : ""}
+                {x.reps} {tr("Wdh. ·")}{" "}
+                {x.weight_kg == null
+                  ? tr("ohne Last")
+                  : fmt(x.weight_kg) + " kg"}
+                {x.rpe ? " " + tr("· Belastung") + " " + fmt(x.rpe) : ""}
               </T>
             ))}
         </Card>
@@ -407,6 +437,8 @@ export function Workouts() {
   );
 }
 export function Log() {
+  const { t: tr } = useLanguage();
+
   const nav = useNav(),
     init = useRoute<RouteProp<Routes, "Protokoll">>().params;
   const s = useData("catalog", catalog);
@@ -422,7 +454,9 @@ export function Log() {
   );
   const [done, saved] = useState(false);
   const shown = s.data
-    ?.filter((x) => title(x).toLowerCase().includes(q.toLowerCase()))
+    ?.filter((x) =>
+      (title(x) + " " + tr(title(x))).toLowerCase().includes(q.toLowerCase()),
+    )
     .slice(0, 8);
   function update(i: number, patch: Partial<SetItem>) {
     edit(sets.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -431,16 +465,20 @@ export function Log() {
     <Page s={s}>
       {done ? (
         <Button
-          label="Zum Trainingsverlauf"
+          label={tr("Zum Trainingsverlauf")}
           press={() => nav.popTo("Training")}
         />
       ) : (
         <>
-          <Card title="Neue Einheit">
-            <Field label="Titel" value={name} onChangeText={set} />
-            <Field label="Datum (JJJJ-MM-TT)" value={day} onChangeText={when} />
+          <Card title={tr("Neue Einheit")}>
+            <Field label={tr("Titel")} value={name} onChangeText={set} />
             <Field
-              label="Dauer in Minuten"
+              label={tr("Datum (JJJJ-MM-TT)")}
+              value={day}
+              onChangeText={when}
+            />
+            <Field
+              label={tr("Dauer in Minuten")}
               numeric
               value={duration}
               onChangeText={minutes}
@@ -456,51 +494,51 @@ export function Log() {
               {!sets.slice(0, i).some((previous) => previous.id === x.id) && (
                 <Hint>
                   {advice.loading
-                    ? "Verlauf wird geladen …"
+                    ? tr("Verlauf wird geladen …")
                     : advice.error
-                      ? "Trainingshinweis nicht verfügbar."
+                      ? tr("Trainingshinweis nicht verfügbar.")
                       : (advice.data?.[x.id] ??
-                        "Noch kein vorheriger Satz für diese Übung.")}
+                        tr("Noch kein vorheriger Satz für diese Übung."))}
                 </Hint>
               )}
               <Field
                 numeric
-                label="Wiederholungen"
+                label={tr("Wiederholungen")}
                 value={x.reps}
                 onChangeText={(reps) => update(i, { reps })}
               />
               <Field
                 numeric
-                label="Zusatzgewicht (kg)"
+                label={tr("Zusatzgewicht (kg)")}
                 value={x.kg}
                 onChangeText={(kg) => update(i, { kg })}
               />
               <Field
                 numeric
-                label="Belastung (RPE 1–10)"
+                label={tr("Belastung (RPE 1–10)")}
                 value={x.rpe}
                 onChangeText={(rpe) => update(i, { rpe })}
               />
               <Row>
                 <Button
-                  label="Satz kopieren"
+                  label={tr("Satz kopieren")}
                   press={() => edit([...sets, x])}
                 />
                 <Button
-                  label="Entfernen"
+                  label={tr("Entfernen")}
                   press={() => edit(sets.filter((_, j) => i !== j))}
                 />
               </Row>
             </Card>
           ))}
           {sets.length > 0 && <Rest sets={sets} />}
-          <Card title="Satz hinzufügen">
-            <Field label="Übungsname" value={q} onChangeText={type} />
+          <Card title={tr("Satz hinzufügen")}>
+            <Field label={tr("Übungsname")} value={q} onChangeText={type} />
             <Row>
               {shown?.map((x) => (
                 <Button
                   key={x.id}
-                  label={title(x)}
+                  label={tr(title(x))}
                   press={() => {
                     edit([...sets, { id: x.id, reps: "", kg: "", rpe: "" }]);
                     if (!name) set(title(x));
@@ -510,7 +548,7 @@ export function Log() {
             </Row>
             {!shown?.length && (
               <Button
-                label="Übungskatalog öffnen"
+                label={tr("Übungskatalog öffnen")}
                 press={() => nav.navigate("Übungen")}
               />
             )}
@@ -518,7 +556,7 @@ export function Log() {
           <Button
             primary
             disabled={s.busy || !sets.length || !name.trim()}
-            label="Training speichern"
+            label={tr("Training speichern")}
             press={async () => {
               if (
                 await s.run(
@@ -554,6 +592,8 @@ type Snapshot = {
   exercise_name?: string;
 };
 export function Live() {
+  const { t: tr } = useLanguage();
+
   const api = useApi(),
     focused = useIsFocused();
   const socket = useRef<WebSocket | null>(null);
@@ -618,22 +658,25 @@ export function Live() {
   }
   return (
     <Page>
-      <Card title="Live-Training">
-        <T>{status}</T>
+      <Card title={tr("Live-Training")}>
+        <T>{tr(status)}</T>
         {status === "Verbunden" ? (
           <>
-            <Field label="Übung" value={exercise} onChangeText={type} />
+            <Field label={tr("Übung")} value={exercise} onChangeText={type} />
             <Button
               primary
-              label="Satz zählen"
+              label={tr("Satz zählen")}
               disabled={!exercise.trim()}
               press={() => send("set_logged")}
             />
-            <Button label="Training beenden" press={() => send("ended")} />
+            <Button
+              label={tr("Training beenden")}
+              press={() => send("ended")}
+            />
           </>
         ) : (
           <Button
-            label="Verbinden"
+            label={tr("Verbinden")}
             press={() => {
               change("Verbinde …");
               start((x) => x + 1);
@@ -641,12 +684,13 @@ export function Live() {
           />
         )}
         <T>
-          {session?.set_count ?? 0} Sätze ·{" "}
-          {session?.exercise_name ?? "Keine Übung"}
+          {session?.set_count ?? 0} {tr("Sätze ·")}{" "}
+          {session?.exercise_name ?? tr("Keine Übung")}
         </T>
         <Hint>
-          Live-Zähler für die aktuelle Sitzung. Dauerhaft speicherst du deine
-          Sätze im Trainingsprotokoll.
+          {tr(
+            "Live-Zähler für die aktuelle Sitzung. Dauerhaft speicherst du deine Sätze im Trainingsprotokoll.",
+          )}
         </Hint>
       </Card>
     </Page>

@@ -25,12 +25,14 @@ const muscles = [
   "biceps",
 ];
 function Image({ x }: { x: Exercise }) {
+  const { t: tr } = useLanguage();
+
   return (
     <img
       className="exercise-image rounded-xl bg-white object-contain w-full h-full"
       loading="lazy"
       src={x.guide?.image || fallback}
-      alt={x.guide?.image ? de(x.name) : "Übung ohne Abbildung"}
+      alt={x.guide?.image ? tr(de(x.name)) : tr("Übung ohne Abbildung")}
       onError={(e) => {
         if (e.currentTarget.getAttribute("src") !== fallback)
           e.currentTarget.src = fallback;
@@ -54,7 +56,7 @@ export function Exercises() {
   return isAuthenticated() ? <Catalog /> : <Navigate to="/login" replace />;
 }
 function Catalog() {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const { data, act, pending, saving, notice, error, fail, reload } =
     useResource(load);
@@ -111,12 +113,16 @@ function Catalog() {
           de(x.muscle_group),
           de(x.equipment),
           x.guide?.secondary,
+          tr(de(x.name)),
+          tr(de(x.muscle_group)),
+          tr(de(x.equipment)),
+          tr(x.guide?.secondary),
         ]
           .join(" ")
           .toLowerCase()
           .includes(q.trim().toLowerCase()),
     )
-    .sort((a, b) => de(a.name).localeCompare(de(b.name), "de"));
+    .sort((a, b) => tr(de(a.name)).localeCompare(tr(de(b.name)), lang));
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -153,7 +159,7 @@ function Catalog() {
         type="button"
         className="h-11 w-11 shrink-0 text-xl text-amber-300"
         disabled={saving}
-        aria-label={de(item.name) + " als Favorit"}
+        aria-label={tr(de(item.name)) + (" " + tr("als Favorit") + "")}
         aria-pressed={!!active}
         onClick={() =>
           act(
@@ -173,8 +179,8 @@ function Catalog() {
   }
   function options(list: string[]) {
     return list.map((v) => (
-      <option key={v} value={v}>
-        {de(v)}
+      <option key={tr(v)} value={tr(v)}>
+        {tr(de(v))}
       </option>
     ));
   }
@@ -191,7 +197,7 @@ function Catalog() {
               fail("");
             }}
           >
-            ← Zur Liste
+            {tr("← Zur Liste")}
           </button>
         ) : (
           <button
@@ -201,20 +207,20 @@ function Catalog() {
               edit(true);
             }}
           >
-            + Eigene Übung
+            {tr("+ Eigene Übung")}
           </button>
         )}
       </header>
       {error && (
         <>
-          <ErrorBanner message={error} />
+          <ErrorBanner message={tr(error)} />
           <button className="secondary" onClick={reload}>
-            Erneut laden
+            {tr("Erneut laden")}
           </button>
         </>
       )}
       <div role="status" className="text-brand-700">
-        {pending ? "Katalog wird geladen …" : notice}
+        {pending ? tr("Katalog wird geladen …") : tr(notice)}
       </div>
       {editing ? (
         <form className="panel" onSubmit={save}>
@@ -229,11 +235,13 @@ function Catalog() {
             />
           </label>
           {matches.error && (
-            <p role="alert">Ähnliche Übungen konnten nicht geladen werden.</p>
+            <p role="alert">
+              {tr("Ähnliche Übungen konnten nicht geladen werden.")}
+            </p>
           )}
           {matches.data?.some((item) => item.id !== id) && (
             <p className="muted">
-              Ähnliche Namen im Katalog ·{" "}
+              {tr("Ähnliche Namen im Katalog ·")}{" "}
               {matches.data
                 .filter((item) => item.id !== id)
                 .map((item) => de(item.name))
@@ -242,7 +250,7 @@ function Catalog() {
           )}
           <div className="fields">
             <label>
-              Hauptmuskel
+              {tr("Hauptmuskel")}
               <select
                 name="muscle_group"
                 defaultValue={x?.muscle_group ?? "legs"}
@@ -261,7 +269,7 @@ function Catalog() {
             </label>
           </div>
           <label>
-            Ausführung
+            {tr("Ausführung")}
             <textarea
               className="field"
               rows={4}
@@ -272,24 +280,26 @@ function Catalog() {
           </label>
           {x?.guide && (
             <p className="muted">
-              Wenn du Name, Ausrüstung oder Hauptmuskel änderst, entfällt die
-              Zuordnung zum Standardbild.
+              {tr(
+                "Wenn du Name, Ausrüstung oder Hauptmuskel änderst, entfällt die Zuordnung zum Standardbild.",
+              )}
             </p>
           )}
           <button disabled={saving} className="action">
-            Übung speichern
+            {tr("Übung speichern")}
           </button>
         </form>
       ) : x ? (
         <>
           <article className="panel">
             {detail.pending && (
-              <p role="status">Details werden aktualisiert …</p>
+              <p role="status">{tr("Details werden aktualisiert …")}</p>
             )}
             {detail.error && (
               <p role="alert">
-                Aktualisierung fehlgeschlagen. Letzter geladener Stand wird
-                angezeigt.
+                {tr(
+                  "Aktualisierung fehlgeschlagen. Letzter geladener Stand wird angezeigt.",
+                )}
               </p>
             )}
             <div className="grid gap-5 md:grid-cols-2">
@@ -299,7 +309,7 @@ function Catalog() {
                 </div>
                 {x.guide?.source && (
                   <p className="mt-2 text-xs text-slate-400">
-                    Bild ·{" "}
+                    {tr("Bild ·")}{" "}
                     <a
                       className="underline"
                       href={x.guide.source}
@@ -322,7 +332,7 @@ function Catalog() {
               </div>
               <div className="space-y-4">
                 <div className="row">
-                  <h2>{de(x.name)}</h2>
+                  <h2>{tr(de(x.name))}</h2>
                   {star(x)}
                 </div>
                 <p>
@@ -330,39 +340,54 @@ function Catalog() {
                     <img
                       className="w-full max-h-44 object-contain rounded-xl"
                       src={"/exercises/zone-" + x.muscle_group + ".png"}
-                      alt={"Muskelregion · " + de(x.muscle_group)}
+                      alt={
+                        "" + tr("Muskelregion ·") + " " + tr(de(x.muscle_group))
+                      }
                     />
                   )}
-                  <span className="muted">Muskelgruppen</span>
-                  {de(x.muscle_group)}
-                  {x.guide && " · " + x.guide.secondary}
+                  <span className="muted">{tr("Muskelgruppen")}</span>
+                  {tr(de(x.muscle_group))}
+                  {x.guide && " · " + tr(x.guide.secondary)}
                 </p>
                 <p>
                   <span className="muted">{tr("Ausrüstung")}</span>
-                  {x.name === "Pull-Up" ? "Klimmzugstange" : de(x.equipment)}
+                  {x.name === "Pull-Up"
+                    ? tr("Klimmzugstange")
+                    : tr(de(x.equipment))}
                 </p>
                 <p>
-                  <span className="muted">Ausführung</span>
-                  {x.description || "Noch keine Anleitung hinterlegt."}
+                  <span className="muted">{tr("Ausführung")}</span>
+                  {(x.guide ? tr(x.description) : x.description) ||
+                    tr("Noch keine Anleitung hinterlegt.")}
                 </p>
                 {x.guide?.steps && (
                   <section className="photo-item space-y-3">
-                    <strong>Technik · {x.guide.level}</strong>
+                    <strong>
+                      {tr("Technik ·")} {tr(x.guide.level)}
+                    </strong>
                     <p className="muted">
-                      Orientierung · Prüfung durch Fachpersonal ausstehend
+                      {tr(
+                        "Orientierung · Prüfung durch Fachpersonal ausstehend",
+                      )}
                     </p>
                     {x.guide.steps.map((v, i) => (
                       <p key={i}>
                         <b className="text-brand-500">
-                          {["01 Start", "02 Bewegung", "03 Abschluss"][i]}
+                          {
+                            [
+                              tr("01 Start"),
+                              tr("02 Bewegung"),
+                              tr("03 Abschluss"),
+                            ][i]
+                          }
                         </b>
                         <br />
-                        {v}
+                        {tr(v)}
                       </p>
                     ))}
-                    <h3>{x.guide.mistake}?</h3>
-                    <p>{x.guide.correction}</p>
-                    <small>{x.guide.safety}</small>
+                    <h3>{tr(x.guide.mistake)}?</h3>
+                    <p>{tr(x.guide.correction)}</p>
+                    <small>{tr(x.guide.safety)}</small>
                   </section>
                 )}
                 <Link
@@ -382,7 +407,7 @@ function Catalog() {
                     },
                   }}
                 >
-                  Training starten
+                  {tr("Training starten")}
                 </Link>{" "}
                 <Link
                   className="secondary"
@@ -394,7 +419,7 @@ function Catalog() {
                     },
                   }}
                 >
-                  Verbrauch schätzen
+                  {tr("Verbrauch schätzen")}
                 </Link>
               </div>
             </div>
@@ -407,14 +432,14 @@ function Catalog() {
                     edit(true);
                   }}
                 >
-                  Bearbeiten
+                  {tr("Bearbeiten")}
                 </button>
                 <button
                   disabled={saving}
                   className="danger"
                   onClick={async () => {
                     if (
-                      confirm("Übung entfernen?") &&
+                      confirm(tr("Übung entfernen?")) &&
                       (await act(
                         () => send("/exercises/" + id, "DELETE"),
                         "Übung entfernt.",
@@ -428,7 +453,9 @@ function Catalog() {
               </div>
             )}
           </article>
-          <h2>Alternativen für {de(x.muscle_group)}</h2>
+          <h2>
+            {tr("Alternativen für")} {tr(de(x.muscle_group))}
+          </h2>
           <label>
             {tr("Ausrüstung")}
             <select value={gear} onChange={(e) => choose(e.target.value)}>
@@ -443,7 +470,7 @@ function Catalog() {
             {tr("Suche")}
             <input
               type="search"
-              placeholder="Name, Muskel oder Gerät"
+              placeholder={tr("Name, Muskel oder Gerät")}
               value={q}
               onChange={(e) => query(e.target.value)}
             />
@@ -470,14 +497,15 @@ function Catalog() {
               aria-pressed={only}
               onClick={() => toggle(!only)}
             >
-              ★ Favoriten ({data?.count ?? 0})
+              {tr("★ Favoriten (")}
+              {data?.count ?? 0})
             </button>
             <button
               disabled={saving || pending}
               className="secondary"
               onClick={() => act(seed, "Standardübungen ergänzt.")}
             >
-              Standardübungen ergänzen
+              {tr("Standardübungen ergänzen")}
             </button>
           </div>
         </section>
@@ -500,9 +528,9 @@ function Catalog() {
                   <Image x={item} />
                 </span>
                 <span className="min-w-0">
-                  <strong>{de(item.name)}</strong>
+                  <strong>{tr(de(item.name))}</strong>
                   <span className="muted">
-                    {de(item.muscle_group)} · {de(item.equipment)}
+                    {tr(de(item.muscle_group))} · {tr(de(item.equipment))}
                   </span>
                 </span>
               </button>
@@ -512,8 +540,10 @@ function Catalog() {
           {!(x ? alternatives(all, x, gear) : shown).length && (
             <p className="muted">
               {all.length
-                ? "Keine Treffer. Ändere die Filter."
-                : "Ergänze die Standardübungen oder lege eine eigene Übung an."}
+                ? tr("Keine Treffer. Ändere die Filter.")
+                : tr(
+                    "Ergänze die Standardübungen oder lege eine eigene Übung an.",
+                  )}
             </p>
           )}
         </div>

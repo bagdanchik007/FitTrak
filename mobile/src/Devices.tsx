@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, { useState } from "react";
 import { Alert, Platform } from "react-native";
 import { active, connect, disconnect, synchronize } from "./activity";
@@ -15,6 +16,8 @@ export function Devices({
   day: string;
   reload: () => Promise<void>;
 }) {
+  const { t: tr } = useLanguage();
+
   const s = useData("activity" + day, async (api) =>
     Promise.all([
       api.api<Record<string, { days: number; steps: number }>>(
@@ -38,7 +41,7 @@ export function Devices({
     });
   }
   return (
-    <Card title="Aktivitätsdaten">
+    <Card title={tr("Aktivitätsdaten")}>
       {s.data &&
         Object.entries({
           day: "Tag",
@@ -49,38 +52,44 @@ export function Devices({
           const row = s.data![0][k];
           return (
             <T key={k}>
-              {label} ·{" "}
+              {tr(label)} ·{" "}
               {row.days
-                ? fmt(row.steps) + " Schritte an " + row.days + " Tag(en)"
-                : "Keine Daten"}
+                ? fmt(row.steps) +
+                  (" " + tr("Schritte an") + " ") +
+                  row.days +
+                  (" " + tr("Tag(en)") + "")
+                : tr("Keine Daten")}
             </T>
           );
         })}
       {Platform.OS !== "web" && (
         <>
           <Hint>
-            Mit deiner Zustimmung liest FitTrack Schritte, aktive Kalorien und
-            Strecke aus {name} einschließlich verbundener Uhren oder zählt per
-            Bewegungssensor. Bis zu 30 Tage werden verschlüsselt auf dem Gerät
-            zwischengespeichert und an dein Konto übertragen. Manuelle Tage
-            haben Vorrang. Kein GPS.
+            {tr(
+              "Mit deiner Zustimmung liest FitTrack Schritte, aktive Kalorien und Strecke aus",
+            )}{" "}
+            {name}{" "}
+            {tr(
+              "einschließlich verbundener Uhren oder zählt per Bewegungssensor. Bis zu 30 Tage werden verschlüsselt auf dem Gerät zwischengespeichert und an dein Konto übertragen. Manuelle Tage haben Vorrang. Kein GPS.",
+            )}
           </Hint>
           {c ? (
             <>
               <T>
                 {own
-                  ? (c.sensor ? "Bewegungssensor" : name) + " aktiviert"
-                  : "Anderes Konto verbunden"}
+                  ? (c.sensor ? tr("Bewegungssensor") : name) +
+                    (" " + tr("aktiviert") + "")
+                  : tr("Anderes Konto verbunden")}
               </T>
               {own && (
                 <Button
-                  label="Jetzt synchronisieren"
+                  label={tr("Jetzt synchronisieren")}
                   press={() => start()}
                   disabled={s.busy}
                 />
               )}
               <Button
-                label="Trennen und lokalen Puffer löschen"
+                label={tr("Trennen und lokalen Puffer löschen")}
                 press={() =>
                   s.run(async () => {
                     await disconnect();
@@ -90,34 +99,36 @@ export function Devices({
                 }
               />
               <Hint>
-                Zum Entzug der Leserechte bitte auch die Systemeinstellungen
-                öffnen.
+                {tr(
+                  "Zum Entzug der Leserechte bitte auch die Systemeinstellungen öffnen.",
+                )}
               </Hint>
             </>
           ) : (
             <>
               <Field
                 numeric
-                label="Schrittlänge (cm)"
+                label={tr("Schrittlänge (cm)")}
                 value={stride}
                 onChangeText={set}
               />
               <Row>
                 <Button
                   disabled={s.busy}
-                  label={name + " erlauben"}
+                  label={name + (" " + tr("erlauben") + "")}
                   press={() => start(false)}
                 />
                 <Button
                   disabled={s.busy}
-                  label="Sensor erlauben"
+                  label={tr("Sensor erlauben")}
                   press={() => start(true)}
                 />
               </Row>
               {Platform.OS === "android" && (
                 <Hint>
-                  Der direkte Sensor zählt nur während der App-Nutzung ab
-                  Aktivierung.
+                  {tr(
+                    "Der direkte Sensor zählt nur während der App-Nutzung ab Aktivierung.",
+                  )}
                 </Hint>
               )}
             </>
@@ -126,16 +137,18 @@ export function Devices({
       )}
       {Platform.OS !== "web" && s.data && !c && (
         <Button
-          label="Importierte Tage löschen"
+          label={tr("Importierte Tage löschen")}
           disabled={s.busy}
           press={() =>
             Alert.alert(
-              "Importierte Tage löschen?",
-              "Dies entfernt alle automatisch erfassten Aktivitätstage in deinem Konto. Manuelle Schritte bleiben erhalten.",
+              tr("Importierte Tage löschen?"),
+              tr(
+                "Dies entfernt alle automatisch erfassten Aktivitätstage in deinem Konto. Manuelle Schritte bleiben erhalten.",
+              ),
               [
-                { text: "Abbrechen", style: "cancel" },
+                { text: tr("Abbrechen"), style: "cancel" },
                 {
-                  text: "Löschen",
+                  text: tr("Löschen"),
                   style: "destructive",
                   onPress: () =>
                     void s.save(async () => {
@@ -150,7 +163,9 @@ export function Devices({
         />
       )}
       <Hint>
-        {s.busy ? "Synchronisiere …" : s.error || message || s.notice}
+        {s.busy
+          ? tr("Synchronisiere …")
+          : tr(s.error) || tr(message) || tr(s.notice)}
       </Hint>
     </Card>
   );

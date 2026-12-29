@@ -16,7 +16,7 @@ export function Activity() {
   return isAuthenticated() ? <Feed /> : <Navigate to="/login" replace />;
 }
 function Feed() {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const [filter, choose] = useState("");
   const s = useResource(() => fetchActivity(20, filter), filter);
@@ -26,7 +26,7 @@ function Feed() {
       <div className="row">
         <h1>{tr("Verlauf")}</h1>
         <label>
-          Einträge
+          {tr("Einträge")}
           <select value={filter} onChange={(e) => choose(e.target.value)}>
             <option value="">{tr("Alle")}</option>
             <option value="workout">{tr("Trainings")}</option>
@@ -39,7 +39,7 @@ function Feed() {
         {items.length === 0 && !s.error && !s.pending && (
           <li>
             <EmptyState
-              title="Noch keine Einträge"
+              title={tr("Noch keine Einträge")}
               hint="Hier erscheinen deine Trainings und Gewichtseinträge."
             />
           </li>
@@ -50,11 +50,11 @@ function Feed() {
             className="rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3"
           >
             <p className="text-xs uppercase tracking-wide text-slate-500">
-              {item.type === "workout" ? "Training" : "Körpergewicht"}
+              {item.type === "workout" ? tr("Training") : tr("Körpergewicht")}
             </p>
             <p className="font-medium">
               {item.type === "body_weight"
-                ? Number(item.meta?.weight_kg).toLocaleString("de-DE") + " kg"
+                ? Number(item.meta?.weight_kg).toLocaleString(lang) + " kg"
                 : item.title}
             </p>
             <p className="text-xs text-slate-500">

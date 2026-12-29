@@ -114,7 +114,7 @@ export function Register() {
           {testing ? tr("Bitte warten …") : score}
         </p>
         {error && (
-          <ErrorBanner message={error} onDismiss={() => setError(null)} />
+          <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
         )}
         <button
           type="submit"

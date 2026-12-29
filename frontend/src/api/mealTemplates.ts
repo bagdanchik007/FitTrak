@@ -14,9 +14,9 @@ export type Template = {
   items: Portion[];
   totals: { kcal: number; protein: number; carbs: number; fat: number };
 };
-export const portion = (m: Portion) =>
+export const portion = (m: Portion, tr = (value: string) => value) =>
   [
-    m.meal_type,
+    tr(m.meal_type ?? ""),
     m.name,
     m.quantity &&
       m.quantity_unit &&
@@ -25,14 +25,14 @@ export const portion = (m: Portion) =>
   ]
     .filter(Boolean)
     .join(" · ");
-export const summary = (m: Template) =>
+export const summary = (m: Template, tr = (value: string) => value) =>
   [
     m.totals.kcal + " kcal",
     ...(["protein", "carbs", "fat"] as const).map(
       (k, i) =>
         m.totals[k].toLocaleString("de-DE") +
         " g " +
-        ["Eiweiß", "KH", "Fett"][i],
+        tr(["Eiweiß", "KH", "Fett"][i]),
     ),
   ].join(" · ");
 export const search = (rows: Template[], q: string) =>
