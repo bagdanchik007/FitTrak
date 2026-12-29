@@ -6,6 +6,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
+from app.application.services.catalog_service import visible
 from app.core.dependencies import CurrentUserId, DbSession
 from app.core.limits import MAX_PAGE_SIZE, MAX_SETS_PER_WORKOUT
 from app.core.messages import EXERCISE_NOT_FOUND, WORKOUT_NOT_FOUND
@@ -13,7 +14,7 @@ from app.domain.workout.services import calculate_session_volume
 from app.domain.workout.title import normalize_workout_title
 from app.infrastructure.database.models.exercise import ExerciseModel
 from app.infrastructure.database.models.workout import WorkoutModel, WorkoutSetModel
-from app.schemas.workout import WorkoutCreate, WorkoutRead, WorkoutUpdate
+from app.schemas.workout import WorkoutCreate, WorkoutRead, WorkoutSetCreate, WorkoutUpdate
 
 router = APIRouter(prefix="/workouts", tags=["Workouts"])
 
@@ -298,3 +299,32 @@ async def rest_suggestion_endpoint(
     from app.application.services.rest_service import rest_suggestion
 
     return rest_suggestion(reps, weight_kg)
+
+
+@router.post("/{workout_id:uuid}/sets", status_code=204)
+async def append_set(
+    workout_id: UUID, data: WorkoutSetCreate, user_id: CurrentUserId, db: DbSession
+) -> None:
+    workout = await db.scalar(
+        select(WorkoutModel)
+        .where(
+            WorkoutModel.id == workout_id,
+            WorkoutModel.user_id == user_id,
+            WorkoutModel.deleted_at.is_(None),
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if not workout:
+        raise HTTPException(404, WORKOUT_NOT_FOUND)
+    if not await db.scalar(
+        select(ExerciseModel.id).where(ExerciseModel.id == data.exercise_id, visible(user_id))
+    ):
+        raise HTTPException(404, EXERCISE_NOT_FOUND)
+    if (
+        data.set_number != max((s.set_number for s in workout.sets), default=0) + 1
+        or len(workout.sets) >= MAX_SETS_PER_WORKOUT
+    ):
+        raise HTTPException(409, "Training geändert oder voll.")
+    db.add(WorkoutSetModel(workout_id=workout_id, **data.model_dump()))
+    await db.flush()

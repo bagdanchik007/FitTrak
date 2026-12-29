@@ -9,6 +9,7 @@ from app.application.services.progress_service import ProgressService
 from app.application.services.training_history import completed_sets
 from app.core.dependencies import CurrentUserId, DbSession
 from app.domain.progress.analysis import analyze
+from app.domain.progress.load import LoadReport, calculate
 from app.infrastructure.repositories.progress_repository import SQLAlchemyProgressRepository
 from app.schemas.progress import Analysis, PersonalRecord, ProgressSummary
 
@@ -85,3 +86,13 @@ async def analysis(
     today = date.today()
     rows = await completed_sets(db, user_id, today - timedelta(days=int(days) - 1))
     return Analysis(**analyze(rows, today, int(days)))
+
+
+@router.get("/muscle-load")
+async def muscle_load(
+    user_id: CurrentUserId, db: DbSession, days: Literal["7", "30", "90", "all"] = "30"
+) -> LoadReport:
+    today = date.today()
+    period = 0 if days == "all" else int(days)
+    start = today - timedelta(days=period - 1) if period else None
+    return calculate(await completed_sets(db, user_id, start), today, period)

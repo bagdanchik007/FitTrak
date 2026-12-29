@@ -16,7 +16,7 @@ from app.infrastructure.database.models.template import (
     WorkoutTemplateItemModel,
     WorkoutTemplateModel,
 )
-from app.schemas.template import PlanRequest, TemplateCreate, TemplateRead
+from app.schemas.template import PlanRequest, TemplateCreate, TemplateItemCreate, TemplateRead
 
 router = APIRouter(prefix="/templates", tags=["Templates"])
 
@@ -195,3 +195,37 @@ async def generate_plan(
 @router.get("/progression")
 async def overload(user_id: CurrentUserId, db: DbSession) -> dict[UUID, str]:
     return progression(await completed_sets(db, user_id))
+
+
+@router.post("/{template_id:uuid}/items", status_code=204)
+async def append_item(
+    template_id: UUID, data: TemplateItemCreate, user_id: CurrentUserId, db: DbSession
+) -> None:
+    plan = await db.scalar(
+        select(WorkoutTemplateModel)
+        .where(
+            WorkoutTemplateModel.id == template_id,
+            WorkoutTemplateModel.user_id == user_id,
+            WorkoutTemplateModel.deleted_at.is_(None),
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if not plan:
+        raise HTTPException(404, TEMPLATE_NOT_FOUND)
+    if not await db.scalar(
+        select(ExerciseModel.id).where(ExerciseModel.id == data.exercise_id, visible(user_id))
+    ):
+        raise HTTPException(404, "Übung nicht gefunden")
+    if any(item.exercise_id == data.exercise_id for item in plan.items):
+        raise HTTPException(409, "Übung bereits im Plan.")
+    db.add(
+        WorkoutTemplateItemModel(
+            template_id=template_id,
+            exercise_id=data.exercise_id,
+            target_sets=data.target_sets,
+            target_reps=data.target_reps,
+            sort_order=max((i.sort_order for i in plan.items), default=-1) + 1,
+        )
+    )
+    await db.flush()

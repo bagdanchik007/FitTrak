@@ -1,5 +1,6 @@
 from sqlalchemy import select
 
+from app.domain.exercise.academy import LESSONS
 from app.infrastructure.database.models.exercise import ExerciseModel
 from app.infrastructure.database.models.user import UserModel
 
@@ -74,3 +75,6 @@ async def seed_catalog(db, user_id):
     db.add_all(rows)
     await db.flush()
     return rows
+
+
+DEFAULT_EXERCISES.extend((k, v.region, v.equipment) for k, v in LESSONS.items())

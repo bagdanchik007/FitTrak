@@ -1,5 +1,7 @@
 """Local instructions and attribution for unmodified illustrations."""
 
+from app.domain.exercise.academy import LESSONS
+
 GUIDES = {
     "Bench Press": {
         "secondary": "Trizeps, vordere Schulter",
@@ -328,3 +330,5 @@ GUIDES = {
         "und führe sie zurück.",
     },
 }
+
+GUIDES.update({k: {"description": v.purpose, "secondary": v.assisting} for k, v in LESSONS.items()})

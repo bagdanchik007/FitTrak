@@ -20,6 +20,9 @@ async def completed_sets(db, user_id, start=None):
             Set.exercise_id,
             Set.weight_kg,
             Set.reps,
+            Set.rpe,
+            Exercise.guide_key,
+            Exercise.equipment,
             Exercise.name,
             Exercise.muscle_group,
         )

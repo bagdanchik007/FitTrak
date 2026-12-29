@@ -1,5 +1,7 @@
 """Editorial drafts shared by movement, keyed by stable catalog keys."""
 
+from app.domain.exercise.academy import LESSONS
+
 _ADVANCED = {
     "Enges Bankdrücken",
     "Barbell Row",
@@ -186,3 +188,17 @@ TECHNIQUE = {
     for names, start, move, finish, mistake, fix in _GROUPS
     for key in names
 }
+
+TECHNIQUE.update(
+    {
+        k: {
+            "steps": [v.start, v.move, v.finish],
+            "mistake": v.mistake,
+            "correction": v.correction,
+            "level": "Fortgeschritten"
+            if v.source in {"bar-dip", "romanian-deadlift", "hanging-leg-raise"}
+            else "Grundlagen",
+        }
+        for k, v in LESSONS.items()
+    }
+)
