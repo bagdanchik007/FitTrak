@@ -31,6 +31,7 @@ async def create_exercise(
         id=uuid4(),
         name=normalize_exercise_name(data.name),
         description=data.description,
+        target_map=data.target_map.model_dump() if data.target_map else None,
         muscle_group=data.muscle_group,
         equipment=data.equipment,
         created_by=user_id,
@@ -193,6 +194,10 @@ async def update_exercise(
         for k in ("name", "equipment", "muscle_group")
     ):
         exercise.guide_key = None
+    if "target_map" in data.model_fields_set:
+        exercise.target_map = data.target_map.model_dump() if data.target_map else None
+        if data.target_map:
+            exercise.guide_key = None
     if data.name is not None:
         exercise.name = data.name
     if data.description is not None:

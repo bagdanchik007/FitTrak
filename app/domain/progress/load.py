@@ -40,6 +40,10 @@ class LoadReport(BaseModel):
     muscles: list[MuscleLoad]
 
 
+def effective(s):
+    return (s.weight_kg or 0) + (s.body_load_kg or 0) - (s.assistance_kg or 0)
+
+
 def calculate(rows, today, period):
     peak = defaultdict(float)
     hist = defaultdict(list)
@@ -52,12 +56,14 @@ def calculate(rows, today, period):
             or not s.reps
         ):
             continue
-        shares = involvement(s.guide_key, s.muscle_group).shares()
+        shares = involvement(s.guide_key, s.muscle_group, s.target_map).shares()
         if not shares:
             missing += 1
             continue
         hist[s.exercise_id].append(s)
-        peak[s.exercise_id] = max(peak[s.exercise_id], s.weight_kg or 0)
+        peak[s.exercise_id, bool(s.body_load_kg)] = max(
+            peak[s.exercise_id, bool(s.body_load_kg)], effective(s)
+        )
         for group, share in shares.items():
             by_group[group].append((s, share))
     stats = {}
@@ -80,9 +86,9 @@ def calculate(rows, today, period):
         unknown = 0
         for s, share in items:
             ratio = None
-            if s.weight_kg:
-                volume += share * s.weight_kg * s.reps
-                ratio = s.weight_kg / peak[s.exercise_id]
+            if effective(s):
+                volume += share * effective(s) * s.reps
+                ratio = effective(s) / peak[s.exercise_id, bool(s.body_load_kg)]
                 relative += share * ratio
                 denom += share
             else:

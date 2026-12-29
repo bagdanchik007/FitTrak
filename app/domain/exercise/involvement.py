@@ -11,7 +11,7 @@ class Involvement(BaseModel):
     movement: str | None = None
 
     def shares(self):
-        main = 0.75 if self.secondary else 1
+        main = (0.8 if len(self.primary) == 3 else 0.75) if self.secondary else 1
         return {
             **{k: main / len(self.primary) for k in self.primary},
             **{k: (1 - main) / len(self.secondary) for k in self.secondary},
@@ -74,7 +74,9 @@ REGIONS = {
 GROUPS = sorted({m for movement in MOVEMENTS.values() for m in movement.shares()})
 
 
-def involvement(key: str | None, group: str | None) -> Involvement:
+def involvement(key: str | None, group: str | None, custom=None) -> Involvement:
+    if custom:
+        return Involvement(**custom)
     if key in MOVEMENTS:
         return MOVEMENTS[key]
     group = (group or "").lower().strip()

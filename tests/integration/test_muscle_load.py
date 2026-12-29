@@ -50,3 +50,29 @@ async def test_muscle_load(client):
     url = "/api/v1/templates/" + p["id"] + "/items"
     for who, code in [(b, 404), (a, 204), (a, 409)]:
         assert (await client.post(url, headers=who, json={"exercise_id": key})).status_code == code
+
+
+@pytest.mark.asyncio
+async def test_custom_map_and_assistance(client):
+    a = await login(client, "assist")
+    body = {
+        "name": "Custom",
+        "muscle_group": "back",
+        "target_map": {"primary": ["lats"], "secondary": ["biceps"]},
+    }
+    url = "/api/v1/exercises"
+    key = (await client.post(url, headers=a, json=body)).json()["id"]
+    assert (
+        await client.patch(
+            url + "/" + key,
+            headers=a,
+            json={"target_map": {"primary": ["lats"], "secondary": ["lats"]}},
+        )
+    ).status_code == 422
+    s = {"exercise_id": key, "set_number": 1, "body_load_kg": 80, "assistance_kg": 85, "reps": 5}
+    w = {"title": "Test", "performed_at": date.today().isoformat(), "sets": [s]}
+    assert (await client.post("/api/v1/workouts", headers=a, json=w)).status_code == 422
+    s["assistance_kg"] = 20
+    assert (await client.post("/api/v1/workouts", headers=a, json=w)).status_code == 201
+    data = (await client.get("/api/v1/progress/muscle-load", headers=a)).json()["muscles"]
+    assert {m["group"]: m["volume"] for m in data if m["sets"]} == {"lats": 225, "biceps": 75}

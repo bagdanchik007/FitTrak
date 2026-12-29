@@ -4,11 +4,25 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.exercise.guides import GUIDES
-from app.domain.exercise.involvement import Involvement, involvement
+from app.domain.exercise.involvement import GROUPS, Involvement, involvement
 from app.domain.exercise.technique import TECHNIQUE
 
 
+class TargetMap(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    primary: list[str] = Field(min_length=1, max_length=3)
+    secondary: list[str] = Field(default_factory=list, max_length=6)
+
+    @model_validator(mode="after")
+    def validate_map(self):
+        groups = self.primary + self.secondary
+        if len(set(groups)) != len(groups) or not set(groups).issubset(GROUPS):
+            raise ValueError("Unknown or duplicate muscle")
+        return self
+
+
 class ExerciseBase(BaseModel):
+    target_map: TargetMap | None = None
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(..., min_length=1, max_length=120)
     description: str | None = None
@@ -21,6 +35,7 @@ class ExerciseCreate(ExerciseBase):
 
 
 class ExerciseUpdate(BaseModel):
+    target_map: TargetMap | None = None
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
@@ -55,7 +70,11 @@ class ExerciseRead(ExerciseBase):
 
     @model_validator(mode="after")
     def attach_guide(self):
-        self.muscles = involvement(self.guide_key, self.muscle_group)
+        self.muscles = involvement(
+            self.guide_key,
+            self.muscle_group,
+            self.target_map.model_dump() if self.target_map else None,
+        )
         info = GUIDES.get(self.guide_key)
         if info:
             self.guide = ExerciseGuide(**info, **TECHNIQUE[self.guide_key])

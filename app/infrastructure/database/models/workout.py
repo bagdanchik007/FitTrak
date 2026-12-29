@@ -53,6 +53,8 @@ class WorkoutSetModel(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     set_number: Mapped[int] = mapped_column(Integer, nullable=False)
     reps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    body_load_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    assistance_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
     rpe: Mapped[float | None] = mapped_column(Float, nullable=True)  # Rate of Perceived Exertion
     notes: Mapped[str | None] = mapped_column(String(255), nullable=True)
 

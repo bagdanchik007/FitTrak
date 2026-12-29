@@ -8,7 +8,18 @@ class WorkoutSetBase(BaseModel):
     exercise_id: UUID
     set_number: int = Field(..., ge=1)
     reps: int | None = Field(None, ge=0)
-    weight_kg: float | None = Field(None, ge=0)
+    weight_kg: float | None = Field(None, ge=0, allow_inf_nan=False)
+    body_load_kg: float | None = Field(None, gt=0, le=500)
+    assistance_kg: float | None = Field(None, ge=0, le=500)
+
+    @model_validator(mode="after")
+    def check_support(self):
+        if self.assistance_kg is not None and (
+            not self.body_load_kg or self.assistance_kg >= self.body_load_kg
+        ):
+            raise ValueError("Assistance requires a larger supported body load")
+        return self
+
     rpe: float | None = Field(None, ge=1, le=10)
     notes: str | None = Field(None, max_length=255)
 

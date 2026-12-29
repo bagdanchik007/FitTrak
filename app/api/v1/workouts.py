@@ -71,6 +71,8 @@ async def create_workout(
             set_number=set_data.set_number,
             reps=set_data.reps,
             weight_kg=set_data.weight_kg,
+            assistance_kg=set_data.assistance_kg,
+            body_load_kg=set_data.body_load_kg,
             rpe=set_data.rpe,
             notes=set_data.notes,
         )
