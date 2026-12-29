@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { send } from "../hooks/useResource";
 import { FormEvent, useEffect, useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
@@ -8,6 +9,8 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 export function Templates() {
+  const { t: tr } = useLanguage();
+
   const navigate = useNavigate();
   const [plans, set] = useState<Template[]>([]);
   const [all, catalog] = useState<Exercise[]>([]);
@@ -75,7 +78,7 @@ export function Templates() {
   const name = (id: string) => de(all.find((x) => x.id === id)?.name);
   return (
     <div className="fitness">
-      <h1>Trainingspläne</h1>
+      <h1>{tr("Trainingspläne")}</h1>
       <form onSubmit={load} className="panel">
         <div className="fields">
           <label>
@@ -107,7 +110,7 @@ export function Templates() {
           </label>
         </div>
         <fieldset>
-          <legend>Ausrüstung</legend>
+          <legend>{tr("Ausrüstung")}</legend>
           <div className="flex flex-wrap gap-4">
             {Object.entries(equipment).map(([v, label]) => (
               <label key={v}>
@@ -191,7 +194,7 @@ export function Templates() {
                   modify(p.id, "POST", "/duplicate", "Trainingstag kopiert.")
                 }
               >
-                Kopieren
+                {tr("Kopieren")}
               </button>
               <button
                 disabled={busy}

@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { Account } from "../components/Account";
 import { Link } from "react-router-dom";
 import { fetchInsights, type Insights } from "../api/ai";
@@ -18,7 +19,9 @@ import {
 } from "../lib/softDeleteCopy";
 
 export function Preferences() {
-  useDocumentTitle("Einstellungen");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Einstellungen"));
   const navigate = useNavigate();
   const [insights, show] = useState<Insights>();
   const [status, notify] = useState("");
@@ -132,7 +135,7 @@ export function Preferences() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Profil & Einstellungen</h1>
+      <h1 className="text-2xl font-bold">{tr("Profil & Einstellungen")}</h1>
       {error && (
         <ErrorBanner message={error} onDismiss={() => setError(null)} />
       )}
@@ -168,7 +171,7 @@ export function Preferences() {
             </select>
           </label>
           <label className="block text-sm">
-            <span className="text-slate-400">Sprache</span>
+            <span className="text-slate-400">{tr("Sprache")}</span>
             <select
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
               value={language}

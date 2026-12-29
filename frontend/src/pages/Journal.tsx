@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
@@ -10,6 +11,8 @@ export function Journal() {
   return isAuthenticated() ? <Diary /> : <Navigate to="/login" replace />;
 }
 function Diary() {
+  const { t: tr } = useLanguage();
+
   const [edit, select] = useState<JournalEntry>();
   const [q, query] = useState("");
   const [page, move] = useState(0);
@@ -56,7 +59,7 @@ function Diary() {
   return (
     <div className="fitness">
       <div className="row">
-        <h1>Tagebuch</h1>
+        <h1>{tr("Tagebuch")}</h1>
         <button className="action" onClick={() => select({ id: "" })}>
           + Neuer Eintrag
         </button>
@@ -65,7 +68,7 @@ function Diary() {
       {edit && (
         <form className="panel" key={edit.id} onSubmit={save}>
           <label>
-            Titel
+            {tr("Titel")}
             <input
               name="title"
               required
@@ -96,7 +99,7 @@ function Diary() {
               className="secondary"
               onClick={() => select(undefined)}
             >
-              Abbrechen
+              {tr("Abbrechen")}
             </button>
           </div>
         </form>
@@ -163,7 +166,7 @@ function Diary() {
                 }
               }}
             >
-              Löschen
+              {tr("Löschen")}
             </button>
           </div>
         </article>

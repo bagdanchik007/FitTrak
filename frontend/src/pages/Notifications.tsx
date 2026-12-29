@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { Link, Navigate } from "react-router-dom";
 import { useResource } from "../hooks/useResource";
 import { Feedback } from "../components/Feedback";
@@ -7,15 +8,19 @@ import { isAuthenticated } from "../lib/auth";
 import { EmptyState } from "../components/EmptyState";
 
 export function Notifications() {
-  useDocumentTitle("Hinweise");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Hinweise"));
   return isAuthenticated() ? <Inbox /> : <Navigate to="/login" replace />;
 }
 function Inbox() {
+  const { t: tr } = useLanguage();
+
   const s = useResource(fetchNotifications);
   const items = s.data ?? [];
   return (
     <div className="fitness">
-      <h1>Hinweise</h1>
+      <h1>{tr("Hinweise")}</h1>
       <Feedback state={s} />
       <ul className="space-y-2">
         {items.length === 0 && !s.pending && !s.error && (

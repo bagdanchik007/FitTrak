@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { Fragment, useState, type ReactNode, useEffect } from "react";
 import {
   labels,
@@ -17,6 +18,7 @@ export function DashboardOrder({
   account: string;
   blocks: Record<Section, ReactNode>;
 }) {
+  const { t: tr } = useLanguage();
   const storage = account + ".order";
   const [error, fail] = useState(false);
   const [order, set] = useState(initial),
@@ -58,17 +60,17 @@ export function DashboardOrder({
   }
   return (
     <>
-      <Button label="Übersicht anpassen" press={() => show(!open)} />
+      <Button label={tr("Übersicht anpassen")} press={() => show(!open)} />
       {open && (
-        <Card title="Reihenfolge auf diesem Gerät">
+        <Card title={tr("Übersicht anpassen")}>
           {order.map((id, i) => (
             <Fragment key={id}>
-              <Hint>{labels[id]}</Hint>
+              <Hint>{tr(labels[id])}</Hint>
               <Row>
                 {([-1, 1] as const).map((delta) => (
                   <Button
                     key={delta}
-                    label={delta < 0 ? "Nach oben" : "Nach unten"}
+                    label={tr(delta < 0 ? "Nach oben" : "Nach unten")}
                     disabled={busy || !order[i + delta]}
                     press={() => update(move(order, i, delta))}
                   />
@@ -78,7 +80,7 @@ export function DashboardOrder({
           ))}
           <Button
             disabled={busy}
-            label="Reihenfolge zurücksetzen"
+            label={tr("Reihenfolge zurücksetzen")}
             press={() => update(initial)}
           />
         </Card>

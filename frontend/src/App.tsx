@@ -1,3 +1,4 @@
+import { LanguageProvider } from "./components/Language";
 import { Progress } from "./pages/Progress";
 import { Daily } from "./pages/Daily";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -22,32 +23,34 @@ import { Calculators } from "./pages/Calculators";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="progress" element={<Progress />} />
-          <Route path="steps" element={<Daily steps />} />
-          <Route path="nutrition" element={<Daily />} />
-          <Route path="workouts" element={<Workouts />} />
-          <Route path="calculators" element={<Calculators />} />
-          <Route path="goals" element={<Goals />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="streaks" element={<Streaks />} />
-          <Route path="live" element={<LiveSession />} />
-          <Route path="journal" element={<Journal />} />
-          <Route path="body-weight" element={<BodyWeight />} />
-          <Route path="exercises" element={<Exercises />} />
-          <Route path="preferences" element={<Preferences />} />
-          <Route path="coach" element={<Coach />} />
-          <Route path="templates" element={<Templates />} />
-          <Route path="activity" element={<Activity />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="progress" element={<Progress />} />
+            <Route path="steps" element={<Daily steps />} />
+            <Route path="nutrition" element={<Daily />} />
+            <Route path="workouts" element={<Workouts />} />
+            <Route path="calculators" element={<Calculators />} />
+            <Route path="goals" element={<Goals />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="streaks" element={<Streaks />} />
+            <Route path="live" element={<LiveSession />} />
+            <Route path="journal" element={<Journal />} />
+            <Route path="body-weight" element={<BodyWeight />} />
+            <Route path="exercises" element={<Exercises />} />
+            <Route path="preferences" element={<Preferences />} />
+            <Route path="coach" element={<Coach />} />
+            <Route path="templates" element={<Templates />} />
+            <Route path="activity" element={<Activity />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }

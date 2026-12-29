@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useEffect, useState, useRef } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
@@ -9,7 +10,9 @@ import { useResource } from "../hooks/useResource";
 import { Feedback } from "../components/Feedback";
 
 export function LiveSession() {
-  useDocumentTitle("Live-Training");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Live-Training"));
   return isAuthenticated() ? <Session /> : <Navigate to="/login" replace />;
 }
 type Snapshot = {
@@ -19,6 +22,8 @@ type Snapshot = {
   exercise_name?: string;
 };
 function Session() {
+  const { t: tr } = useLanguage();
+
   const state = useResource(() =>
     Promise.all([fetchExercises(), fetchLiveStatus()]),
   );
@@ -87,7 +92,7 @@ function Session() {
   }));
   return (
     <div className="fitness">
-      <h1>Live-Training</h1>
+      <h1>{tr("Live-Training")}</h1>
       <Feedback state={state} />
       {state.data && (
         <section className="panel">
@@ -110,7 +115,7 @@ function Session() {
           {!ended && (
             <fieldset className="space-y-4" disabled={status !== "Verbunden"}>
               <label>
-                Übung
+                {tr("Übung")}
                 <input
                   list="exercises"
                   maxLength={120}

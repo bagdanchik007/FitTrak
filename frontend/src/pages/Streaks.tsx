@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { Navigate } from "react-router-dom";
 import { useResource } from "../hooks/useResource";
 import { Feedback } from "../components/Feedback";
@@ -9,10 +10,14 @@ import { isAuthenticated } from "../lib/auth";
 import { StatCard } from "../components/StatCard";
 
 export function Streaks() {
-  useDocumentTitle("Trainingsserie");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Trainingsserie"));
   return isAuthenticated() ? <Summary /> : <Navigate to="/login" replace />;
 }
 function Summary() {
+  const { t: tr } = useLanguage();
+
   const state = useResource(() =>
     Promise.all([
       fetchStreak(),
@@ -26,7 +31,7 @@ function Summary() {
   const [s, c, r] = state.data;
   return (
     <div className="fitness">
-      <h1>Trainingsserie</h1>
+      <h1>{tr("Trainingsserie")}</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
           label="Aktuelle Serie (Tage)"

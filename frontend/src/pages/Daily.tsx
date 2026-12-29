@@ -1,5 +1,6 @@
-import {MealLibrary} from "../components/MealLibrary";
-import {MealPhoto} from "../components/MealPhoto";
+import { useLanguage } from "../components/Language";
+import { MealLibrary } from "../components/MealLibrary";
+import { MealPhoto } from "../components/MealPhoto";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Category, FoodSearch } from "../components/FoodSearch";
 import { FormEvent, useEffect, useState } from "react";
@@ -81,6 +82,8 @@ function Meter({
   );
 }
 export function Daily({ steps = false }) {
+  const { t: tr } = useLanguage();
+
   const [day, setDay] = useState(toInputDate());
   function shift(n: number) {
     const d = new Date(day + "T12:00");
@@ -91,7 +94,7 @@ export function Daily({ steps = false }) {
   return (
     <div className="fitness">
       <div className="flex flex-wrap justify-between gap-3">
-        <h1>{steps ? "Schritte & Distanz" : "Ernährung"}</h1>
+        <h1>{steps ? tr("Schritte & Distanz") : tr("Ernährung")}</h1>
         <div className="flex items-center gap-1">
           <button
             className="secondary"
@@ -120,6 +123,8 @@ export function Daily({ steps = false }) {
   );
 }
 function Entries({ day, steps }: { day: string; steps: boolean }) {
+  const { t: tr } = useLanguage();
+
   const url = "/daily/" + day;
   const [data, set] = useState<Report>();
   const [error, fail] = useState("");
@@ -289,7 +294,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                   : "Tagesziele unten einrichten"}
             </p>
           </section>
-          <MealLibrary meals={meals} day={day} saved={set}/>
+          <MealLibrary meals={meals} day={day} saved={set} />
           <MealPhoto url={url} saved={set} />
           <FoodSearch
             url={url}
@@ -415,7 +420,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
               </select>
             </label>
             <label>
-              Aktivität
+              {tr("Aktivität")}
               <select name="activity" defaultValue={p?.activity}>
                 <option value="low">Gering</option>
                 <option value="medium">Mittel</option>

@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { apiFetch } from "../api/client";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
@@ -27,6 +28,8 @@ function CurrentProgress({ id }: { id: string }) {
   );
 }
 function Tracker() {
+  const { t: tr } = useLanguage();
+
   const s = useResource(fetchGoalsWithProgress);
   const [edit, select] = useState<Goal>();
   const [filter, show] = useState("Alle");
@@ -62,7 +65,7 @@ function Tracker() {
   return (
     <div className="fitness">
       <div className="row">
-        <h1>Ziele</h1>
+        <h1>{tr("Ziele")}</h1>
         <button className="action" onClick={() => select({ id: "" })}>
           + Neues Ziel
         </button>
@@ -72,7 +75,7 @@ function Tracker() {
         <form key={edit.id} className="panel" onSubmit={save}>
           {edit.id && <CurrentProgress id={edit.id} />}
           <label>
-            Titel
+            {tr("Titel")}
             <input
               name="title"
               defaultValue={edit.title}
@@ -134,7 +137,7 @@ function Tracker() {
               className="secondary"
               onClick={() => select(undefined)}
             >
-              Abbrechen
+              {tr("Abbrechen")}
             </button>
           </div>
         </form>
@@ -155,9 +158,7 @@ function Tracker() {
         <article key={g.id} className="panel">
           <div className="row">
             <h2>{g.title}</h2>
-            <span
-              className={g.is_overdue ? "text-rose-300" : "text-brand-700"}
-            >
+            <span className={g.is_overdue ? "text-rose-300" : "text-brand-700"}>
               {g.is_completed
                 ? "Erreicht"
                 : g.is_overdue
@@ -219,7 +220,7 @@ function Tracker() {
                 }
               }}
             >
-              Löschen
+              {tr("Löschen")}
             </button>
           </div>
         </article>

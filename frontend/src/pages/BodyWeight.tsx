@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { isAuthenticated } from "../lib/auth";
@@ -13,6 +14,8 @@ export function BodyWeight() {
   return isAuthenticated() ? <Weights /> : <Navigate to="/login" replace />;
 }
 function Weights() {
+  const { t: tr } = useLanguage();
+
   const [edit, select] = useState<Weight>();
   const [page, move] = useState(0);
   const [revision, reset] = useState(0);
@@ -59,7 +62,7 @@ function Weights() {
   }
   return (
     <div className="fitness">
-      <h1>Körpergewicht</h1>
+      <h1>{tr("Körpergewicht")}</h1>
       <Feedback state={s} />
       {d && (
         <div className="grid gap-3 sm:grid-cols-3">
@@ -95,7 +98,7 @@ function Weights() {
             />
           </label>
           <label>
-            Datum
+            {tr("Datum")}
             <input
               name="day"
               type="date"
@@ -118,7 +121,7 @@ function Weights() {
               className="secondary"
               onClick={() => select(undefined)}
             >
-              Abbrechen
+              {tr("Abbrechen")}
             </button>
           )}
         </div>
@@ -154,7 +157,7 @@ function Weights() {
                 }
               }}
             >
-              Löschen
+              {tr("Löschen")}
             </button>
           </div>
         </div>

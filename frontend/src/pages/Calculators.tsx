@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { FormEvent, useEffect, useState } from "react";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch } from "../api/client";
@@ -23,7 +24,9 @@ const sport: Record<string, string> = {
 };
 
 export function Calculators() {
-  useDocumentTitle("Rechner");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Rechner"));
   const exercise = useLocation().state?.exercise;
   const [loading, wait] = useState(true);
   const [source, describe] = useState("");
@@ -130,7 +133,9 @@ export function Calculators() {
   if (loading) return <p role="status">Rechner wird geladen …</p>;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Kalorien- und Schrittrechner</h1>
+      <h1 className="text-2xl font-bold">
+        {tr("Kalorien- und Schrittrechner")}
+      </h1>
       <p className="text-sm text-slate-400">
         Schätzungen zur Orientierung. Eingaben werden nicht gespeichert.{" "}
         {source} Die Strecke im Rechner wird aus der Größe geschätzt. Im
@@ -173,7 +178,7 @@ export function Calculators() {
           />
         </label>
         <label className="block text-sm text-slate-400">
-          Aktivität
+          {tr("Aktivität")}
           <select
             className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
             value={activity}
@@ -208,9 +213,9 @@ export function Calculators() {
         onSubmit={onSteps}
         className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
       >
-        <h2 className="text-sm font-medium text-slate-300">Schritte</h2>
+        <h2 className="text-sm font-medium text-slate-300">{tr("Schritte")}</h2>
         <label className="block text-sm text-slate-400">
-          Schritte
+          {tr("Schritte")}
           <input
             type="number"
             required
@@ -242,7 +247,7 @@ export function Calculators() {
         </button>
         {stepResult && (
           <div className="grid gap-3 sm:grid-cols-3 pt-2">
-            <StatCard label="Schritte" value={stepResult.steps} />
+            <StatCard label={tr("Schritte")} value={stepResult.steps} />
             <StatCard
               label="Strecke (geschätzt)"
               value={stepResult.distance_km.toLocaleString("de-DE") + " km"}

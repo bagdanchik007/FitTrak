@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import { Fragment, useState, type ReactNode } from "react";
 import {
   labels,
@@ -14,6 +15,7 @@ export function DashboardOrder({
   account: string;
   blocks: Record<Section, ReactNode>;
 }) {
+  const { t: tr } = useLanguage();
   const storage = account + ".order";
   const [error, fail] = useState(false);
   const [order, set] = useState(() => {
@@ -36,18 +38,20 @@ export function DashboardOrder({
     <>
       <details>
         <summary className="cursor-pointer py-3 text-sm">
-          Übersicht anpassen
+          {tr("Übersicht anpassen")}
         </summary>
         <div className="panel">
           {order.map((id, i) => (
             <div key={id} className="flex items-center gap-2">
-              <span className="flex-1">{labels[id]}</span>
+              <span className="flex-1">{tr(labels[id])}</span>
               {([-1, 1] as const).map((delta) => (
                 <button
                   key={delta}
                   className="secondary min-h-11 min-w-11"
                   aria-label={
-                    labels[id] + (delta < 0 ? " nach oben" : " nach unten")
+                    tr(labels[id]) +
+                    " " +
+                    tr(delta < 0 ? "Nach oben" : "Nach unten")
                   }
                   disabled={!order[i + delta]}
                   onClick={() => update(move(order, i, delta))}
@@ -58,7 +62,7 @@ export function DashboardOrder({
             </div>
           ))}
           <button className="secondary" onClick={() => update(initial)}>
-            Reihenfolge zurücksetzen
+            {tr("Reihenfolge zurücksetzen")}
           </button>
           {error && (
             <p role="alert">Einstellungen konnten nicht gespeichert werden.</p>

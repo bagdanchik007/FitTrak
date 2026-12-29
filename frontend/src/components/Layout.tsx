@@ -19,6 +19,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { useLanguage, LanguageButton } from "./Language";
 import { logout } from "../api/auth";
 import { isAuthenticated } from "../lib/auth";
 
@@ -88,6 +89,8 @@ function Brand() {
   );
 }
 function Sections({ close }: { close?: () => void }) {
+  const { t: tr } = useLanguage();
+
   const { pathname } = useLocation();
   return (
     <>
@@ -100,7 +103,7 @@ function Sections({ close }: { close?: () => void }) {
         const title = (
           <>
             <Icon size={20} />
-            {label}
+            {tr(label)}
           </>
         );
         return links.length === 1 ? (
@@ -129,7 +132,7 @@ function Sections({ close }: { close?: () => void }) {
                   onClick={close}
                   className={sideLink}
                 >
-                  {text}
+                  {tr(text)}
                 </NavLink>
               ))}
             </div>
@@ -145,11 +148,13 @@ const sideLink = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 const bottomLink = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-[10px] font-bold transition ${
+  `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 break-words py-3 text-[10px] font-bold transition ${
     isActive ? "text-brand-500" : "text-slate-400"
   }`;
 
 export function Layout() {
+  const { t: tr } = useLanguage();
+
   const navigate = useNavigate();
   const location = useLocation();
   const section = ["/templates", "/exercises", "/live"].includes(
@@ -196,27 +201,28 @@ export function Layout() {
               <Brand />
             </Link>
             <p className="mt-1 text-xs text-slate-500">
-              Dein Training im Blick
+              {tr("Dein Training im Blick")}
             </p>
           </div>
           <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
             <Sections />
           </nav>
           <div className="border-t border-slate-800 p-3">
+            <LanguageButton />
             <a
               href={RELEASES_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="mb-2 block w-full rounded-lg px-3 py-2 text-left text-sm text-brand-500 hover:bg-slate-800"
             >
-              Projektversionen
+              {tr("Projektversionen")}
             </a>
             <button
               type="button"
               onClick={handleLogout}
               className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-400 hover:bg-slate-800 hover:text-white"
             >
-              Abmelden
+              {tr("Abmelden")}
             </button>
           </div>
         </aside>
@@ -229,32 +235,37 @@ export function Layout() {
             authed ? "lg:hidden" : ""
           }`}
         >
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-1 px-3 py-2">
+          <div className="mx-auto flex max-w-5xl items-center flex-wrap justify-between gap-1 px-3 py-2">
             <Link
               to={authed ? "/dashboard" : "/"}
               className="text-lg font-semibold text-brand-500"
             >
               <Brand />
             </Link>
+            <LanguageButton />
             {!authed && (
-              <nav className="flex flex-wrap justify-end">
+              <nav className="flex flex-wrap justify-end max-sm:w-full">
                 <NavLink to="/login" className={sideLink}>
-                  Anmelden
+                  {tr("Anmelden")}
                 </NavLink>
                 <NavLink to="/register" className={sideLink}>
-                  Registrieren
+                  {tr("Registrieren")}
                 </NavLink>
               </nav>
             )}
             {authed && (
               <div className="flex items-center">
-                <Link to="/notifications" className="p-3" aria-label="Hinweise">
+                <Link
+                  to="/notifications"
+                  className="p-3"
+                  aria-label={tr("Hinweise")}
+                >
                   <Bell size={20} />
                 </Link>
                 <Link
                   className="p-3"
                   to="/preferences"
-                  aria-label="Profil und Einstellungen"
+                  aria-label={tr("Profil und Einstellungen")}
                 >
                   <CircleUserRound size={20} />
                 </Link>
@@ -275,7 +286,7 @@ export function Layout() {
         {authed && (
           <nav
             className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-800 bg-slate-900/95 backdrop-blur safe-bottom lg:hidden"
-            aria-label="Hauptnavigation"
+            aria-label={tr("Hauptnavigation")}
           >
             {primaryNav.map((item) => (
               <NavLink
@@ -284,12 +295,12 @@ export function Layout() {
                 className={bottomLink({ isActive: section === item.to })}
               >
                 <item.icon size={21} />
-                {item.short}
+                {tr(item.short)}
               </NavLink>
             ))}
             <button
               type="button"
-              className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-[10px] font-bold ${
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 break-words py-3 text-[10px] font-bold ${
                 moreOpen || !primaryNav.some((item) => item.to === section)
                   ? "text-brand-500"
                   : "text-slate-400"
@@ -298,7 +309,7 @@ export function Layout() {
               onClick={() => setMoreOpen(true)}
             >
               <Menu size={21} />
-              Mehr
+              {tr("Mehr")}
             </button>
           </nav>
         )}
@@ -308,19 +319,19 @@ export function Layout() {
           <dialog
             ref={sheet}
             onCancel={() => setMoreOpen(false)}
-            aria-label="Alle Bereiche"
+            aria-label={tr("Alle Bereiche")}
             className="fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 max-h-[85dvh] w-full max-w-lg rounded-t-3xl border border-slate-700 bg-slate-900 p-4 text-slate-100 backdrop:bg-black/70"
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-medium text-slate-200">
-                Alle Bereiche
+                {tr("Alle Bereiche")}
               </p>
               <button
                 type="button"
                 className="rounded-lg px-2 py-1 text-sm text-slate-400"
                 onClick={() => setMoreOpen(false)}
               >
-                Schließen
+                {tr("Schließen")}
               </button>
             </div>
             <nav className="space-y-0.5">
@@ -330,7 +341,7 @@ export function Layout() {
                 onClick={handleLogout}
                 className="mt-2 w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-400 hover:bg-slate-800"
               >
-                Abmelden
+                {tr("Abmelden")}
               </button>
             </nav>
           </dialog>

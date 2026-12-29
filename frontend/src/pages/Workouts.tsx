@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useLocation } from "react-router-dom";
 import type { Template } from "../api/templates";
 import { fetchExercises, type Exercise, de, seed } from "../api/exercises";
@@ -14,7 +15,9 @@ import { downloadWorkoutsCsv } from "../api/exportWorkouts";
 import { toInputDate } from "../lib/dates";
 
 export function Workouts() {
-  useDocumentTitle("Trainings");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Trainings"));
   const navigate = useNavigate();
   const [revision, refresh] = useState(0);
   const [notice, notify] = useState("");
@@ -147,7 +150,7 @@ export function Workouts() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Trainings</h1>
+        <h1 className="text-2xl font-bold">{tr("Trainings")}</h1>
         <button
           type="button"
           onClick={onExport}
@@ -173,7 +176,7 @@ export function Workouts() {
           {expanded ? "Eingabe einklappen" : "+ Training erfassen"}
         </button>
         <button className="secondary" onClick={() => navigate("/live")}>
-          Live-Training
+          {tr("Live-Training")}
         </button>
       </div>
       {expanded && (
@@ -182,7 +185,7 @@ export function Workouts() {
           className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4"
         >
           <h2 className="text-sm font-medium text-slate-300">
-            Training erfassen
+            {tr("Training erfassen")}
           </h2>
           <input
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
@@ -195,7 +198,7 @@ export function Workouts() {
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-xs text-slate-500">
-              Datum
+              {tr("Datum")}
               <input
                 type="date"
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"

@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { Navigate } from "react-router-dom";
 import { useResource } from "../hooks/useResource";
 import { Feedback } from "../components/Feedback";
@@ -9,23 +10,27 @@ import { isAuthenticated } from "../lib/auth";
 import { EmptyState } from "../components/EmptyState";
 
 export function Activity() {
-  useDocumentTitle("Verlauf");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Verlauf"));
   return isAuthenticated() ? <Feed /> : <Navigate to="/login" replace />;
 }
 function Feed() {
+  const { t: tr } = useLanguage();
+
   const [filter, choose] = useState("");
   const s = useResource(() => fetchActivity(20, filter), filter);
   const items = s.data ?? [];
   return (
     <div className="fitness">
       <div className="row">
-        <h1>Verlauf</h1>
+        <h1>{tr("Verlauf")}</h1>
         <label>
           Einträge
           <select value={filter} onChange={(e) => choose(e.target.value)}>
-            <option value="">Alle</option>
-            <option value="workout">Trainings</option>
-            <option value="body_weight">Körpergewicht</option>
+            <option value="">{tr("Alle")}</option>
+            <option value="workout">{tr("Trainings")}</option>
+            <option value="body_weight">{tr("Körpergewicht")}</option>
           </select>
         </label>
       </div>

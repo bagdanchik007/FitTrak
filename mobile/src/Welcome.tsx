@@ -1,3 +1,4 @@
+import { useLanguage, LanguageButton } from "./Language";
 import React from "react";
 import { Image, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,6 +43,8 @@ export function Wordmark({ large = false }: { large?: boolean }) {
 export function Welcome({
   navigation,
 }: NativeStackScreenProps<GuestRoutes, "Willkommen">) {
+  const { t: tr } = useLanguage();
+
   return (
     <SafeAreaView edges={["top"]} style={styles.flex}>
       <Page>
@@ -55,8 +58,9 @@ export function Welcome({
           }}
         >
           <Wordmark />
+          <LanguageButton />
           <Button
-            label="Anmelden"
+            label={tr("Anmelden")}
             press={() => navigation.navigate("Zugang", { register: false })}
           />
         </View>
@@ -89,18 +93,19 @@ export function Welcome({
             { fontSize: 34, letterSpacing: -1.3, fontWeight: "900" },
           ]}
         >
-          Dein Training.{"\n"}
-          <Text style={{ color: palette.brand }}>Dein Tempo.</Text>
+          {tr("Dein Training.")}
+          {"\n"}
+          <Text style={{ color: palette.brand }}>{tr("Dein Tempo.")}</Text>
         </Text>
-        <T>{intro}</T>
+        <T>{tr(intro)}</T>
         <Button
           primary
-          label="Konto erstellen"
+          label={tr("Konto erstellen")}
           press={() => navigation.navigate("Zugang", { register: true })}
         />
         {features.map(([title, description], i) => (
           <View
-            key={title}
+            key={tr(title)}
             style={{
               borderTopWidth: 1,
               borderColor: palette.border,
@@ -113,10 +118,10 @@ export function Welcome({
                 0{i + 1}
               </Text>
               <Text accessibilityRole="header" style={styles.title}>
-                {title}
+                {tr(title)}
               </Text>
             </Row>
-            <Hint>{description}</Hint>
+            <Hint>{tr(description)}</Hint>
           </View>
         ))}
       </Page>

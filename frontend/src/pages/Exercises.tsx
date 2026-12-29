@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useState, type FormEvent } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -53,6 +54,8 @@ export function Exercises() {
   return isAuthenticated() ? <Catalog /> : <Navigate to="/login" replace />;
 }
 function Catalog() {
+  const { t: tr } = useLanguage();
+
   const { data, act, pending, saving, notice, error, fail, reload } =
     useResource(load);
   const all = data?.all ?? [];
@@ -178,7 +181,7 @@ function Catalog() {
   return (
     <div className="fitness">
       <header className="row">
-        <h1>Übungen</h1>
+        <h1>{tr("Übungen")}</h1>
         {x || editing ? (
           <button
             className="secondary"
@@ -216,7 +219,7 @@ function Catalog() {
       {editing ? (
         <form className="panel" onSubmit={save}>
           <label>
-            Name
+            {tr("Name")}
             <input
               name="name"
               required
@@ -248,7 +251,7 @@ function Catalog() {
               </select>
             </label>
             <label>
-              Ausrüstung
+              {tr("Ausrüstung")}
               <select
                 name="equipment"
                 defaultValue={x?.equipment ?? "bodyweight"}
@@ -335,7 +338,7 @@ function Catalog() {
                   {x.guide && " · " + x.guide.secondary}
                 </p>
                 <p>
-                  <span className="muted">Ausrüstung</span>
+                  <span className="muted">{tr("Ausrüstung")}</span>
                   {x.name === "Pull-Up" ? "Klimmzugstange" : de(x.equipment)}
                 </p>
                 <p>
@@ -420,16 +423,16 @@ function Catalog() {
                       open("");
                   }}
                 >
-                  Löschen
+                  {tr("Löschen")}
                 </button>
               </div>
             )}
           </article>
           <h2>Alternativen für {de(x.muscle_group)}</h2>
           <label>
-            Ausrüstung
+            {tr("Ausrüstung")}
             <select value={gear} onChange={(e) => choose(e.target.value)}>
-              <option value="">Alle</option>
+              <option value="">{tr("Alle")}</option>
               {options(gears)}
             </select>
           </label>
@@ -437,7 +440,7 @@ function Catalog() {
       ) : (
         <section className="panel">
           <label>
-            Suche
+            {tr("Suche")}
             <input
               type="search"
               placeholder="Name, Muskel oder Gerät"
@@ -447,16 +450,16 @@ function Catalog() {
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label>
-              Muskelgruppe
+              {tr("Muskelgruppe")}
               <select value={group} onChange={(e) => filter(e.target.value)}>
-                <option value="">Alle</option>
+                <option value="">{tr("Alle")}</option>
                 {options(groups)}
               </select>
             </label>
             <label>
-              Ausrüstung
+              {tr("Ausrüstung")}
               <select value={gear} onChange={(e) => choose(e.target.value)}>
-                <option value="">Alle</option>
+                <option value="">{tr("Alle")}</option>
                 {options(gears)}
               </select>
             </label>

@@ -1,6 +1,7 @@
 import { DashboardOrder } from "./src/DashboardOrder";
 import { WaterCard } from "./src/WaterCard";
 import { ActivityRing } from "./src/ActivityRing";
+import { useLanguage, LanguageProvider, LanguageButton } from "./src/Language";
 import * as SecureStore from "expo-secure-store";
 import { synchronize } from "./src/activity";
 import React, { useEffect, useMemo, useState } from "react";
@@ -51,6 +52,8 @@ const theme = {
   },
 };
 function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
+  const { t: tr } = useLanguage();
+
   const api = useApi(),
     s = useAction();
   const [email, mail] = useState(""),
@@ -62,14 +65,14 @@ function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
       <Page>
         <View style={{ paddingVertical: 36, gap: 12 }}>
           <Wordmark large />
-          <T>Training, Ernährung und Fortschritt</T>
+          <T>{tr("Training, Ernährung und Fortschritt")}</T>
         </View>
-        <Card title={register ? "Konto erstellen" : "Willkommen zurück"}>
+        <Card title={tr(register ? "Konto erstellen" : "Willkommen zurück")}>
           {register && (
-            <Field label="Name" value={name} onChangeText={change} />
+            <Field label={tr("Name")} value={name} onChangeText={change} />
           )}
           <Field
-            label="E-Mail"
+            label={tr("E-Mail")}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -77,7 +80,7 @@ function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
             onChangeText={mail}
           />
           <Field
-            label="Passwort"
+            label={tr("Passwort")}
             secureTextEntry
             autoCapitalize="none"
             value={password}
@@ -91,9 +94,13 @@ function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
           <Button
             primary
             disabled={s.busy || !email.trim() || !password}
-            label={
-              s.busy ? "Bitte warten …" : register ? "Registrieren" : "Anmelden"
-            }
+            label={tr(
+              s.busy
+                ? "Bitte warten …"
+                : register
+                  ? "Registrieren"
+                  : "Anmelden",
+            )}
             press={() =>
               s.run(() =>
                 api.login(
@@ -106,7 +113,7 @@ function Login({ route }: NativeStackScreenProps<GuestRoutes, "Zugang">) {
           />
           <Button
             disabled={s.busy}
-            label={register ? "Zur Anmeldung" : "Neues Konto erstellen"}
+            label={tr(register ? "Anmelden" : "Konto erstellen")}
             press={() => mode(!register)}
           />
         </Card>
@@ -131,6 +138,8 @@ type Summary = {
   remaining: number | null;
 };
 function Home() {
+  const { t: tr, lang } = useLanguage();
+
   const nav = useNav(),
     day = today();
   const s = useData("home" + day, (c) =>
@@ -162,14 +171,14 @@ function Home() {
       {d && (
         <>
           <Hint>
-            {new Date().toLocaleDateString("de-DE", {
+            {new Date().toLocaleDateString(lang, {
               weekday: "long",
               day: "numeric",
               month: "long",
             })}
           </Hint>
           <Text style={{ ...styles.title, fontSize: 29 }}>
-            Hallo, {d[3].full_name?.split(" ")[0] || d[3].email}!
+            {tr("Hallo")}, {d[3].full_name?.split(" ")[0] || d[3].email}!
           </Text>
           <DashboardOrder
             key={key}
@@ -184,22 +193,24 @@ function Home() {
                     />
                     <View style={{ flex: 1, minWidth: 112, gap: 5 }}>
                       <Text style={[styles.text, { fontWeight: "800" }]}>
-                        Deine Aktivität
+                        {tr("Deine Aktivität")}
                       </Text>
                       <Hint>
                         {!d[0].log
-                          ? "Heute fehlen noch Schritte."
+                          ? tr("Schritte eintragen")
                           : d[0].profile?.steps
                             ? Math.round(
                                 (100 * d[0].log.steps) / d[0].profile.steps,
-                              ) + " % deines Schrittziels"
-                            : "Noch kein Schrittziel"}
+                              ) +
+                              " % " +
+                              tr("des Schrittziels")
+                            : tr("Schrittziel festlegen")}
                       </Hint>
                       {d[0].distance != null && (
                         <Text
                           style={{ fontWeight: "700", color: palette.accent }}
                         >
-                          {fmt(d[0].distance)} km zurückgelegt
+                          {fmt(d[0].distance)} km {tr("zurückgelegt")}
                         </Text>
                       )}
                     </View>
@@ -210,7 +221,7 @@ function Home() {
                 <Row>
                   <View style={styles.flex}>
                     <Card>
-                      <Hint>Erfasste Kalorien</Hint>
+                      <Hint>{tr("Erfasste Kalorien")}</Hint>
                       <Text style={styles.title}>
                         {fmt(d[0].totals.kcal)} kcal
                       </Text>
@@ -218,7 +229,7 @@ function Home() {
                   </View>
                   <View style={styles.flex}>
                     <Card>
-                      <Hint>Trainings diese Woche</Hint>
+                      <Hint>{tr("Trainings diese Woche")}</Hint>
                       <Text style={styles.title}>
                         {d[1].workouts} / {d[2].weekly_goal}
                       </Text>
@@ -230,15 +241,15 @@ function Home() {
                 <Row>
                   <Button
                     primary
-                    label="Training erfassen"
+                    label={tr("Training erfassen")}
                     press={() => nav.navigate("Protokoll")}
                   />
                   <Button
-                    label="Ernährung"
+                    label={tr("Ernährung")}
                     press={() => nav.navigate("Ernährung")}
                   />
                   <Button
-                    label="Körpergewicht"
+                    label={tr("Körpergewicht")}
                     press={() => nav.navigate("Körpergewicht")}
                   />
                 </Row>
@@ -246,9 +257,9 @@ function Home() {
               water: <WaterCard />,
             }}
           />
-          <Card title="Heute">
+          <Card title={tr("Heute")}>
             <Meter
-              label="Kalorien"
+              label={tr("Kalorien")}
               value={d[0].totals.kcal}
               unit="kcal"
               goal={d[0].profile?.kcal ?? d[0].estimate}
@@ -257,22 +268,27 @@ function Home() {
             {d[0].remaining != null && (
               <Hint>
                 {fmt(Math.abs(d[0].remaining))} kcal{" "}
-                {d[0].remaining < 0 ? "über dem Ziel" : "übrig"}
+                {d[0].remaining < 0 ? "über dem Ziel" : tr("übrig")}
               </Hint>
             )}
           </Card>
           <Row>
             {(["Training", "Schritte"] as const).map((v) => (
-              <Button primary key={v} label={v} press={() => nav.navigate(v)} />
+              <Button
+                primary
+                key={v}
+                label={tr(v)}
+                press={() => nav.navigate(v)}
+              />
             ))}
           </Row>
           {!compact && (
-            <Card title="Wochenbericht">
+            <Card title={tr("Wochenbericht")}>
               <Hint>
                 {date(d[1].from_date)} – {date(d[1].to_date)}
               </Hint>
               <Meter
-                label="Trainings"
+                label={tr("Trainings")}
                 value={d[1].workouts}
                 goal={d[2].weekly_goal}
                 color="#ff9a3d"
@@ -298,7 +314,7 @@ function Home() {
           />
         </>
       )}
-      <Card title="Auswertung und Alltag">
+      <Card title={tr("Auswertung und Alltag")}>
         <Row>
           {(
             [
@@ -311,21 +327,32 @@ function Home() {
               "Profil",
             ] as const
           ).map((v) => (
-            <Button key={v} label={v} press={() => nav.navigate(v)} />
+            <Button key={v} label={tr(v)} press={() => nav.navigate(v)} />
           ))}
         </Row>
       </Card>
       {!d && (
         <>
-          <Button label="Training" press={() => nav.navigate("Training")} />
-          <Button label="Ernährung" press={() => nav.navigate("Ernährung")} />
-          <Button label="Schritte" press={() => nav.navigate("Schritte")} />
+          <Button
+            label={tr("Training")}
+            press={() => nav.navigate("Training")}
+          />
+          <Button
+            label={tr("Ernährung")}
+            press={() => nav.navigate("Ernährung")}
+          />
+          <Button
+            label={tr("Schritte")}
+            press={() => nav.navigate("Schritte")}
+          />
         </>
       )}
     </Page>
   );
 }
 function Profile() {
+  const { t: tr } = useLanguage();
+
   const s = useData("profile", (c) =>
     Promise.all([
       c.api<{ id: string; full_name: string; email: string }>("/users/me"),
@@ -344,12 +371,12 @@ function Profile() {
         <>
           <Card title={d[0].email}>
             <Field
-              label="Name"
+              label={tr("Name")}
               value={name ?? d[0].full_name ?? ""}
               onChangeText={change}
             />
             <Button
-              label="Namen speichern"
+              label={tr("Namen speichern")}
               disabled={s.busy || !name?.trim()}
               press={() =>
                 s.save(() =>
@@ -359,12 +386,12 @@ function Profile() {
             />
             <Field
               numeric
-              label="Trainings pro Woche"
+              label={tr("Trainings pro Woche")}
               value={goal ?? String(d[1].weekly_goal_workouts)}
               onChangeText={set}
             />
             <Button
-              label="Wochenziel speichern"
+              label={tr("Wochenziel speichern")}
               disabled={s.busy || !goal}
               press={() =>
                 s.save(async () => {
@@ -392,11 +419,23 @@ function Profile() {
           </Card>
         </>
       )}
-      <Button label="Abmelden" press={() => s.run(() => s.api.logout())} />
+      <Button
+        label={tr("Abmelden")}
+        press={() => s.run(() => s.api.logout())}
+      />
     </Page>
   );
 }
 export default function App() {
+  return (
+    <LanguageProvider>
+      <Root />
+    </LanguageProvider>
+  );
+}
+function Root() {
+  const { t: tr } = useLanguage();
+
   const [signed, sign] = useState<boolean>(),
     [error, fail] = useState(false);
   const api = useMemo(() => session(sign), []);
@@ -438,13 +477,15 @@ export default function App() {
             <ActivityIndicator color={palette.brand} />
           ) : signed ? (
             <Stack.Navigator
-              screenOptions={{
+              screenOptions={({ route }) => ({
+                title: tr(route.name),
+                headerRight: () => <LanguageButton />,
                 headerBackButtonDisplayMode: "minimal",
                 headerStyle: { backgroundColor: palette.background },
                 headerTintColor: palette.accent,
                 headerTitleStyle: { fontWeight: "800", color: palette.ink },
                 headerShadowVisible: false,
-              }}
+              })}
             >
               <Stack.Screen
                 name="Übersicht"
@@ -467,7 +508,7 @@ export default function App() {
               <Stack.Screen
                 name="Live"
                 component={Live}
-                options={{ title: "Live-Training" }}
+                options={{ title: tr("Live-Training") }}
               />
               <Stack.Screen name="Ernährung" component={Nutrition} />
               <Stack.Screen name="Schritte" component={Steps} />
@@ -487,7 +528,10 @@ export default function App() {
               <Guest.Screen
                 name="Zugang"
                 component={Login}
-                options={{ title: "FitTrack" }}
+                options={{
+                  title: "FitTrack",
+                  headerRight: () => <LanguageButton />,
+                }}
               />
             </Guest.Navigator>
           )}

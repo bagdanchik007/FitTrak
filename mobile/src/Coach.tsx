@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import React, {
   useState,
   useRef,
@@ -84,6 +85,8 @@ function Answer({ text, color }: { text: string; color: string }) {
   );
 }
 export function Coach() {
+  const { t: tr } = useLanguage();
+
   const api = useApi();
   const [session] = useState(
     () =>
@@ -147,14 +150,14 @@ export function Coach() {
         }}
       >
         <View style={row}>
-          {button("+ Neuer Chat", () => {
+          {button("+ " + tr("Neuer Chat"), () => {
             show(false);
             session.open("");
           })}
-          {button(light ? "Dunkel" : "Hell", () => toggle(!light))}
+          {button(tr(light ? "Dunkel" : "Hell"), () => toggle(!light))}
           {button(history ? "Zurück" : "Verlauf", () => show(!history))}
           {!!s.chat?.id &&
-            button("Löschen", () =>
+            button(tr("Löschen"), () =>
               Alert.alert(
                 "Chat löschen?",
                 "Dieser Verlauf wird dauerhaft entfernt.",
@@ -176,7 +179,7 @@ export function Coach() {
             <Text accessibilityRole="alert" style={{ color }}>
               {s.error}
             </Text>
-            {button("Neu laden", () =>
+            {button(tr("Neu laden"), () =>
               s.chat?.id ? session.open(s.chat.id) : session.load(),
             )}
           </View>
@@ -205,11 +208,11 @@ export function Coach() {
               {!messages.length && (
                 <>
                   <Text style={{ fontWeight: "800", fontSize: 26, color }}>
-                    Was hast du heute vor?
+                    {tr("Was hast du heute vor?")}
                   </Text>
                   {[
-                    "Ein schnelles Rezept mit viel Eiweiß",
-                    "Plane drei Trainingstage pro Woche",
+                    tr("Ein schnelles Abendessen mit 35 g Eiweiß"),
+                    tr("Erstelle einen Trainingsplan für drei Tage"),
                   ].map((t) => (
                     <View key={t}>
                       {button(t, () => session.change({ draft: t }))}
@@ -242,7 +245,7 @@ export function Coach() {
                     <Answer text={m.content} color={color} />
                     <View style={row}>
                       {button(
-                        copied === i ? "Kopiert" : "Kopieren",
+                        tr(copied === i ? "Kopiert" : "Kopieren"),
                         async () => {
                           try {
                             await setStringAsync(m.content);
@@ -270,14 +273,21 @@ export function Coach() {
             <Text style={{ color, fontSize: 12 }}>
               {s.provider
                 ? s.provider +
-                  " erhält Frage und jüngsten Verlauf einschließlich früher geteilter Angaben. Im öffentlichen FitTrack werden Chats 90 Tage nach der letzten Antwort gelöscht. Keine Diagnosen."
+                  " " +
+                  tr(
+                    "erhält die Nachricht und den jüngsten Verlauf, auch zuvor geteilte Angaben. Keine Diagnosen.",
+                  ) +
+                  " " +
+                  tr("FitTrack löscht Chats 90 Tage nach der letzten Antwort.")
                 : s.busy
                   ? "Verbinde …"
                   : "KI nicht eingerichtet."}
             </Text>
             {button(
               (s.fitness ? "✓ " : "") +
-                "Einmal Ziele, Mahlzeiten, Aktivität und Gewicht teilen",
+                tr(
+                  "Einmal Tagesziele, Mahlzeiten, Aktivität und Gewicht teilen",
+                ),
               () => session.change({ fitness: !s.fitness }),
             )}
             {messages.length >= 200 ? (
@@ -289,8 +299,8 @@ export function Coach() {
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
                 <TextInput
-                  accessibilityLabel="Nachricht"
-                  placeholder="Nachricht …"
+                  accessibilityLabel={tr("Nachricht")}
+                  placeholder={tr("Nachricht an FitTrack …")}
                   placeholderTextColor={color}
                   multiline
                   maxLength={2000}
@@ -309,7 +319,7 @@ export function Coach() {
                   onChangeText={(draft) => session.change({ draft })}
                 />
                 {button(
-                  "Senden",
+                  tr("Senden"),
                   () => session.send(),
                   s.busy || !s.provider || !s.draft.trim(),
                 )}

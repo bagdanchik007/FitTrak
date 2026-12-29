@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
@@ -25,6 +26,7 @@ import { TrainingTools } from "./TrainingTools";
 import "./coach.css";
 
 function CopyText({ text }: { text: string }) {
+  const { t: tr } = useLanguage();
   const [status, set] = useState("");
   return (
     <button
@@ -39,11 +41,13 @@ function CopyText({ text }: { text: string }) {
       }}
     >
       {status ? <Check size={15} /> : <Copy size={15} />}
-      {status || "Kopieren"}
+      {tr(status || "Kopieren")}
     </button>
   );
 }
 export function Coach() {
+  const { t: tr } = useLanguage();
+
   useDocumentTitle("FitTrack · KI-Coach");
   const [session] = useState(
     () =>
@@ -85,18 +89,18 @@ export function Coach() {
             {light ? <Moon /> : <Sun />}
           </button>
           <button disabled={s.busy} onClick={() => session.open("")}>
-            <Plus size={18} /> Neuer Chat
+            <Plus size={18} /> {tr("Neuer Chat")}
           </button>
         </header>
         <nav>
           <History size={17} />
           <select
-            aria-label="Gespeicherte Chats"
+            aria-label={tr("Chatverlauf")}
             disabled={s.busy}
             value={s.chat?.id ?? ""}
             onChange={(e) => session.open(e.target.value)}
           >
-            <option value="">Chatverlauf</option>
+            <option value="">{tr("Chatverlauf")}</option>
             {s.list.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
@@ -106,9 +110,9 @@ export function Coach() {
           {s.chat?.id && (
             <button
               disabled={s.busy}
-              aria-label="Chat löschen"
+              aria-label={tr("Chat löschen")}
               onClick={() => {
-                if (confirm("Diesen Chat endgültig löschen?"))
+                if (confirm(tr("Diesen Chat endgültig löschen?")))
                   void session.remove();
               }}
             >
@@ -120,10 +124,11 @@ export function Coach() {
           {!messages.length && (
             <div className="welcome">
               <Sparkles size={34} />
-              <h2>Was hast du heute vor?</h2>
+              <h2>{tr("Was hast du heute vor?")}</h2>
               <p>
-                Plane dein Training, finde neue Rezepte oder frag einfach
-                drauflos.
+                {tr(
+                  "Plane dein Training, finde neue Rezepte oder frag einfach drauflos.",
+                )}
               </p>
               <div>
                 {[
@@ -132,15 +137,15 @@ export function Coach() {
                   [Leaf, "Wie decke ich meinen Eisenbedarf?"],
                 ].map(([Icon, label]) => (
                   <button
-                    key={String(label)}
+                    key={tr(String(label))}
                     disabled={s.busy}
                     onClick={() => {
-                      session.change({ draft: String(label) });
+                      session.change({ draft: tr(String(label)) });
                       field.current?.focus();
                     }}
                   >
                     <Icon size={20} />
-                    {String(label)}
+                    {tr(String(label))}
                   </button>
                 ))}
               </div>
@@ -177,7 +182,7 @@ export function Coach() {
                         disabled={!s.provider}
                         onClick={() => session.send(true)}
                       >
-                        <RefreshCw size={15} /> Neu generieren
+                        <RefreshCw size={15} /> {tr("Neu generieren")}
                       </button>
                     )}
                   </div>
@@ -187,7 +192,8 @@ export function Coach() {
           ))}
           {s.busy && (
             <div className="thinking" role="status">
-              {s.pending ? "Antwort entsteht" : "Lade Chat"} <span>•••</span>
+              {s.pending ? tr("Antwort entsteht") : tr("Lade Chat")}{" "}
+              <span>•••</span>
             </div>
           )}
         </div>
@@ -201,7 +207,7 @@ export function Coach() {
                   s.chat?.id ? session.open(s.chat.id) : session.load()
                 }
               >
-                Neu laden
+                {tr("Neu laden")}
               </button>
             </p>
           )}
@@ -218,7 +224,7 @@ export function Coach() {
               disabled={s.busy}
               onChange={(e) => session.change({ fitness: e.target.checked })}
             />{" "}
-            Einmal Tagesziele, Mahlzeiten, Aktivität und Gewicht teilen
+            {tr("Einmal Tagesziele, Mahlzeiten, Aktivität und Gewicht teilen")}
           </label>
           <form
             onSubmit={(e) => {
@@ -230,8 +236,8 @@ export function Coach() {
               ref={field}
               maxLength={2000}
               rows={2}
-              placeholder="Nachricht an FitTrack …"
-              aria-label="Nachricht"
+              placeholder={tr("Nachricht an FitTrack …")}
+              aria-label={tr("Nachricht")}
               disabled={s.busy || full}
               value={s.draft}
               onChange={(e) => session.change({ draft: e.target.value })}
@@ -250,16 +256,18 @@ export function Coach() {
             <button
               type="submit"
               disabled={!s.provider || s.busy || !s.draft.trim() || full}
-              aria-label="Senden"
+              aria-label={tr("Senden")}
             >
               <ArrowUp />
             </button>
           </form>
           <small>
-            {s.provider || "KI"} erhält die Nachricht und den jüngsten Verlauf,
-            auch zuvor geteilte Angaben. Keine Diagnosen.
+            {s.provider || "KI"}{" "}
+            {tr(
+              "erhält die Nachricht und den jüngsten Verlauf, auch zuvor geteilte Angaben. Keine Diagnosen.",
+            )}
             <br />
-            FitTrack löscht Chats 90 Tage nach der letzten Antwort.
+            {tr("FitTrack löscht Chats 90 Tage nach der letzten Antwort.")}
           </small>
         </footer>
       </section>

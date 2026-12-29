@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import { DashboardOrder } from "../components/DashboardOrder";
 import { WaterCard } from "../components/WaterCard";
 import { useState } from "react";
@@ -26,9 +27,10 @@ type Week = {
 };
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
-const fmt = (n: number) =>
-  n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 function ActivityCard({ day }: { day: Report }) {
+  const { t: tr, lang } = useLanguage();
+  const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format;
+
   const steps = day.log?.steps,
     goal = day.profile?.steps;
   const percent =
@@ -61,21 +63,21 @@ function ActivityCard({ day }: { day: Report }) {
           )}
         </svg>
         <strong>{steps == null ? "–" : fmt(steps)}</strong>
-        <small>Schritte</small>
+        <small>{tr("Schritte")}</small>
       </div>
       <div>
-        <h2>Deine Aktivität</h2>
+        <h2>{tr("Deine Aktivität")}</h2>
         <p>
           {steps == null
-            ? "Schritte eintragen"
+            ? tr("Schritte eintragen")
             : percent == null
-              ? "Schrittziel festlegen"
-              : fmt(percent) + " % deines Schrittziels"}
+              ? tr("Schrittziel festlegen")
+              : fmt(percent) + " % " + tr("des Schrittziels")}
         </p>
         {day.distance != null && (
           <b>
             {fmt(day.distance)} km{" "}
-            {day.log?.distance_m == null ? "geschätzt" : "zurückgelegt"}
+            {day.log?.distance_m == null ? tr("geschätzt") : tr("zurückgelegt")}
           </b>
         )}
       </div>
@@ -84,6 +86,8 @@ function ActivityCard({ day }: { day: Report }) {
 }
 type Point = { date: string; total_volume_kg: number; total_sets: number };
 function Chart({ week, series }: { week: Week; series: Point[] }) {
+  const { t: tr, lang } = useLanguage();
+
   const [selected, select] = useState(6);
   const points = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(week.from_date + "T12:00");
@@ -92,7 +96,7 @@ function Chart({ week, series }: { week: Week; series: Point[] }) {
     const day = series.find((x) => x.date === date);
     return {
       date,
-      label: d.toLocaleDateString("de-DE", { weekday: "short" }),
+      label: d.toLocaleDateString(lang, { weekday: "short" }),
       kg: day?.total_volume_kg ?? 0,
       sets: day?.total_sets ?? 0,
     };
@@ -130,7 +134,7 @@ function Chart({ week, series }: { week: Week; series: Point[] }) {
       </div>
       <p className="pt-3 text-sm text-brand-500" aria-live="polite">
         {displayDate(current.date)} · {formatKg(current.kg)} · {current.sets}{" "}
-        {current.sets === 1 ? "Satz" : "Sätze"}
+        {current.sets === 1 ? "Satz" : tr("Sätze")}
       </p>
     </div>
   );
@@ -192,7 +196,9 @@ async function loadDay() {
   };
 }
 export function Dashboard() {
-  useDocumentTitle("Übersicht");
+  const { t: tr } = useLanguage();
+
+  useDocumentTitle(tr("Übersicht"));
   return isAuthenticated() ? <Overview /> : <Navigate to="/login" replace />;
 }
 function Overview() {
@@ -201,6 +207,9 @@ function Overview() {
   return <DayView key={state.data.user.id} data={state.data} />;
 }
 function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
+  const { t: tr, lang } = useLanguage();
+  const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format;
+
   const key = "fittrack.dashboard." + data.user.id;
   const [compact, setCompact] = useState(
     () => localStorage.getItem(key) === "compact",
@@ -231,7 +240,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
       <div className="row">
         <div className="min-w-0">
           <p className="muted mb-3">
-            {new Date().toLocaleDateString("de-DE", {
+            {new Date().toLocaleDateString(lang, {
               weekday: "long",
               day: "numeric",
               month: "long",
@@ -239,7 +248,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
             })}
           </p>
           <h1 className="greeting break-words">
-            Hallo, {user.full_name?.trim().split(" ")[0] || user.email}!
+            {tr("Hallo")}, {user.full_name?.trim().split(" ")[0] || user.email}!
           </h1>
         </div>
       </div>
@@ -252,29 +261,29 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
             <div className="quick-metrics">
               <Link to="/nutrition">
                 <Flame aria-hidden />
-                Erfasste Kalorien
+                {tr("Erfasste Kalorien")}
                 <strong>
                   {day.meals.length ? fmt(day.totals.kcal) : "–"}{" "}
                   <small>kcal</small>
                 </strong>
                 <small>
                   {!day.meals.length
-                    ? "Mahlzeit eintragen"
+                    ? tr("Mahlzeit eintragen")
                     : day.remaining == null
-                      ? "Tagesziel festlegen"
+                      ? tr("Tagesziel festlegen")
                       : fmt(Math.abs(day.remaining)) +
                         " kcal " +
-                        (day.remaining < 0 ? "über Ziel" : "übrig") +
+                        (day.remaining < 0 ? tr("über Ziel") : tr("übrig")) +
                         (day.profile?.kcal ? "" : " · geschätzt")}
                 </small>
               </Link>
               <Link to="/preferences">
                 <Dumbbell aria-hidden className="-rotate-45" />
-                Trainings · letzte 7 Tage
+                {tr("Trainings · letzte 7 Tage")}
                 <strong>
                   {week.workouts} / {target.weekly_goal}
                 </strong>
-                <small>Wochenziel anpassen</small>
+                <small>{tr("Wochenziel anpassen")}</small>
               </Link>
             </div>
           ),
@@ -282,13 +291,13 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
             <div className="flex flex-wrap gap-2">
               <Link to="/workouts" state={{ create: true }} className="action">
                 <Plus size={18} />
-                Training erfassen
+                {tr("Training erfassen")}
               </Link>
               <Link className="secondary" to="/nutrition">
-                Mahlzeit eintragen
+                {tr("Mahlzeit eintragen")}
               </Link>
               <Link className="secondary" to="/body-weight">
-                Gewicht eintragen
+                {tr("Gewicht eintragen")}
               </Link>
             </div>
           ),
@@ -300,10 +309,11 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
           className="row rounded-xl border border-slate-800 p-3 text-sm"
           to="/nutrition"
         >
-          <strong>Makros heute →</strong>
+          <strong>{tr("Makros heute →")}</strong>
           {(["protein", "carbs", "fat"] as const).map((k, i) => (
             <span key={k}>
-              {["Eiweiß", "Kohlenhydrate", "Fett"][i]} · {fmt(day.totals[k])}
+              {tr(["Eiweiß", "Kohlenhydrate", "Fett"][i])} ·{" "}
+              {fmt(day.totals[k])}
               {day.profile?.[k] ? " / " + fmt(day.profile[k]!) : ""} g
             </span>
           ))}
@@ -325,7 +335,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
         <div className="grid gap-4 md:grid-cols-5">
           <section className="panel md:col-span-3">
             <div className="row">
-              <h2>Wochenbericht</h2>
+              <h2>{tr("Wochenbericht")}</h2>
               <span className="text-xs text-slate-400">
                 {displayDate(week.from_date)} – {displayDate(week.to_date)}
               </span>
@@ -334,33 +344,35 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
               <p className="text-2xl font-bold">
                 {formatKg(week.total_volume_kg)}{" "}
                 <span className="text-sm font-medium text-slate-400">
-                  Volumen
+                  {tr("Volumen")}
                 </span>
               </p>
               <p className="muted">
                 {days.training_days}{" "}
-                {days.training_days === 1 ? "Trainingstag" : "Trainingstage"} ·{" "}
-                {week.total_sets} Sätze · {week.total_duration_minutes} min
+                {days.training_days === 1
+                  ? "Trainingstag"
+                  : tr("Trainingstage")}{" "}
+                · {week.total_sets} Sätze · {week.total_duration_minutes} min
               </p>
             </div>
             {week.workouts ? (
               <Chart week={week} series={series.volume_last_30_days} />
             ) : (
-              <p>Noch kein Training in dieser Woche.</p>
+              <p>{tr("Noch kein Training in dieser Woche.")}</p>
             )}
             <div className="row">
               <span className="muted">
                 Davor · {formatKg(trend.previous_7d_volume_kg)}
               </span>
               <Link className="text-sm text-brand-500" to="/progress">
-                Kraftverlauf →
+                {tr("Kraftverlauf →")}
               </Link>
             </div>
           </section>
           <section className="panel bg-gradient-to-br from-brand-500/10 to-transparent md:col-span-2">
             <h2 className="flex items-center gap-2 text-brand-700">
               <Sparkles size={20} />
-              Dein Coach
+              {tr("Dein Coach")}
             </h2>
             <p className="font-semibold">{info.training}</p>
             <p className="text-sm leading-relaxed text-slate-300">
@@ -373,7 +385,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
               </p>
             )}
             <Link className="secondary w-full" to="/coach">
-              Coach fragen →
+              {tr("Coach fragen →")}
             </Link>
           </section>
         </div>
@@ -385,7 +397,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
             key={label}
             to={to}
           >
-            <span className="muted">{label}</span>
+            <span className="muted">{tr(label)}</span>
             <b className="text-lg">{String(value ?? "–")}</b>
           </Link>
         ))}
@@ -394,11 +406,11 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
         {[
           ["workouts", "Trainings"],
           ["exercises", "Übungssuche"],
-          ["templates", "Trainingspläne (" + plans.count + ")"],
+          ["templates", tr("Trainingspläne") + " (" + plans.count + ")"],
           ["activity", "Verlauf"],
         ].map(([path, label]) => (
           <Link key={path} to={"/" + path} className="secondary">
-            {label}
+            {tr(label)}
           </Link>
         ))}
       </div>
