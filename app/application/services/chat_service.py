@@ -69,8 +69,15 @@ async def generate(messages):
         if gemini
         else "https://api.openai.com/v1/chat/completions"
     )
+    model = cfg.gemini_model if gemini else "gpt-4o-mini"
+    if cfg.cloudflare_ai_token and cfg.cloudflare_account_id:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{cfg.cloudflare_account_id}/ai/v1/chat/completions"
+        key = cfg.cloudflare_ai_token
+        model = cfg.cloudflare_ai_model
+    if not key:
+        raise ProviderError("KI nicht eingerichtet.")
     payload = {
-        "model": cfg.gemini_model if gemini else "gpt-4o-mini",
+        "model": model,
         "messages": messages,
         "stream": True,
         "max_tokens": 2048,
@@ -79,7 +86,7 @@ async def generate(messages):
         httpx.AsyncClient(timeout=45, follow_redirects=False) as client,
         client.stream("POST", url, headers={"Authorization": "Bearer " + key}, json=payload) as res,
     ):
-        if res.status_code == 429:
+        if res.status_code in (402, 429):
             raise ProviderError("KI-Kontingent erschöpft. Bitte später erneut versuchen.")
         if res.status_code in (400, 401, 403, 404):
             raise ProviderError("KI-Anfrage abgelehnt. Bitte Modell und Serverzugang prüfen.")

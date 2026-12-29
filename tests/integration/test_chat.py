@@ -87,3 +87,31 @@ def test_context_limits():
     assert prompt[-1]["content"] == "Next"
     history[-1]["content"] = "x" * 12001
     assert len(service.context(history, "Next", None)) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 429, 403])
+async def test_workers_ai(monkeypatch, status):
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "cloudflare_account_id", "a" * 32)
+    monkeypatch.setattr(cfg, "cloudflare_ai_token", "test-token")
+    assert cfg.chat_provider == "Cloudflare Workers AI"
+
+    def reply(request):
+        assert request.url.host == "api.cloudflare.com"
+        assert request.url.path.endswith("/ai/v1/chat/completions")
+        assert request.headers["authorization"] == "Bearer test-token"
+        assert json.loads(request.content)["model"] == cfg.cloudflare_ai_model
+        return httpx.Response(
+            status, text='data: {"choices":[{"delta":{"content":"Test"}}]}\n\ndata: [DONE]\n'
+        )
+
+    factory = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: factory(transport=httpx.MockTransport(reply), **kw)
+    )
+    if status == 200:
+        assert [x async for x in service.generate([])] == ["Test"]
+    else:
+        with pytest.raises(service.ProviderError):
+            await anext(service.generate([]))

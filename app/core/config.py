@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     app_name: str = "FitTrack"
     app_env: str = "development"
     debug: bool = False
+    cleanup_enabled: bool = False
+    push_scheduler_enabled: bool = False
     api_v1_prefix: str = "/api/v1"
 
     # Security — access tokens are short-lived bearers
@@ -53,6 +55,18 @@ class Settings(BaseSettings):
     smtp_tls: bool = True
 
     # Server-side providers. Chat is disabled without credentials.
+    cloudflare_account_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+    cloudflare_ai_token: str | None = Field(default=None, repr=False)
+    cloudflare_ai_model: str = "@cf/google/gemma-4-26b-a4b-it"
+
+    @property
+    def chat_provider(self) -> str | None:
+        if self.cloudflare_ai_token and self.cloudflare_account_id:
+            return "Cloudflare Workers AI"
+        if self.gemini_api_key:
+            return "Google Gemini"
+        return "OpenAI" if self.openai_api_key else None
+
     openai_api_key: str | None = Field(default=None, repr=False)
     expo_access_token: str | None = Field(default=None, repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
