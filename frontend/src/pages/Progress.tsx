@@ -1,3 +1,5 @@
+import type { MuscleReport } from "../api/muscles";
+import { MuscleOverview } from "../components/MuscleOverview";
 import { fetchVolumeSummary } from "../api/statsMeta";
 import { useResource } from "../hooks/useResource";
 import { send } from "../hooks/useResource";
@@ -11,16 +13,9 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 type Series = Record<string, number>;
-type Analysis = {
+type Analysis = MuscleReport & {
   interval: number;
   volume: Series;
-  muscles: {
-    group: string;
-    sets: number;
-    rest_days: number;
-    volume: number;
-    exercises: string[];
-  }[];
   strength: { name: string; id: string; estimated: Series; reps: Series }[];
 };
 type RecordEntry = {
@@ -55,7 +50,7 @@ function Bars({ values, unit }: { values: Series; unit: string }) {
           <span className="w-20">{displayDate(day)}</span>
           <div className="h-3 flex-1 rounded bg-slate-800">
             <div
-              className="h-full rounded bg-emerald-400"
+              className="h-full rounded bg-brand-500"
               style={{ width: (v / max) * 100 + "%" }}
             />
           </div>
@@ -184,11 +179,12 @@ export function Progress() {
       </div>
       <ErrorBanner message={error} />
       {!data && !error && <p>Auswertung wird geladen …</p>}
+      {data && <MuscleOverview report={data} />}
       {data &&
         (!ex ? (
           <section className="panel">
             Keine Sätze mit Wiederholungen in diesem Zeitraum.{" "}
-            <Link className="text-emerald-400" to="/workouts">
+            <Link className="text-brand-700" to="/workouts">
               Training erfassen
             </Link>
           </section>
@@ -227,33 +223,6 @@ export function Progress() {
                 unit={weighted ? "kg" : "Wdh."}
               />
             </section>
-            <h2>Belastung & Erholung</h2>
-            <p className="muted">
-              Grobe zeitliche Orientierung seit dem letzten Satz. Schlaf,
-              Anstrengung und Beschwerden werden nicht gemessen.
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {data.muscles.map((m) => (
-                <section className="panel" key={m.group}>
-                  <h2>
-                    {de(m.group)} · {formatKg(m.volume)}
-                  </h2>
-                  <p>
-                    {m.sets} {m.sets === 1 ? "Satz" : "Sätze"} ·{" "}
-                    {m.exercises.map(de).join(", ")}
-                  </p>
-                  <p className="text-emerald-300">
-                    {m.rest_days === 0
-                      ? "Heute trainiert · Erholung einplanen"
-                      : m.rest_days === 1
-                        ? "Gestern trainiert · Erholung prüfen"
-                        : "Vor " +
-                          m.rest_days +
-                          " Tagen · bei guter Erholung erneut trainierbar"}
-                  </p>
-                </section>
-              ))}
-            </div>
           </>
         ))}
       {data && !!records.length && (

@@ -1,3 +1,5 @@
+import {MealLibrary} from "../components/MealLibrary";
+import {MealPhoto} from "../components/MealPhoto";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Category, FoodSearch } from "../components/FoodSearch";
 import { FormEvent, useEffect, useState } from "react";
@@ -64,7 +66,7 @@ function Meter({
         <>
           {" "}
           / {num(goal)}{" "}
-          <span className="text-emerald-400">
+          <span className="text-brand-700">
             {" "}
             · {Math.round((value / goal) * 100)} %
           </span>
@@ -189,7 +191,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
   return (
     <>
       <ErrorBanner message={error} />
-      <p className="empty:hidden text-emerald-400" role="status">
+      <p className="empty:hidden text-brand-700" role="status">
         {busy ? "Wird gespeichert …" : notice}
       </p>
       {steps ? (
@@ -287,6 +289,8 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
                   : "Tagesziele unten einrichten"}
             </p>
           </section>
+          <MealLibrary meals={meals} day={day} saved={set}/>
+          <MealPhoto url={url} saved={set} />
           <FoodSearch
             url={url}
             busy={busy}

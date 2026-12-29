@@ -30,6 +30,7 @@ OPENAPI_TAGS = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.validate_deployment()
     setup_logging()
     yield
 

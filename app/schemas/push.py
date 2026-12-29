@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, Field, field_validator
 
-Category = Literal["workout", "food", "steps", "goals", "week"]
+Category = Literal["workout", "food", "steps", "goals", "week", "water"]
 
 
 class PushSettings(BaseModel):

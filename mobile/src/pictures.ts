@@ -1,5 +1,12 @@
 // Static imports allow Metro to bundle the existing licensed exercise images.
 export const pictures: Record<string, number> = {
+  "/exercises/zone-chest.png": require("../../frontend/public/exercises/zone-chest.png"),
+  "/exercises/zone-back.png": require("../../frontend/public/exercises/zone-back.png"),
+  "/exercises/zone-core.png": require("../../frontend/public/exercises/zone-core.png"),
+  "/exercises/zone-legs.png": require("../../frontend/public/exercises/zone-legs.png"),
+  "/exercises/zone-biceps.png": require("../../frontend/public/exercises/zone-biceps.png"),
+  "/exercises/zone-triceps.png": require("../../frontend/public/exercises/zone-triceps.png"),
+  "/exercises/zone-shoulders.png": require("../../frontend/public/exercises/zone-shoulders.png"),
   "/exercises/ex-107.png": require("../../frontend/public/exercises/ex-107.png"),
   "/exercises/ex-111.png": require("../../frontend/public/exercises/ex-111.png"),
   "/exercises/ex-113.png": require("../../frontend/public/exercises/ex-113.png"),

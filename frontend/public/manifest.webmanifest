@@ -4,8 +4,8 @@
   "description": "Training, Ernährung und Fortschritt",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090f19",
-  "theme_color": "#090f19",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -1,34 +1,39 @@
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import type { Workout } from "../types/api";
 import { apiFetch } from "../api/client";
-import { fetchRestSuggestion } from "../api/rest";
+import { formatMmss } from "../lib/formatMmss";
+import { fetchRestSuggestion, restClock, type SetValues } from "../api/rest";
 import { type Exercise, de } from "../api/exercises";
 import { useResource, send } from "../hooks/useResource";
 import { displayDate } from "../lib/dates";
 import { formatKg } from "../lib/format";
 import { ErrorBanner } from "./ErrorBanner";
 
-export function SetHint({
-  value,
-}: {
-  value: { kg: string; reps: string; rpe: string };
-}) {
+export function SetHint({ sets }: { sets: (SetValues & { id: string })[] }) {
+  const [selected, select] = useState(-1);
+  const index =
+    selected < 0 || selected >= sets.length ? sets.length - 1 : selected;
   const [hint, set] = useState("");
-  const { kg, reps, rpe } = value;
+  const [seconds, suggest] = useState<number | null>(null);
+  const [clock] = useState(() => restClock());
+  const left = useSyncExternalStore(clock.subscribe, clock.snapshot);
+  const { kg, reps, rpe } = sets[index];
   useEffect(() => {
     let live = true;
     set("");
+    suggest(null);
     if (+reps < 1 || +kg < 0 || +rpe > 10 || +rpe < 0) return;
     const t = setTimeout(async () => {
       try {
         const query = "reps=" + Number(reps) + "&weight_kg=" + Number(kg);
         const [volume, pause, intensity] = await Promise.all([
           apiFetch<{ volume_kg: number }>("/meta/set-volume?" + query),
-          rpe
-            ? fetchRestSuggestion(+rpe).then((r) => r.rest_seconds)
-            : apiFetch<{ suggested_rest_seconds: number }>(
-                "/workouts/rest-suggestion?" + query,
-              ).then((r) => r.suggested_rest_seconds),
+          fetchRestSuggestion(apiFetch, { kg, reps, rpe }),
           rpe
             ? apiFetch<{ zone: string }>(
                 "/meta/intensity-zone?rpe=" + Number(rpe),
@@ -42,17 +47,17 @@ export function SetHint({
           maximal: "maximal",
         };
         const zone = intensity && zones[intensity.zone];
-        if (live)
-          set(
-            "Letzter Satz · " +
-              (kg ? formatKg(volume.volume_kg) + " Volumen · " : "") +
-              "Pausenvorschlag " +
-              pause +
-              " s (" +
-              (rpe ? "nach Belastung" : "nach Wiederholungen und Gewicht") +
-              ")" +
-              (zone ? " · Belastung " + zone : ""),
-          );
+        if (!live || !pause) return;
+        suggest(pause);
+        set(
+          (kg ? formatKg(volume.volume_kg) + " Volumen · " : "") +
+            "Pausenvorschlag " +
+            pause +
+            " s (" +
+            (rpe ? "nach Belastung" : "nach Wiederholungen und Gewicht") +
+            ")" +
+            (zone ? " · Belastung " + zone : ""),
+        );
       } catch {
         if (live) set("Pausenvorschlag nicht verfügbar.");
       }
@@ -63,9 +68,66 @@ export function SetHint({
     };
   }, [kg, reps, rpe]);
   return (
-    <p className="muted" role="status">
-      {hint}
-    </p>
+    <section className="panel" aria-label="Satzpause">
+      <div className="row">
+        <h3 className="font-bold">Satzpause</h3>
+        <select
+          aria-label="Satz für die Pause"
+          className="bg-slate-950 p-2"
+          value={selected >= sets.length ? -1 : selected}
+          onChange={(e) => select(Number(e.target.value))}
+        >
+          <option value={-1}>Letzter Satz</option>
+          {sets.map((_, i) => (
+            <option key={i} value={i}>
+              Satz {i + 1}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="muted" role="status">
+        {hint || "Wiederholungen für einen Pausenvorschlag eintragen."}
+      </p>
+      {left === null ? (
+        <div className="flex flex-wrap gap-2">
+          {seconds && (
+            <button
+              type="button"
+              className="action"
+              onClick={() => clock.start(seconds)}
+            >
+              Vorschlag starten
+            </button>
+          )}
+          {[60, 90, 120].map((n) => (
+            <button
+              type="button"
+              className="secondary"
+              key={n}
+              onClick={() => clock.start(n)}
+            >
+              {n} s
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="row">
+          {left ? (
+            <strong role="timer" className="text-3xl text-brand-500">
+              {formatMmss(left)}
+            </strong>
+          ) : (
+            <strong role="status">Pause beendet</strong>
+          )}
+          <button type="button" className="secondary" onClick={clock.extend}>
+            +15 s
+          </button>
+          <button type="button" className="secondary" onClick={clock.stop}>
+            {left ? "Beenden" : "Zurücksetzen"}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 type Entry = Workout & {
@@ -154,7 +216,7 @@ function Detail({
       {!w.sets.length && <p>Keine einzelnen Sätze erfasst.</p>}
       {w.notes && <p>{w.notes}</p>}
       <details>
-        <summary className="cursor-pointer text-emerald-300">
+        <summary className="cursor-pointer text-brand-700">
           Training bearbeiten
         </summary>
         <form onSubmit={save} className="space-y-3">
@@ -290,7 +352,7 @@ export function History({ catalog }: { catalog: Exercise[] }) {
                   " · " + w.duration_minutes + " min"}
               </span>
             </span>
-            <span className="text-emerald-300">
+            <span className="text-brand-700">
               {formatKg(w.total_volume_kg)} {id === w.id ? "−" : "+"}
             </span>
           </button>

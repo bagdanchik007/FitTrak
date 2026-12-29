@@ -26,7 +26,7 @@ const muscles = [
 function Image({ x }: { x: Exercise }) {
   return (
     <img
-      className="rounded-xl bg-white object-contain w-full h-full"
+      className="exercise-image rounded-xl bg-white object-contain w-full h-full"
       loading="lazy"
       src={x.guide?.image || fallback}
       alt={x.guide?.image ? de(x.name) : "Übung ohne Abbildung"}
@@ -210,7 +210,7 @@ function Catalog() {
           </button>
         </>
       )}
-      <div role="status" className="text-emerald-300">
+      <div role="status" className="text-brand-700">
         {pending ? "Katalog wird geladen …" : notice}
       </div>
       {editing ? (
@@ -323,6 +323,13 @@ function Catalog() {
                   {star(x)}
                 </div>
                 <p>
+                  {muscles.includes(x.muscle_group ?? "") && (
+                    <img
+                      className="w-full max-h-44 object-contain rounded-xl"
+                      src={"/exercises/zone-" + x.muscle_group + ".png"}
+                      alt={"Muskelregion · " + de(x.muscle_group)}
+                    />
+                  )}
                   <span className="muted">Muskelgruppen</span>
                   {de(x.muscle_group)}
                   {x.guide && " · " + x.guide.secondary}
@@ -335,6 +342,26 @@ function Catalog() {
                   <span className="muted">Ausführung</span>
                   {x.description || "Noch keine Anleitung hinterlegt."}
                 </p>
+                {x.guide?.steps && (
+                  <section className="photo-item space-y-3">
+                    <strong>Technik · {x.guide.level}</strong>
+                    <p className="muted">
+                      Orientierung · Prüfung durch Fachpersonal ausstehend
+                    </p>
+                    {x.guide.steps.map((v, i) => (
+                      <p key={i}>
+                        <b className="text-brand-500">
+                          {["01 Start", "02 Bewegung", "03 Abschluss"][i]}
+                        </b>
+                        <br />
+                        {v}
+                      </p>
+                    ))}
+                    <h3>{x.guide.mistake}?</h3>
+                    <p>{x.guide.correction}</p>
+                    <small>{x.guide.safety}</small>
+                  </section>
+                )}
                 <Link
                   className="action inline-block"
                   to="/workouts"

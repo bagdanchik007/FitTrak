@@ -3,7 +3,7 @@ import { apiFetch } from "./client";
 export type Exercise = {
   created_by: string | null;
   description: string | null;
-  guide?: {
+  guide?: { steps?:string[];mistake:string;correction:string;level:string;safety:string;
     secondary: string;
     image?: string;
     author?: string;

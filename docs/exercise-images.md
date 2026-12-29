@@ -31,3 +31,5 @@ lokalen Pfad, Originaladresse, Urheber und Lizenz ergänzen und den Bildnachweis
 hier fortschreiben. Die Oberfläche lädt keine fremden Bildserver. Ohne Motiv
 oder bei Ladefehlern erscheint das eigene Hantelsymbol. Eigene Übungen haben
 keinen Katalogverweis. Eine Änderung von Name, Gerät oder Hauptmuskel löst ihn.
+
+Die sieben zone-*.png sind eigene schematische Darstellungen der primären Körperregion (links vorne, rechts hinten). Sie zeigen keine Ausführung und keine isolierten Muskelfasern.

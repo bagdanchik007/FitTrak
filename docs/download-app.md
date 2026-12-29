@@ -1,9 +1,9 @@
 # Mobile Web-App
 
-Die separate [Expo-App für iOS und Android](mobile-app.md) hat einen eigenen Build-Ablauf.
+Die separate [Expo-App für Android](mobile-app.md) hat einen eigenen Build-Ablauf.
 
 Geprüft ist die responsive Website im Desktopbrowser mit verschiedenen
-Fensterbreiten. Eine native iOS- oder Android-Version und eine Installation
+Fensterbreiten. Eine native Android-Version und eine Installation
 auf physischen Geräten wurden nicht geprüft.
 
 Die Startseite bietet eine Installation nur bei einem Browserereignis
@@ -24,8 +24,7 @@ VITE_APP_DOWNLOAD_URL=https://github.com/bagdanchik007/FitTrak/releases/latest
    über denselben Host weiterleiten. Zugangstoken in WebSocket-URLs aus
    Proxy- und Serverprotokollen heraushalten.
 2. Manifest, Startadresse, Icons, sichere Bildschirmränder, Tastatur und
-   Berechtigungen auf echten Geräten prüfen. In Safari auf iOS das Hinzufügen
-   zum Home-Bildschirm und in Chrome auf Android das Installationsangebot testen.
+   Berechtigungen auf echten Geräten prüfen. In Chrome auf Android das Installationsangebot testen.
 3. Start im eigenen Fenster, Aktualisierung, erneute Anmeldung, Abmeldung und
    Verbindungsabbrüche kontrollieren. Für die Veröffentlichung in einem Store
    wären zusätzlich geeignete Pakete, Signaturen und Plattformtests nötig.

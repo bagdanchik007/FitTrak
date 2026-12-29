@@ -143,7 +143,7 @@ export function Account() {
             </button>
           </form>
           {d.status.verified ? (
-            <p className="text-emerald-300">E-Mail bestätigt</p>
+            <p className="text-brand-700">E-Mail bestätigt</p>
           ) : (
             <details>
               <summary>E-Mail bestätigen</summary>

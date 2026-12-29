@@ -39,6 +39,7 @@ class MuscleStats(BaseModel):
     volume: float
     exercises: list[str]
     rest_days: int
+    daily_sets: dict[date, int]
 
 
 class Strength(BaseModel):
@@ -49,6 +50,7 @@ class Strength(BaseModel):
 
 
 class Analysis(BaseModel):
+    as_of: date
     muscles: list[MuscleStats]
     strength: list[Strength]
     volume: dict[date, float]

@@ -1,5 +1,16 @@
 module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
+  const usb = process.env.EXPO_PUBLIC_FITTRACK_USB === "1";
+  if (
+    usb &&
+    (profile ||
+      process.env.EAS_BUILD ||
+      process.env.EXPO_PUBLIC_API_URL ||
+      process.env.GOOGLE_SERVICES_JSON)
+  )
+    throw Error(
+      "USB-Test nur lokal ohne EAS, Firebase und externe API-Adresse bauen.",
+    );
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
     ["preview", "production"].includes(profile) &&
@@ -8,24 +19,15 @@ module.exports = ({ config }) => {
     throw Error("EXPO_PUBLIC_API_URL mit HTTPS für diesen Build setzen.");
   return {
     ...config,
-    name: "FitTrack",
+    name: usb ? "FitTrack USB" : "FitTrack",
     slug: "fittrack-mobile",
     extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
       ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
-      : {},
+      : (config.extra ?? {}),
     orientation: "default",
     userInterfaceStyle: "dark",
-    backgroundColor: "#090f19",
-    ios: {
-      supportsTablet: true,
-      bundleIdentifier: "de.fittrak.fittrack",
-      infoPlist: {
-        NSMotionUsageDescription:
-          "FitTrack zählt deine Schritte, wenn du den Bewegungssensor wählst.",
-        NSLocalNetworkUsageDescription:
-          "FitTrack verbindet sich im WLAN mit deinem lokalen Server.",
-      },
-    },
+    backgroundColor: "#0a0a0a",
+    platforms: ["android", "web"],
     android: {
       ...(process.env.GOOGLE_SERVICES_JSON
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
@@ -37,10 +39,12 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
-      package: "de.fittrak.fittrack",
+      versionCode: 40000,
+      package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
+      allowBackup: false,
       adaptiveIcon: {
         foregroundImage: "./assets/foreground.png",
-        backgroundColor: "#090f19",
+        backgroundColor: "#0a0a0a",
       },
     },
     plugins: [
@@ -49,14 +53,8 @@ module.exports = ({ config }) => {
       "expo-background-task",
       "react-native-health-connect",
       "./withHealth",
-      [
-        "@kingstinct/react-native-healthkit",
-        {
-          NSHealthShareUsageDescription:
-            "FitTrack liest Schritte, Gehstrecke und Aktivitätsenergie für dein Aktivitätsprotokoll.",
-          NSHealthUpdateUsageDescription: false,
-        },
-      ],
+      ...(usb ? ["./withUsb"] : []),
+      ["expo-image-picker", { microphonePermission: false }],
       "expo-secure-store",
       [
         "expo-camera",
@@ -69,7 +67,7 @@ module.exports = ({ config }) => {
       [
         "expo-splash-screen",
         {
-          backgroundColor: "#090f19",
+          backgroundColor: "#0a0a0a",
           image: "./assets/foreground.png",
           imageWidth: 164,
         },

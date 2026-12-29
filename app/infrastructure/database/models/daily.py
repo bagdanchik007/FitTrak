@@ -49,3 +49,11 @@ class MealModel(Base, UUIDPrimaryKeyMixin):
     quantity: Mapped[float | None]
     quantity_unit: Mapped[str | None] = mapped_column(String(2))
     meal_type: Mapped[str | None] = mapped_column(String(12))
+
+
+class MealTemplate(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "meal_templates"
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    favorite: Mapped[bool]
+    items: Mapped[list[dict]] = mapped_column(JSON)

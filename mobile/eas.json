@@ -5,7 +5,6 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
-    "simulator": { "extends": "development", "ios": { "simulator": true } },
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" }

@@ -17,6 +17,14 @@ export function endpoint(raw: string, development: boolean) {
     throw new Error("Ungültige API-Adresse. HTTPS erforderlich.");
   return url.toString().replace(/\/+$/, "");
 }
+export function apiBase(raw: string, development: boolean, usb: boolean) {
+  if (usb) {
+    if (raw) throw Error("USB-Test erlaubt nur den lokalen Server.");
+    return "http://127.0.0.1:8000/api/v1";
+  }
+  if (!raw) throw Error("API-Adresse fehlt.");
+  return endpoint(raw, development);
+}
 export class Offline extends Error {
   constructor() {
     super("Keine Verbindung. Bitte prüfe Netzwerk und Serveradresse.");
@@ -28,6 +36,9 @@ const messages: Record<number, string> = {
   403: "Zugriff verweigert.",
   404: "Eintrag nicht gefunden.",
   409: "Eintrag vorhanden oder inzwischen geändert.",
+  413: "Bild zu groß. Bitte zuschneiden.",
+  502: "Keine verwertbare Antwort erhalten.",
+  504: "Zeitüberschreitung beim Anbieter.",
   422: "Eingaben prüfen. Beachte Wertebereiche und Pflichtfelder.",
   429: "Zu viele Anfragen. Bitte kurz warten.",
   503: "Dienst derzeit nicht erreichbar.",
@@ -81,7 +92,7 @@ export class Client {
     const controller = new AbortController();
     const timer = setTimeout(
       () => controller.abort(),
-      path === "/ai/coach" ? 40000 : 15000,
+      path.startsWith("/ai/") ? 50000 : 15000,
     );
     try {
       const send = path === "/ai/coach" ? this.streamFetch : fetch;
@@ -143,20 +154,20 @@ export class Client {
   }
   async logout() {
     const pair = this.pair;
+    this.generation++;
+    this.pair = undefined;
+    this.refreshing = undefined;
+    this.cache.clear();
     if (pair && this.vault.device) {
       const id = await this.vault.device().catch(() => undefined);
       if (id)
-        await this.request(
+        void this.request(
           "/notifications/device/" + id,
           "DELETE",
           undefined,
           pair.access_token,
         ).catch(() => {});
     }
-    this.generation++;
-    this.pair = undefined;
-    this.refreshing = undefined;
-    this.cache.clear();
     try {
       await this.persist();
     } finally {

@@ -1,5 +1,5 @@
 import {
-  Activity,
+  CircleUserRound,
   LayoutDashboard,
   Footprints,
   Utensils,
@@ -76,8 +76,14 @@ const primaryNav = [
 function Brand() {
   return (
     <span className="inline-flex items-center gap-2 text-xl font-extrabold tracking-tight text-white">
-      <Activity className="text-brand-500" strokeWidth={3} size={29} />
-      FitTrack
+      <Dumbbell
+        className="-rotate-45 text-brand-500"
+        strokeWidth={2.2}
+        size={27}
+      />
+      <span>
+        FIT<span className="text-brand-500">TRACK</span>
+      </span>
     </span>
   );
 }
@@ -146,6 +152,11 @@ const bottomLink = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const section = ["/templates", "/exercises", "/live"].includes(
+    location.pathname,
+  )
+    ? "/workouts"
+    : location.pathname;
   const sheet = useRef<HTMLDialogElement>(null);
   const authed = isAuthenticated();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -176,7 +187,7 @@ export function Layout() {
     <div className="min-h-screen min-h-[100dvh] flex bg-slate-950 text-slate-100">
       {/* ——— Desktop sidebar (laptop / computer) ——— */}
       {authed && (
-        <aside className="sticky top-0 h-screen hidden lg:flex lg:w-60 xl:w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/90">
+        <aside className="sticky top-0 h-screen hidden lg:flex lg:w-60 xl:w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950">
           <div className="px-4 py-5">
             <Link
               to="/dashboard"
@@ -214,7 +225,7 @@ export function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar — mobile / tablet always; desktop only when guest */}
         <header
-          className={`sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur safe-top ${
+          className={`sticky top-0 z-30 border-b border-slate-800 bg-slate-950 backdrop-blur safe-top ${
             authed ? "lg:hidden" : ""
           }`}
         >
@@ -236,9 +247,18 @@ export function Layout() {
               </nav>
             )}
             {authed && (
-              <Link to="/notifications" className="p-3" aria-label="Hinweise">
-                <Bell size={20} />
-              </Link>
+              <div className="flex items-center">
+                <Link to="/notifications" className="p-3" aria-label="Hinweise">
+                  <Bell size={20} />
+                </Link>
+                <Link
+                  className="p-3"
+                  to="/preferences"
+                  aria-label="Profil und Einstellungen"
+                >
+                  <CircleUserRound size={20} />
+                </Link>
+              </div>
             )}
           </div>
         </header>
@@ -258,7 +278,11 @@ export function Layout() {
             aria-label="Hauptnavigation"
           >
             {primaryNav.map((item) => (
-              <NavLink key={item.to} to={item.to} className={bottomLink}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={bottomLink({ isActive: section === item.to })}
+              >
                 <item.icon size={21} />
                 {item.short}
               </NavLink>
@@ -266,8 +290,11 @@ export function Layout() {
             <button
               type="button"
               className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-3 text-[10px] font-bold ${
-                moreOpen ? "text-brand-500" : "text-slate-400"
+                moreOpen || !primaryNav.some((item) => item.to === section)
+                  ? "text-brand-500"
+                  : "text-slate-400"
               }`}
+              aria-expanded={moreOpen}
               onClick={() => setMoreOpen(true)}
             >
               <Menu size={21} />

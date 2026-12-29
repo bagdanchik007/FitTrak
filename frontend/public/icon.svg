@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0ea5e9"/>
-  <text x="256" y="300" text-anchor="middle" font-size="200" font-family="system-ui,sans-serif" font-weight="700" fill="#fff">FT</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="200" fill="#0a0a0a"/><polygon fill="#ff6b00" points="361,268 826,268 771,380 471,380 442,459 683,459 626,570 401,570 327,756 200,756"/><polygon fill="#ff9a3d" points="580,628 700,628 650,756 529,756"/></svg>

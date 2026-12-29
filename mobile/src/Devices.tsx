@@ -4,7 +4,7 @@ import { active, connect, disconnect, synchronize } from "./activity";
 import { Button, Card, Hint, Field, Row, T, number, useData, fmt } from "./ui";
 export const sources: Record<string, string> = {
   manual: "Manuell",
-  healthkit: "Apple Health",
+  healthkit: "Apple Health (Archiv)",
   health_connect: "Health Connect",
   pedometer: "Bewegungssensor",
 };
@@ -28,7 +28,7 @@ export function Devices({
     [message, tell] = useState("");
   const c = s.data?.[1],
     own = c && c.owner === s.data?.[2].id;
-  const name = Platform.OS === "ios" ? "Apple Health" : "Health Connect";
+  const name = "Health Connect";
   function start(sensor?: boolean) {
     return s.save(async () => {
       if (sensor !== undefined)

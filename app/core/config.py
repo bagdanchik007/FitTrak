@@ -1,7 +1,9 @@
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -12,6 +14,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # Application
@@ -51,7 +54,24 @@ class Settings(BaseSettings):
     openai_api_key: str | None = Field(default=None, repr=False)
     expo_access_token: str | None = Field(default=None, repr=False)
     gemini_api_key: str | None = Field(default=None, repr=False)
+    vision_model: str | None = None
     gemini_model: str = "gemini-3.1-flash-lite"
+
+    @field_validator("database_url")
+    @classmethod
+    def neon_connection(cls, value: str) -> str:
+        # Only adapt direct Neon URLs. Local databases keep their existing settings.
+        url = make_url(value)
+        if not (url.host or "").lower().endswith(".neon.tech"):
+            return value
+        if "-pooler." in url.host:
+            raise ValueError("Use the direct Neon connection for migrations.")
+        if url.drivername not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+            raise ValueError("PostgreSQL required.")
+        # asyncpg uses ssl instead of libpq sslmode. Verify the server certificate.
+        url = url.difference_update_query(["sslmode", "channel_binding"])
+        url = url.set(drivername="postgresql+asyncpg").update_query_dict({"ssl": "verify-full"})
+        return url.render_as_string(hide_password=False)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -64,6 +84,27 @@ class Settings(BaseSettings):
             except json.JSONDecodeError:
                 return [origin.strip() for origin in v.split(",")]
         return v
+
+    def validate_deployment(self) -> None:
+        """Reject unsafe production defaults before serving any requests."""
+        if self.app_env.strip().lower() not in {"prod", "production"}:
+            return
+        if self.debug or self.secret_key.lower().startswith(("change-this", "change-me")):
+            raise RuntimeError("Production requires DEBUG=false and a private SECRET_KEY.")
+        for origin in self.cors_origins:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.password is not None
+                or "*" in origin
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or any(c.isspace() for c in origin)
+            ):
+                raise RuntimeError("Production CORS_ORIGINS requires exact HTTPS origins.")
 
     @property
     def is_development(self) -> bool:

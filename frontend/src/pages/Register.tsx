@@ -50,7 +50,7 @@ export function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="panel mx-auto max-w-md mt-8">
       <h1 className="text-2xl font-bold">Konto erstellen</h1>
       <p className="mt-1 text-sm text-slate-400">
         Schon registriert?{" "}

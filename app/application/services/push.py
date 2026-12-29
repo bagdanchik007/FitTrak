@@ -10,6 +10,7 @@ import httpx
 from cryptography.fernet import Fernet
 from sqlalchemy import select
 
+from app.application.services.water import reminder_due
 from app.core.config import get_settings
 from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog
 from app.infrastructure.database.models.goal import GoalModel
@@ -21,6 +22,7 @@ from app.schemas.push import PushSettings
 
 labels = {
     "workout": "Zeit für deine Trainingsplanung.",
+    "water": "Möchtest du dein Trinkprotokoll ergänzen?",
     "food": "Möchtest du dein Ernährungstagebuch ergänzen?",
     "steps": "Dein Schrittziel ist erreicht.",
     "goals": "Prüfe deine offenen Ziele.",
@@ -52,6 +54,8 @@ def schedule(settings, sent, instant):
 
 
 async def applicable(db, uid, day, kind):
+    if kind == "water":
+        return await reminder_due(db, uid, day)
     if kind == "steps":
         p = await db.get(DailyProfile, uid)
         log = await db.get(StepLog, (uid, day))

@@ -2,16 +2,16 @@
 
 [KI-Chat einrichten](docs/ai-coach.md) · Für Antworten einen serverseitigen Schlüssel für Gemini oder OpenAI konfigurieren.
 
-Der Testbranch `mobile/device-test` ergänzt [automatische Schritte und Uhren](docs/device-activity.md) sowie [Push, Datensicherung und HTTPS](docs/operations.md). Die Prüfung auf echten Geräten steht aus.
+**4.0.0-rc.1** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
 
-## Mobile App für iOS und Android
+## Android
 
 Die Expo-App liegt in [mobile/](mobile/) und nutzt das bestehende Backend.
 Mit Node.js 24 dort `npm ci` ausführen und einen Development-Build installieren.
 [Einrichtung, WLAN, Tests und EAS-Profile](docs/mobile-app.md) erklären die weiteren Schritte.
 Die signierten Geräte- und Store-Builds stehen noch aus.
 
-**Version 3.0.0** · [Änderungen und Upgrade](CHANGELOG.md)
+[Änderungen und Upgrade](CHANGELOG.md)
 
 Backend: **FastAPI** · **Clean Architecture** · **SQLAlchemy 2.0** · **PostgreSQL** · **Docker**  
 Frontend: **React** · **TypeScript** · **Vite** · **Tailwind CSS**
@@ -171,3 +171,28 @@ Neue Übungen werden erst über die Schaltfläche ergänzt.
 - [API und zugehörige Nutzeraktionen](docs/api-views.md)
 - [Übungsbilder und Lizenzen](docs/exercise-images.md)
 - [Status der Web-App und Voraussetzungen für eine Installation](docs/download-app.md)
+
+## Wassertracking
+
+Unter **Übersicht → Wasser** buchen die Schaltflächen 250, 500 oder 750 ml
+auf den angezeigten Tag. Unter **Trinkverlauf & Ziel** lassen sich eigene
+Mengen eintragen, Einträge nach Bestätigung entfernen und frühere Tage
+auswählen. Die Uhrzeit bezeichnet den Zeitpunkt der Eingabe. Beim Schließen
+der Details springt die Karte wieder auf heute.
+
+Trinkziel und Erinnerungsstunde sind freiwillig. Leeren und speichern
+deaktiviert die jeweilige Einstellung. Der Hinweis erscheint im geöffneten
+Dashboard ab der gewählten Stunde in Gerätezeit, bis das Ziel erreicht ist.
+Ohne Ziel genügt ein Eintrag. Der Browser versendet keine Systemmeldungen.
+Auf Android kann unter **Hinweise → Push-Mitteilungen → Trinkprotokoll** eine
+zusätzliche tägliche Nachricht nach dem eigenen Push-Zeitplan aktiviert werden.
+Dafür sind ein konfiguriertes Gerät und der [Push-Dienst](docs/operations.md)
+erforderlich.
+
+Vor dem Start der neuen Version das Datenbank-Backup prüfen und
+`alembic upgrade head` ausführen. Revision 014 ergänzt water_entries und
+water_settings. Revision 015 ergänzt meal_templates für Mahlzeitenvorlagen
+und Favoriten. Unter „Übersicht anpassen“ lassen sich die vier oberen
+Bereiche pro Konto und Gerät umsortieren. [Verhalten und API](docs/roadmap.md).
+
+[Web-Testbetrieb mit Render, Neon und Cloudflare](docs/free-hosting.md)

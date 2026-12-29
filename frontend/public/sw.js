@@ -1,5 +1,5 @@
 // Cache only public files from this deployment. Never intercept API calls.
-const CACHE = "fittrack-shell-v2";
+const CACHE = "fittrack-shell-v4";
 const shell = [
   "/index.html",
   "/manifest.webmanifest",

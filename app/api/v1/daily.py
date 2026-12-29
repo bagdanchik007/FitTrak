@@ -1,5 +1,5 @@
 from datetime import UTC, date, datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, select
@@ -10,7 +10,7 @@ from app.application.services.food_service import by_id
 from app.core.dependencies import CurrentUserId, DbSession
 from app.domain.nutrition.foods import portion
 from app.infrastructure.database.models.daily import DailyProfile, MealModel, StepLog
-from app.schemas.daily import DailyReport, ImportSteps, Meal, Profile, Steps
+from app.schemas.daily import DailyReport, ImportSteps, MealInput, Profile, Steps
 from app.schemas.food import Portion
 
 router = APIRouter(prefix="/daily", tags=["Tagesprotokoll"])
@@ -113,7 +113,7 @@ async def steps(day: date, body: Steps, user_id: CurrentUserId, db: DbSession) -
 
 @router.post("/{day}/meals")
 async def meal(
-    day: date, body: Portion | Meal, user_id: CurrentUserId, db: DbSession
+    day: date, body: Portion | MealInput, user_id: CurrentUserId, db: DbSession
 ) -> DailyReport:
     if isinstance(body, Portion):
         food = await by_id(db, body.food_id)
@@ -125,7 +125,15 @@ async def meal(
             raise HTTPException(422, "Portion nicht verwendbar") from exc
         values.update(body.model_dump(exclude={"meal_type", "version", "confirmed"}))
     else:
-        values = body.model_dump()
+        values = body.model_dump(exclude={"submission_id"})
+        if body.submission_id:
+            entry_id = uuid5(user_id, f"meal:{day}:{body.submission_id}")
+            await db.execute(
+                insert(MealModel)
+                .values(id=entry_id, user_id=user_id, day=day, **values)
+                .on_conflict_do_nothing(index_elements=["id"])
+            )
+            return await report(db, user_id, day)
     db.add(MealModel(user_id=user_id, day=day, **values))
     await db.flush()
     return await report(db, user_id, day)

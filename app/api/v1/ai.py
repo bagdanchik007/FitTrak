@@ -3,12 +3,13 @@ import json
 from datetime import date
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from app.application.services import chat_service as service
+from app.application.services import vision
 from app.application.services.ai_coach_service import (
     build_workout_suggestion,
     personal_insights,
@@ -174,3 +175,9 @@ async def coach(body: CoachBody, user_id: CurrentUserId, db: DbSession):
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/meal-photo", dependencies=[Depends(rate_limit(6))], response_model=vision.Draft)
+async def meal_photo(request: Request, user_id: CurrentUserId):
+    """JSON with consent=true, base64 image and optional context. No diary write."""
+    return await vision.analyze(request, user_id)

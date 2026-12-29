@@ -12,7 +12,7 @@ export function Feedback({
 }) {
   return (
     <>
-      <p className="text-sm text-emerald-300 empty:hidden" role="status">
+      <p className="text-sm text-brand-700 empty:hidden" role="status">
         {s.saving
           ? "Wird gespeichert …"
           : s.pending
