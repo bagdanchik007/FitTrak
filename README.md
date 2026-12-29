@@ -1,6 +1,9 @@
 # FitTrack
 
-[KI-Chat einrichten](docs/ai-coach.md) · Für Antworten einen serverseitigen Schlüssel für Gemini oder OpenAI konfigurieren.
+**[FitTrack im Browser öffnen](https://fittrak-bagdanchik007.pages.dev/)** · [KI-Coach ausprobieren](https://fittrak-bagdanchik007.pages.dev/coach)
+
+Der Web-Chat nutzt Cloudflare Workers AI. [Serverkonfiguration und Speicherfristen](docs/free-hosting.md) · [Weitere KI-Anbieter](docs/ai-coach.md)
+
 
 **4.0.0-rc.1** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
 
