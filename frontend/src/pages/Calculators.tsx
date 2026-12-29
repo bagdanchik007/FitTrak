@@ -188,7 +188,7 @@ export function Calculators() {
           >
             {activities.map((a) => (
               <option key={a} value={a}>
-                {sport[a] ?? a}
+                {tr(sport[a] ?? a)}
               </option>
             ))}
           </select>

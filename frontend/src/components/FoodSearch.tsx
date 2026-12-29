@@ -48,7 +48,9 @@ export function Category({ optional = false }: { optional?: boolean }) {
           </option>
         )}
         {["Frühstück", "Mittagessen", "Abendessen", "Snack"].map((x) => (
-          <option key={x}>{x}</option>
+          <option key={x} value={x}>
+            {tr(x)}
+          </option>
         ))}
       </select>
     </label>
@@ -296,7 +298,7 @@ export function FoodSearch({
                   <span className="block text-xs leading-5 text-slate-300">
                     {keys
                       .slice(1, 4)
-                      .map((k) => labels[k] + " " + amount(p, k))
+                      .map((k) => tr(labels[k]) + " " + amount(p, k))
                       .join(" · ")}
                   </span>
                 </span>

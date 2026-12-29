@@ -518,8 +518,12 @@ function Search({
                 p.name,
                 p.brand,
                 p.kcal != null
-                  ? fmt(p.kcal) + " kcal je 100 " + (p.unit ?? "?")
-                  : "kcal unbekannt",
+                  ? fmt(p.kcal) +
+                    " kcal " +
+                    tr("je 100") +
+                    " " +
+                    (p.unit ?? "?")
+                  : tr("kcal unbekannt"),
               ]
                 .filter(Boolean)
                 .join(" · ")}

@@ -218,7 +218,9 @@ export function MealPhoto({
               onChange={(e) => choose(e.target.value)}
             >
               {["Frühstück", "Mittagessen", "Abendessen", "Snack"].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {tr(v)}
+                </option>
               ))}
             </select>
             <p>{summary(body)}</p>

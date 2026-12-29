@@ -100,11 +100,11 @@ function RecordCheck({ record: r }: { record: RecordEntry }) {
             show(
               formatKg(check.candidate_kg) +
                 (check.is_personal_record
-                  ? " wäre ein neuer Rekord" +
+                  ? tr(" wäre ein neuer Rekord") +
                     (check.margin_kg != null
                       ? " (+" + formatKg(check.margin_kg) + ")"
                       : "")
-                  : " übertrifft deinen Rekord nicht."),
+                  : tr(" übertrifft deinen Rekord nicht.")),
             );
           } catch {
             show("Prüfung fehlgeschlagen. Prüfe Gewicht und Wiederholungen.");
@@ -135,7 +135,7 @@ function RecordCheck({ record: r }: { record: RecordEntry }) {
         <button className="secondary" disabled={busy}>
           {busy ? tr("Wird geprüft …") : tr("Vergleichen")}
         </button>
-        <p role="status">{result}</p>
+        <p role="status">{tr(result)}</p>
       </form>
     </details>
   );

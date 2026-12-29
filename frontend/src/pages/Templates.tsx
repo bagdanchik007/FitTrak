@@ -84,17 +84,17 @@ export function Templates() {
           <label>
             {tr("Ziel")}
             <select name="goal">
-              <option>{tr("Muskelaufbau")}</option>
-              <option>{tr("Kraft")}</option>
-              <option>{tr("Kraftausdauer")}</option>
+              <option value="Muskelaufbau">{tr("Muskelaufbau")}</option>
+              <option value="Kraft">{tr("Kraft")}</option>
+              <option value="Kraftausdauer">{tr("Kraftausdauer")}</option>
             </select>
           </label>
           <label>
             {tr("Erfahrung")}
             <select name="level">
-              <option>{tr("Einstieg")}</option>
-              <option>{tr("Geübt")}</option>
-              <option>{tr("Fortgeschritten")}</option>
+              <option value="Einstieg">{tr("Einstieg")}</option>
+              <option value="Geübt">{tr("Geübt")}</option>
+              <option value="Fortgeschritten">{tr("Fortgeschritten")}</option>
             </select>
           </label>
           <label>

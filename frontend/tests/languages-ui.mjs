@@ -117,6 +117,24 @@ try {
     await page.getByText(t(exercise.guide.steps[0])).waitFor();
     await fits("exercise " + c);
   }
+  await page.goto(url + "/templates");
+  for (const c of codes) {
+    await select.selectOption(c);
+    for (const [name, values] of Object.entries({
+      goal: ["Muskelaufbau", "Kraft", "Kraftausdauer"],
+      level: ["Einstieg", "Geübt", "Fortgeschritten"],
+    })) {
+      const input = page.locator("select[name=" + name + "]");
+      assert.deepEqual(
+        await input.locator("option").allTextContents(),
+        values.map(translator(c)),
+      );
+      for (const value of values) {
+        await input.selectOption(value);
+        assert.equal(await input.inputValue(), value);
+      }
+    }
+  }
   await page.goto(url + "/progress");
   await page.getByText("2 / 30", { exact: true }).first().waitFor();
   for (const width of [320, 390, 768, 1440]) {

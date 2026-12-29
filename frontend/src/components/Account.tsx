@@ -58,14 +58,14 @@ function Connection() {
       ]);
       show(
         (health.status === "healthy" && ready.status === "ready"
-          ? "Server und Datenbank erreichbar"
-          : "Verbindung eingeschränkt") +
+          ? tr("Server und Datenbank erreichbar")
+          : tr("Verbindung eingeschränkt")) +
           " · Version " +
           version.version +
           " · API " +
           build.api +
           " · Live-Training " +
-          (features.live_session ? "unterstützt" : "nicht verfügbar"),
+          (features.live_session ? tr("unterstützt") : tr("nicht verfügbar")),
       );
     } catch {
       show("Verbindung zu Server und Datenbank konnte nicht bestätigt werden.");
@@ -219,9 +219,9 @@ export function Account() {
                 try {
                   const p = await fetchEffectivePreferences();
                   show(
-                    "Gespeichert · " +
+                    tr("Gespeichert · ") +
                       p.weekly_goal_workouts +
-                      " Trainings pro Woche · " +
+                      tr(" Trainings pro Woche · ") +
                       p.weight_unit +
                       " · " +
                       String(p.language).toUpperCase(),
@@ -254,7 +254,7 @@ export function Account() {
               {tr("Überall abmelden")}
             </button>
           </div>
-          <p role="status">{info}</p>
+          <p role="status">{tr(info)}</p>
         </>
       )}
     </section>
