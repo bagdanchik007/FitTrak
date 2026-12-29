@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import type { MuscleReport } from "../../frontend/src/api/muscles";
 import { MuscleOverview } from "./MuscleOverview";
 import { Platform } from "react-native";
@@ -31,6 +32,8 @@ type Goal = {
   is_overdue: boolean;
 };
 export function Goals() {
+  const { t: tr } = useLanguage();
+
   const s = useData("goals", (c) => c.api<Goal[]>("/goals/with-progress"));
   const [title, name] = useState(""),
     [target, set] = useState(""),
@@ -71,7 +74,7 @@ export function Goals() {
         <Card key={g.id} title={g.title}>
           {g.current_value != null && (
             <Meter
-              label="Stand"
+              label={tr("Stand")}
               value={g.current_value}
               unit={g.unit ?? ""}
               goal={g.target_value}
@@ -265,6 +268,8 @@ type RecordRow = {
   estimated_1rm: number | null;
 };
 export function Progress() {
+  const { t: tr } = useLanguage();
+
   const [period, choose] = useState("30 Tage"),
     [selected, select] = useState("");
   const s = useData("progress" + period, (c) =>
@@ -280,14 +285,14 @@ export function Progress() {
   return (
     <Page s={s}>
       <Choice
-        values={["7 Tage", "30 Tage", "90 Tage", "365 Tage"]}
-        value={period}
+        values={[7, 30, 90, 365].map((n) => n + " " + tr("Tage"))}
+        value={parseInt(period, 10) + " " + tr("Tage")}
         change={choose}
       />
       {d && (
         <>
-          <MuscleOverview report={d} />
-          <Card title="Trainingsvolumen">
+          <MuscleOverview days={parseInt(period, 10)} report={d} />
+          <Card title={tr("Trainingsvolumen")}>
             {top > 0 ? (
               <>
                 <Hint>

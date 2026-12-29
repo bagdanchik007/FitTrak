@@ -1,6 +1,6 @@
 # FitTrack 4.0.0-rc.1
 
-Lokaler Entwicklungskandidat für Web und Android auf develop/fittrack-4. Basis ist mobile/device-test mit Migration 013. main enthält den älteren Funktionsumfang. Die vorhandenen 48 Katalogeinträge, Ernährungsberichte und Serverzugänge werden weiterverwendet.
+Entwicklungskandidat für Web und Android mit Migration 015. Die bisherige Entwicklungshistorie ist in main enthalten. Die vorhandenen 48 Katalogeinträge, Ernährungsberichte und Serverzugänge werden weiterverwendet.
 
 ## Installation und Fotoanalyse
 
@@ -31,3 +31,11 @@ Die bestehenden Detailansichten zeigen Start, Bewegung, Abschluss, Schwierigkeit
 - Web-Build und vier Tests bestanden. Foto- und Coach-Browsertests mit Edge bei 320, 390, 768 und 1280 Pixeln bestanden. Die Fotoansicht wurde mit einer simulierten Antwort geprüft.
 - Mobile TypeScript, Lint, acht Tests, Android-Prebuild und Expo-Export bestanden. Navigation einschließlich Übungsdetails im Web-Export mit isolierter API bei 320, 390, 768 und 1200 Pixeln bestanden. Diese Prüfungen decken weder Android-Laufzeit noch echte Kamera oder Health Connect ab.
 - Die lokalen Programme Java, adb und Docker waren nicht im Suchpfad. Keine native Kompilierung und kein Containerstart getestet. Weder Cloud-Build noch Upload beauftragt. Die ältere APK ist keine 4.0-Version.
+
+## Sprachwahl und Trainingshäufigkeit
+
+Die Sprachtaste in der Kopfzeile oder der Desktop-Seitenleiste wechselt zwischen Deutsch, Englisch, Russisch, Italienisch, Französisch, Spanisch und Portugiesisch. Web und Android speichern die Auswahl auf dem Gerät. Die Übersetzungen in frontend/src/api/languages.ts betreffen Navigation, Einstieg, zentrale Beschriftungen und die Muskelübersicht. Einige Detailformulare, Übungstexte und Servermeldungen bleiben deutsch. Eigene Inhalte werden nicht übersetzt.
+
+Unter Fortschritt zählt jeder Kalendertag mit mindestens einem Arbeitssatz für die jeweilige Hauptmuskelgruppe einmal. Der Wochendurchschnitt ist die Anzahl dieser Tage mal sieben geteilt durch die Länge des ausgewählten Zeitraums (7, 30, 90 oder 365 Tage). Die Balken vergleichen die Gruppen mit der häufigsten Gruppe. Fehlende Tagesdaten älterer API-Versionen erscheinen als Strich. Die Pause gibt keine gemessene Muskelregeneration an.
+
+Die Webtests laufen in frontend mit npm test und nach npm run build zusätzlich mit node tests/languages-ui.mjs (Microsoft Edge). Der Oberflächentest nutzt isolierte Testdaten und prüft beide Ansichten in vier Breiten.

@@ -1,3 +1,4 @@
+import { useLanguage } from "../components/Language";
 import type { MuscleReport } from "../api/muscles";
 import { MuscleOverview } from "../components/MuscleOverview";
 import { fetchVolumeSummary } from "../api/statsMeta";
@@ -132,6 +133,8 @@ function RecordCheck({ record: r }: { record: RecordEntry }) {
   );
 }
 export function Progress() {
+  const { t: tr } = useLanguage();
+
   const [days, range] = useState("30");
   const [data, set] = useState<Analysis>();
   const [records, save] = useState<RecordEntry[]>([]);
@@ -165,33 +168,33 @@ export function Progress() {
   return (
     <div className="fitness">
       <div className="flex flex-wrap justify-between gap-3">
-        <h1>Kraft & Muskelgruppen</h1>
+        <h1>{tr("Kraft & Muskelgruppen")}</h1>
         <label>
-          Zeitraum
+          {tr("Zeitraum")}
           <select value={days} onChange={(e) => range(e.target.value)}>
             {[7, 30, 90, 365].map((n) => (
               <option key={n} value={n}>
-                Letzte {n} Tage
+                {n} {tr("Tage")}
               </option>
             ))}
           </select>
         </label>
       </div>
       <ErrorBanner message={error} />
-      {!data && !error && <p>Auswertung wird geladen …</p>}
-      {data && <MuscleOverview report={data} />}
+      {!data && !error && <p>{tr("Auswertung wird geladen …")}</p>}
+      {data && <MuscleOverview days={Number(days)} report={data} />}
       {data &&
         (!ex ? (
           <section className="panel">
-            Keine Sätze mit Wiederholungen in diesem Zeitraum.{" "}
+            {tr("Keine Sätze mit Wiederholungen in diesem Zeitraum.")}{" "}
             <Link className="text-brand-700" to="/workouts">
-              Training erfassen
+              {tr("Training erfassen")}
             </Link>
           </section>
         ) : (
           <>
             <section className="panel">
-              <h2>Trainingsvolumen</h2>
+              <h2>{tr("Trainingsvolumen")}</h2>
               <p className="muted">
                 Gewicht × Wiederholungen ab dem angezeigten Datum, jeweils{" "}
                 {data.interval === 1 ? "ein Tag" : data.interval + " Tage"}. Der
@@ -202,9 +205,9 @@ export function Progress() {
               <Bars values={data.volume} unit="kg" />
             </section>
             <section className="panel">
-              <h2>Kraftentwicklung</h2>
+              <h2>{tr("Kraftentwicklung")}</h2>
               <label>
-                Übung
+                {tr("Übung")}
                 <select value={ex.id} onChange={(e) => choose(e.target.value)}>
                   {data.strength.map((e) => (
                     <option value={e.id} key={e.id}>
@@ -227,7 +230,7 @@ export function Progress() {
         ))}
       {data && !!records.length && (
         <section className="panel">
-          <h2>Persönliche Bestleistungen · gesamte Zeit</h2>
+          <h2>{tr("Persönliche Bestleistungen · gesamte Zeit")}</h2>
           <p className="muted">
             Gewicht und Wiederholungen sind unabhängige Bestwerte.
           </p>

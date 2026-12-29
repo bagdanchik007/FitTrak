@@ -1,18 +1,27 @@
+import { useLanguage } from "./Language";
 import React, { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import {
-  explanation,
+  frequency,
   zones,
   overview,
   regionLabel,
   restLabel,
   type MuscleReport,
 } from "../../frontend/src/api/muscles";
-import { Card, Hint, Row, T, date, fmt, palette, styles } from "./ui";
+import { Card, Hint, Row, T, palette, styles } from "./ui";
 import { pictures } from "./pictures";
 import { de } from "./Training";
 
-export function MuscleOverview({ report }: { report: MuscleReport }) {
+export function MuscleOverview({
+  report,
+  days,
+}: {
+  report: MuscleReport;
+  days: number;
+}) {
+  const { t: tr, lang } = useLanguage();
+
   const [selected, select] = useState("");
   const {
     key,
@@ -22,12 +31,22 @@ export function MuscleOverview({ report }: { report: MuscleReport }) {
     image,
     last,
     week,
-  } = overview(report, selected);
+  } = overview(report, selected, lang);
+  const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+  const display = (iso: string) =>
+    new Intl.DateTimeFormat(lang, {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(iso + "T00:00:00Z"));
+  const stats = frequency(m, report.as_of, days);
+  const count = (group: string) =>
+    frequency(byGroup.get(group), report.as_of, days)?.active;
+  const peak = Math.max(1, ...groups.map((g) => count(g) ?? 0));
   return (
-    <Card title="Belastung & Erholung">
+    <Card title={tr("Belastung & Erholung")}>
       <Hint>
-        Wähle eine Muskelgruppe im Bild oder in der Liste. Orange zeigt deine
-        Auswahl.
+        {tr("Muskelgruppe auswählen")} · {tr("Trainingstage")} / {days}{" "}
+        {tr("Tage")} · {tr("Balken im Vergleich zur häufigsten Gruppe.")}
       </Hint>
       {image && pictures[image] && (
         <View
@@ -69,8 +88,8 @@ export function MuscleOverview({ report }: { report: MuscleReport }) {
             <Pressable
               key={group}
               accessibilityRole="button"
-              accessibilityLabel={regionLabel(group, de)}
-              accessibilityHint={restLabel(item)}
+              accessibilityLabel={tr(regionLabel(group, de))}
+              accessibilityHint={restLabel(item, tr)}
               accessibilityState={{ selected: active }}
               onPress={() => select(group)}
               style={{
@@ -90,35 +109,83 @@ export function MuscleOverview({ report }: { report: MuscleReport }) {
                   fontWeight: "700",
                 }}
               >
-                {regionLabel(group, de)}
+                {tr(regionLabel(group, de))}
               </Text>
+              <Text style={{ color: palette.accent }}>
+                {count(group) ?? "–"} / {days}
+              </Text>
+              <View
+                style={{
+                  height: 6,
+                  borderRadius: 4,
+                  backgroundColor: palette.border,
+                  marginVertical: 6,
+                }}
+              >
+                <View
+                  style={{
+                    height: 6,
+                    borderRadius: 4,
+                    backgroundColor: palette.brand,
+                    width: `${(100 * (count(group) ?? 0)) / peak}%`,
+                  }}
+                />
+              </View>
               <Text style={{ color: palette.muted, fontSize: 13 }}>
-                {restLabel(item)}
+                {restLabel(item, tr)}
               </Text>
             </Pressable>
           );
         })}
       </Row>
       <Text accessibilityLiveRegion="polite" style={styles.title}>
-        {regionLabel(key, de)} · {restLabel(m)}
+        {tr(regionLabel(key, de))} · {restLabel(m, tr)}
       </Text>
+      {stats && (
+        <View
+          style={{
+            padding: 14,
+            backgroundColor: "#352012",
+            borderRadius: 14,
+            gap: 6,
+          }}
+        >
+          <T>{tr("Trainingshäufigkeit")}</T>
+          <Text
+            style={{ fontWeight: "800", fontSize: 18, color: palette.accent }}
+          >
+            {stats.active} / {days} {tr("Trainingstage")}
+          </Text>
+          <T>
+            {tr("Ø Tage pro Woche")} · {number.format(stats.weekly)}
+          </T>
+          <Hint>
+            {tr("Jeder Tag mit mindestens einem Arbeitssatz zählt einmal.")}
+          </Hint>
+        </View>
+      )}
       {m ? (
         <View style={{ gap: 10 }}>
-          {last && <Hint>Letzte Einheit am {date(last)}</Hint>}
+          {last && (
+            <Hint>
+              {tr("Letzte Einheit am")} {display(last)}
+            </Hint>
+          )}
           <T>
-            {m.sets} {m.sets === 1 ? "Satz" : "Sätze"} · {fmt(m.volume)} kg
-            Volumen
+            {m.sets} {tr("Sätze")} · {number.format(m.volume)} kg Volumen
           </T>
           <Hint>{m.exercises.map((v) => de(v)).join(", ")}</Hint>
           {!!week.length && (
             <>
-              <T>Sätze der letzten 7 Tage</T>
+              <T>{tr("Sätze der letzten 7 Tage")}</T>
               <View style={{ flexDirection: "row", gap: 3 }}>
                 {week.map((d) => (
                   <View
                     key={d.iso}
                     accessible
-                    accessibilityLabel={date(d.iso) + ": " + d.sets + " Sätze"}
+                    accessibilityLabel={
+                      display(d.iso) + ": " + d.sets + " " + tr("Sätze")
+                    }
                     style={{
                       flex: 1,
                       alignItems: "center",
@@ -143,10 +210,16 @@ export function MuscleOverview({ report }: { report: MuscleReport }) {
           )}
         </View>
       ) : (
-        <Hint>Für diese Gruppe fehlen im Zeitraum Daten zur Erholung.</Hint>
+        <Hint>
+          {tr("Für diese Gruppe fehlen im Zeitraum Daten zur Erholung.")}
+        </Hint>
       )}
-      <Hint>{explanation}</Hint>
-      {report.as_of && <Hint>Stand {date(report.as_of)}</Hint>}
+      <Hint>{tr("Pause in Kalendertagen, kein Messwert für Erholung.")}</Hint>
+      {report.as_of && (
+        <Hint>
+          {tr("Stand")} {display(report.as_of)}
+        </Hint>
+      )}
     </Card>
   );
 }

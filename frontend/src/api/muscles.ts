@@ -16,9 +16,11 @@ const regions = [
   "biceps",
   "triceps",
 ];
-export const explanation =
-  "Die Pause zählt Kalendertage seit dem letzten Training der Hauptmuskelgruppe. Sie misst weder Erholung noch Trainingsbereitschaft.";
-export function overview(report: MuscleReport, selected: string) {
+export function overview(
+  report: MuscleReport,
+  selected: string,
+  locale = "de",
+) {
   const byGroup = new Map(report.muscles.map((m) => [m.group, m]));
   const groups = Array.from(new Set([...regions, ...byGroup.keys()]));
   const latest = [...report.muscles].sort(
@@ -41,7 +43,12 @@ export function overview(report: MuscleReport, selected: string) {
           const iso = date.toISOString().slice(0, 10);
           return {
             iso,
-            label: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][date.getUTCDay()],
+            label: new Intl.DateTimeFormat(locale, {
+              weekday: "short",
+              timeZone: "UTC",
+            })
+              .format(date)
+              .replace(/\.$/, ""),
             sets: counts[iso] ?? 0,
           };
         })
@@ -54,12 +61,12 @@ export function regionLabel(key: string, translate: (key: string) => string) {
   const label = translate(key);
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
-export function restLabel(m?: Muscle) {
-  if (!m) return "Keine Sätze";
-  if (!m.rest_days) return "Heute trainiert";
+export function restLabel(m?: Muscle, t: (s: string) => string = (s) => s) {
+  if (!m) return t("Keine Sätze");
+  if (!m.rest_days) return t("Heute trainiert");
   return m.rest_days === 1
-    ? "Gestern trainiert"
-    : "Vor " + m.rest_days + " Tagen trainiert";
+    ? t("Gestern trainiert")
+    : t("Vor # Tagen trainiert").replace("#", String(m.rest_days));
 }
 // Coordinates in the original 480 × 260 front/back illustrations.
 export const zones = [154, 326].flatMap((center) => {
@@ -82,4 +89,22 @@ export function hitRegion(x: number, y: number) {
   return zones.find(
     (r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h,
   )?.group;
+}
+
+// API day keys are already grouped by training date. Never count sets as sessions.
+export function frequency(
+  m: Muscle | undefined,
+  asOf: string | undefined,
+  days: number,
+) {
+  if (!asOf || !Number.isInteger(days) || days < 1 || (m && !m.daily_sets))
+    return null;
+  const end = Date.parse(asOf + "T00:00:00Z");
+  if (!Number.isFinite(end)) return null;
+  const start = end - (days - 1) * 86400000;
+  const active = Object.entries(m?.daily_sets ?? {}).filter(([iso, sets]) => {
+    const date = Date.parse(iso + "T00:00:00Z");
+    return sets > 0 && date >= start && date <= end;
+  }).length;
+  return { active, weekly: (active * 7) / days };
 }
