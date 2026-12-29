@@ -1,3 +1,4 @@
+import { translator } from "../src/api/languages.ts";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 import assert from "node:assert/strict";
@@ -54,7 +55,68 @@ try {
   }
   await page.reload();
   await page.locator("html[lang=pt]").waitFor();
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.route("**/api/v1/auth/**", (route) =>
+    route.fulfill({ status: 401, json: {} }),
+  );
+  await page.goto(url + "/login");
+  await page.locator("input[type=email]").fill("test@example.invalid");
+  await page.locator("input[type=password]").fill("example");
+  await page.locator("form button[type=submit]").click();
+  for (const c of codes) {
+    await select.selectOption(c);
+    await page
+      .getByRole("alert")
+      .getByText(
+        translator(c)(
+          "Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.",
+        ),
+        { exact: true },
+      )
+      .waitFor();
+    await fits("login " + c);
+  }
+  await page.goto(url + "/register");
+  for (const c of codes) {
+    await select.selectOption(c);
+    await page
+      .getByText(translator(c)("Vollständiger Name"), { exact: true })
+      .waitFor();
+    await fits("register " + c);
+  }
+  const exercise = {
+    id: "bench",
+    name: "Bench Press",
+    muscle_group: "chest",
+    equipment: "barbell",
+    description:
+      "Lege dich auf die Flachbank. Senke die Langhantel kontrolliert zur Brust und drücke sie wieder hoch.",
+    guide: {
+      secondary: "Trizeps, vordere Schulter",
+      steps: [
+        "Füße stabil aufstellen und Schulterblätter auf der Bank ablegen.",
+      ],
+      level: "Fortgeschritten",
+    },
+  };
+  await page.route("**/api/v1/exercises**", (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith("/bench")
+        ? exercise
+        : { items: [exercise], total: 1 },
+    }),
+  );
   await page.evaluate(() => localStorage.setItem("fittrack_access", "test"));
+  for (const c of codes) {
+    await page.goto(url + "/exercises");
+    await select.selectOption(c);
+    const t = translator(c);
+    await page.getByRole("searchbox").fill(t("Bankdrücken"));
+    await page.getByText(t("Bankdrücken"), { exact: true }).first().click();
+    await page.getByText(t(exercise.description)).waitFor();
+    await page.getByText(t(exercise.guide.steps[0])).waitFor();
+    await fits("exercise " + c);
+  }
   await page.goto(url + "/progress");
   await page.getByText("2 / 30", { exact: true }).first().waitFor();
   for (const width of [320, 390, 768, 1440]) {
@@ -73,7 +135,7 @@ try {
   await page.getByText("2 / 7", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "Language persistence, 56 responsive layout checks, frequency and group selection passed",
+    "Language persistence, 77 responsive layout checks, forms, errors, exercises, frequency and group selection passed",
   );
 } finally {
   await browser?.close();
