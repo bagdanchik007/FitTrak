@@ -1,0 +1,19 @@
+gradle.beforeProject { project ->
+    ["com.android.library", "com.android.application"].each { pluginId ->
+        project.pluginManager.withPlugin(pluginId) {
+            def components = project.extensions.getByName("androidComponents")
+            components.finalizeDsl { dsl ->
+                if (project.path == ':app' || dsl.externalNativeBuild.cmake.path != null) {
+                    if (project.path == ':app') {
+                        dsl.defaultConfig.externalNativeBuild.cmake.arguments.add("-DCMAKE_OBJECT_PATH_MAX=240")
+                    }
+                    dsl.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+                        "-DCMAKE_JOB_POOLS=ft_compile=1",
+                        "-DCMAKE_JOB_POOL_COMPILE=ft_compile",
+                        "-DCMAKE_JOB_POOL_LINK=ft_compile"
+                    ])
+                }
+            }
+        }
+    }
+}

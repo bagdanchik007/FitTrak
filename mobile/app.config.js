@@ -42,6 +42,10 @@ module.exports = ({ config }) => {
       versionCode: 40000,
       package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
       allowBackup: false,
+      blockedPermissions:
+        usb || ["preview", "production"].includes(profile)
+          ? ["android.permission.SYSTEM_ALERT_WINDOW"]
+          : [],
       adaptiveIcon: {
         foregroundImage: "./assets/foreground.png",
         backgroundColor: "#0a0a0a",

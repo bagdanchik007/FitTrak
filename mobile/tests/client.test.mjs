@@ -131,6 +131,9 @@ test("USB build is isolated from cloud and cannot be redirected", async () => {
     const usb = config({ config: {} });
     assert.equal(usb.android.package, "de.fittrak.fittrack.usb");
     assert.ok(usb.plugins.includes("./withUsb"));
+    assert.deepEqual(usb.android.blockedPermissions, [
+      "android.permission.SYSTEM_ALERT_WINDOW",
+    ]);
     process.env.EAS_BUILD_PROFILE = "production";
     process.env.EXPO_PUBLIC_API_URL = base;
     assert.throws(() => config({ config: {} }));
@@ -138,6 +141,10 @@ test("USB build is isolated from cloud and cannot be redirected", async () => {
     const standard = config({ config: {} });
     assert.equal(standard.android.package, "de.fittrak.fittrack");
     assert.ok(!standard.plugins.includes("./withUsb"));
+    assert.deepEqual(
+      standard.android.blockedPermissions,
+      usb.android.blockedPermissions,
+    );
   } finally {
     for (const k of [
       "EAS_BUILD_PROFILE",
