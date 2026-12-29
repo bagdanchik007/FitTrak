@@ -1,6 +1,8 @@
+import os
 from functools import lru_cache
 from urllib.parse import urlsplit
 
+import certifi
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
@@ -113,4 +115,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    if (make_url(settings.database_url).host or "").lower().endswith(".neon.tech"):
+        # asyncpg verify-full defaults to ~/.postgresql/root.crt on a fresh host.
+        os.environ.setdefault("PGSSLROOTCERT", certifi.where())
+    return settings
