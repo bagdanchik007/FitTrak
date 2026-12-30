@@ -27,6 +27,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm ci --include=dev
+      - run: npm run typecheck && npm run lint && npm test
       - run: npx expo prebuild --platform android --no-install
       # Keep private signing material off the runner. Fail if Expo changes its template.
       - name: Build unsigned ARM64 release
@@ -36,14 +37,20 @@ jobs:
         run: |
           sed -i '/^        release {/,/^        }/s/signingConfig signingConfigs.debug/signingConfig null/' app/build.gradle
           grep -q 'signingConfig null' app/build.gradle
-          bash gradlew :app:assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a
-          unzip -l app/build/outputs/apk/release/app-release-unsigned.apk > "$RUNNER_TEMP/entries"
-          for entry in assets/index.android.bundle assets/fittrack/anatomy.html assets/fittrack/motion.html; do
-            grep -F "$entry" "$RUNNER_TEMP/entries"
-          done
+          bash gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a
+          python3 ../../scripts/check_android_release.py --api "$EXPO_PUBLIC_API_URL" \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v6
         with:
           name: FitTrack-unsigned
           path: mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: FitTrack-bundle-unsigned
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 1
