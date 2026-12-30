@@ -27,28 +27,50 @@ export const empty = (): Item => ({
   fat: "",
 });
 export const privacy =
-  "Nur das Essen fotografieren. Bild und Notiz gehen zur Schätzung an den externen KI-Dienst (Gemini oder OpenAI). FitTrack speichert das Foto nicht. Keine Allergie- oder medizinische Bewertung.";
+  "Nur das Essen fotografieren. Bild und Notiz gehen zur Schätzung an den externen KI-Dienst (Cloudflare Workers AI / Gemini / OpenAI). FitTrack speichert das Foto nicht. Keine Allergie- oder medizinische Bewertung.";
 export const num = (v: string | number) =>
   /^\d+([.,]\d+)?$/.test(String(v)) ? Number(String(v).replace(",", ".")) : NaN;
-export function range(x: Item) {
-  return x.low != null && x.high != null && Number.isFinite(num(x.kcal))
-    ? "KI-Portion " +
-        x.low +
-        "–" +
-        x.high +
-        " g · ca. " +
-        Math.round((x.low * num(x.kcal)) / 100) +
-        "–" +
-        Math.round((x.high * num(x.kcal)) / 100) +
-        " kcal bei aktueller Dichte"
-    : "Eigene Angabe";
+
+export function changeIngredient(x: Item, k: Key, value: string): Item {
+  return {
+    ...x,
+    [k]: value,
+    ...(k === "grams" || k === "name"
+      ? { low: undefined, high: undefined }
+      : {}),
+  };
+}
+export function calorieRange(items: Item[], lang: string) {
+  if (!items.some((x) => x.low != null && x.high != null)) return "";
+  const bound = (key: "low" | "high") =>
+    Math.round(
+      items.reduce(
+        (total, x) => total + ((x[key] ?? num(x.grams)) * num(x.kcal)) / 100,
+        0,
+      ),
+    ).toLocaleString(lang);
+  return bound("low") + "–" + bound("high") + " kcal";
+}
+export function range(x: Item, lang: string) {
+  if (!Number.isFinite(num(x.grams) * num(x.kcal))) return "–";
+  const bounds = calorieRange([x], lang);
+  return (
+    num(x.grams).toLocaleString(lang) +
+    " g · ≈ " +
+    Math.round((num(x.grams) * num(x.kcal)) / 100).toLocaleString(lang) +
+    " kcal" +
+    (bounds ? " (" + bounds + ")" : "")
+  );
 }
 export function meal(items: Item[], meal_type: string) {
   if (
     !items.length ||
+    items.length > 15 ||
     items.some(
       (x) =>
         !String(x.name).trim() ||
+        String(x.name).trim().length > 64 ||
+        num(x.protein) + num(x.carbs) + num(x.fat) > 102 ||
         !(num(x.grams) > 0 && num(x.grams) <= 5000) ||
         nutrients.some(
           (k) => !(num(x[k]) >= 0 && num(x[k]) <= (k === "kcal" ? 950 : 100)),
@@ -79,16 +101,22 @@ export function meal(items: Item[], meal_type: string) {
     ...totals,
   };
 }
-export function summary(m: ReturnType<typeof meal>) {
-  return m
-    ? "≈ " +
-        m.kcal +
-        " kcal · " +
-        m.protein +
-        " g Eiweiß · " +
-        m.carbs +
-        " g KH · " +
-        m.fat +
-        " g Fett"
-    : "Bitte Zutaten und Nährwerte prüfen.";
+
+export function summary(
+  m: ReturnType<typeof meal>,
+  items: Item[],
+  tr: (key: string) => string,
+  lang: string,
+) {
+  if (!m) return tr("Bitte Zutaten und Nährwerte prüfen.");
+  const bounds = calorieRange(items, lang);
+  return [
+    "≈ " +
+      m.kcal.toLocaleString(lang) +
+      " kcal" +
+      (bounds ? " (" + bounds + ")" : ""),
+    ...(["protein", "carbs", "fat"] as const).map(
+      (k) => tr(labels[k]) + " " + m[k].toLocaleString(lang),
+    ),
+  ].join(" · ");
 }

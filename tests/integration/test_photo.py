@@ -26,7 +26,8 @@ async def test_photo(client, monkeypatch):
     assert (await send(a, image="abcd")).status_code == 422
     assert (await send(a, consent=False)).status_code == 422
 
-    async def predict(raw, note):
+    async def predict(raw, note, lang):
+        assert lang == "de"
         assert b"PRIVATE" not in raw
         if note == "timeout":
             raise httpx.ReadTimeout("private")
@@ -88,3 +89,46 @@ def test_photo_rejects_tiff_before_conversion():
     with pytest.raises(HTTPException) as exc:
         vision.clean(base64.b64encode(buf.getvalue()).decode())
     assert exc.value.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_workers_photo(monkeypatch):
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    cfg = SimpleNamespace(
+        cloudflare_ai_token="mock",
+        cloudflare_account_id="a" * 32,
+        cloudflare_ai_model="vision",
+        vision_model=None,
+    )
+    monkeypatch.setattr(vision, "get_settings", lambda: cfg)
+    status = 200
+
+    async def post(self, url, *, json, headers):
+        assert (
+            url
+            == f"https://api.cloudflare.com/client/v4/accounts/{cfg.cloudflare_account_id}/ai/v1/chat/completions"
+        )
+        assert headers["Authorization"] == "Bearer mock"
+        assert json["model"] == "vision"
+        assert "language fr" in json["messages"][0]["content"]
+        assert (
+            json["messages"][1]["content"][1]["image_url"]["url"] == "data:image/jpeg;base64,YQ=="
+        )
+        return httpx.Response(
+            status,
+            request=httpx.Request("POST", url),
+            json={
+                "choices": [{"message": {"content": '```json\n{"items":[],"questions":[]}\n```'}}]
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    assert vision.Estimate.model_validate_json(await vision.predict(b"a", "", "fr")).items == []
+    for code, expected in [(429, 429), (403, 503)]:
+        status = code
+        with pytest.raises(HTTPException) as exc:
+            await vision.predict(b"a", "", "fr")
+        assert exc.value.status_code == expected

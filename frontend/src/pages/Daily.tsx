@@ -301,7 +301,7 @@ function Entries({ day, steps }: { day: string; steps: boolean }) {
             </p>
           </section>
           <MealLibrary meals={meals} day={day} saved={set} />
-          <MealPhoto url={url} saved={set} />
+          <MealPhoto key={url} url={url} saved={set} />
           <FoodSearch
             url={url}
             busy={busy}

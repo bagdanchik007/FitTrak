@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Image, View } from "react-native";
 import * as Picker from "expo-image-picker";
 import {
+  changeIngredient,
   empty,
   fields,
   labels,
@@ -21,7 +22,7 @@ export function MealPhoto({
   save: (body: object) => Promise<boolean>;
   category: string;
 }) {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const s = useAction(),
     api = useApi();
@@ -89,9 +90,7 @@ export function MealPhoto({
             resizeMode="contain"
             accessibilityLabel={tr("Foto der Mahlzeit")}
           />
-          {draft?.questions.map((q, i) => (
-            <T key={i}>{q}</T>
-          ))}
+          {draft?.questions.map((q, i) => <T key={i}>{q}</T>)}
           <Field
             maxLength={400}
             label={tr("Öl, Mengen und Zubereitung")}
@@ -108,6 +107,7 @@ export function MealPhoto({
                   await api.api<Estimate>("/ai/meal-photo", "POST", {
                     image: src.base64,
                     consent: true,
+                    lang,
                     context,
                   }),
                 ),
@@ -126,7 +126,7 @@ export function MealPhoto({
           </Hint>
           {draft.items.map((x, i) => (
             <View key={i} style={{ gap: 8 }}>
-              <T>{range(x)}</T>
+              <T>{range(x, lang)}</T>
               {fields.map((k) => (
                 <Field
                   key={k}
@@ -137,7 +137,7 @@ export function MealPhoto({
                     set({
                       ...draft,
                       items: draft.items.map((a, j) =>
-                        i === j ? { ...a, [k]: v } : a,
+                        i === j ? changeIngredient(a, k, v) : a,
                       ),
                     })
                   }
@@ -158,7 +158,7 @@ export function MealPhoto({
             label={tr("+ Zutat ergänzen")}
             press={() => set({ ...draft, items: [...draft.items, empty()] })}
           />
-          <T>{summary(body)}</T>
+          <T>{summary(body, draft.items, tr, lang)}</T>
           <Button
             disabled={!body || s.busy}
             primary

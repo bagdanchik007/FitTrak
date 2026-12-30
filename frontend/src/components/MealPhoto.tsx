@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Camera } from "lucide-react";
 import { apiFetch } from "../api/client";
 import {
+  changeIngredient,
   empty,
   fields,
   labels,
@@ -21,7 +22,7 @@ export function MealPhoto({
   url: string;
   saved: (r: Report) => void;
 }) {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
 
   const [src, pick] = useState(""),
     [crop, cut] = useState(false),
@@ -89,6 +90,7 @@ export function MealPhoto({
         body: JSON.stringify({
           image: canvas.toDataURL("image/jpeg", 0.85).split(",")[1],
           consent: true,
+          lang,
           context,
         }),
       }),
@@ -138,9 +140,7 @@ export function MealPhoto({
               />{" "}
               {tr("Quadratisch zuschneiden")}
             </label>
-            {draft?.questions.map((q, i) => (
-              <p key={i}>{q}</p>
-            ))}
+            {draft?.questions.map((q, i) => <p key={i}>{q}</p>)}
             <label>
               {tr("Ergänzungen zu Öl, Mengen und Zubereitung")}
               <input
@@ -173,7 +173,7 @@ export function MealPhoto({
             </p>
             {draft.items.map((x, i) => (
               <div className="photo-item" key={i}>
-                <p>{range(x)}</p>
+                <p>{range(x, lang)}</p>
                 <div className="fields">
                   {fields.map((k) => (
                     <label key={k}>
@@ -185,7 +185,9 @@ export function MealPhoto({
                           set({
                             ...draft,
                             items: draft.items.map((a, j) =>
-                              i === j ? { ...a, [k]: e.target.value } : a,
+                              i === j
+                                ? changeIngredient(a, k, e.target.value)
+                                : a,
                             ),
                           })
                         }
@@ -223,7 +225,7 @@ export function MealPhoto({
                 </option>
               ))}
             </select>
-            <p>{summary(body)}</p>
+            <p>{summary(body, draft.items, tr, lang)}</p>
             <button
               className="action"
               disabled={!body}
