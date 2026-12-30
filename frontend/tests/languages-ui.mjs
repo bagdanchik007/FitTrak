@@ -148,7 +148,25 @@ try {
       }
     }
   }
+  await page.route("**/api/v1/progress/muscle-load**", (route) =>
+    route.fulfill({
+      json: {
+        as_of: "2026-01-01",
+        period: Number(new URL(route.request().url()).searchParams.get("days")),
+        muscles: ["chest", "quads"].map((group, i) => ({
+          group,
+          score: i ? 0 : 25,
+          days: i ? 0 : 2,
+          sets: i ? 0 : 6,
+          last: i ? null : "2026-01-01",
+          recent_sets: [0, 0, 0, 0, 5, 0, 1],
+          exercises: [],
+        })),
+      },
+    }),
+  );
   await page.goto(url + "/progress");
+  await page.getByRole("button", { name: /^\+ 3D/ }).click();
   await page.getByText("2 / 30", { exact: true }).first().waitFor();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 840 });
@@ -159,10 +177,11 @@ try {
     }
   }
   await select.selectOption("en");
-  await page.getByRole("button", { name: /Back 0/ }).click();
+  await page.getByText("Select a muscle group", { exact: true }).click();
+  await page.getByRole("button", { name: /Quadriceps 0/ }).click();
   await page.getByText("No recovery data", { exact: false }).waitFor();
   await page.getByRole("button", { name: /Chest 2/ }).click();
-  await page.locator("main select").selectOption("7");
+  await page.locator("main select").first().selectOption("7");
   await page.getByText("2 / 7", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log(

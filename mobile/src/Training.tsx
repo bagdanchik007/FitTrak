@@ -7,7 +7,7 @@ import {
   useIsFocused,
   type RouteProp,
 } from "@react-navigation/native";
-import type { Client } from "./client";
+
 import {
   Button,
   Card,
@@ -28,29 +28,9 @@ import { useNav, type Routes } from "./routes";
 import { pictures } from "./pictures";
 
 import { ExercisePreview } from "./Academy";
-import type { Targets } from "../../frontend/src/api/load";
-type Exercise = {
-  muscles?: Targets;
-  created_by: string | null;
-  id: string;
-  name: string;
-  equipment: string;
-  muscle_group: string;
-  description: string;
-  guide?: {
-    checks?: { issue: string; correction: string }[];
-    steps?: string[];
-    mistake: string;
-    correction: string;
-    level: string;
-    safety: string;
-    secondary: string;
-    image?: string;
-    license?: string;
-    source?: string;
-    author?: string;
-  };
-};
+import { LoadLab } from "./LoadLab";
+import { type Exercise, catalog, de, equipment } from "./exercises";
+export { de } from "./exercises";
 type SetItem = { id: string; kg: string; reps: string; rpe: string };
 type Plan = {
   name: string;
@@ -74,43 +54,6 @@ type Workout = {
     rpe: number | null;
   }[];
 };
-const equipment: Record<string, string> = {
-  bodyweight: "Körpergewicht",
-  dumbbell: "Kurzhantel",
-  barbell: "Langhantel",
-  cable: "Kabelzug",
-  machine: "Gerät",
-  band: "Widerstandsband",
-};
-const names: Record<string, string> = {
-  ...equipment,
-  chest: "Brust",
-  back: "Rücken",
-  legs: "Beine",
-  core: "Rumpf",
-  shoulders: "Schultern",
-  biceps: "Bizeps",
-  triceps: "Trizeps",
-  "Bench Press": "Bankdrücken",
-  Squat: "Kniebeuge",
-  Deadlift: "Kreuzheben",
-  "Barbell Row": "Langhantelrudern",
-  "Overhead Press": "Schulterdrücken",
-  "Pull-Up": "Klimmzug",
-  "Dumbbell Curl": "Kurzhantelbeugen",
-  "Tricep Pushdown": "Trizepsdrücken",
-};
-export const de = (n?: string) => (n ? (names[n] ?? n) : "Ohne Angabe");
-export async function catalog(c: Client) {
-  const list: Exercise[] = [];
-  for (;;) {
-    const page = await c.api<{ items: Exercise[]; total: number }>(
-      "/exercises?limit=100&skip=" + list.length,
-    );
-    list.push(...page.items);
-    if (!page.items.length || list.length >= page.total) return list;
-  }
-}
 const title = (x: Exercise) => de(x.name);
 export function Exercises() {
   const { t: tr } = useLanguage();
@@ -189,16 +132,6 @@ export function Exercises() {
               {tr(de(x.muscle_group))} · {tr(de(x.equipment))}
             </T>
             <Hint>{tr(x.guide?.secondary)}</Hint>
-            {pictures["/exercises/zone-" + x.muscle_group + ".png"] && (
-              <Image
-                accessibilityLabel={
-                  "" + tr("Muskelregion ·") + " " + tr(de(x.muscle_group))
-                }
-                source={pictures["/exercises/zone-" + x.muscle_group + ".png"]}
-                resizeMode="contain"
-                style={{ width: "100%", height: 154 }}
-              />
-            )}
             {x.guide?.steps && (
               <Card title={"" + tr("Technik ·") + " " + tr(x.guide.level)}>
                 <Hint>{tr("Orientierung · Fachprüfung ausstehend")}</Hint>
@@ -416,10 +349,16 @@ export function Workouts() {
         press={() => nav.push("Protokoll")}
       />
       <Row>
-        {(["Übungen", "Pläne", "Live"] as const).map((v) => (
+        {(["Pläne", "Live"] as const).map((v) => (
           <Button key={v} label={v} press={() => nav.navigate(v)} />
         ))}
       </Row>
+      <Button
+        label={"▷ " + tr("Übungsvorschau") + " · 3D"}
+        press={() => nav.push("Übungen")}
+      />
+      <LoadLab />
+      <T>{tr("Trainingsverlauf")}</T>
       {s.data && !s.data[1].length && (
         <Hint>{tr("Noch keine Trainings.")}</Hint>
       )}
@@ -504,6 +443,10 @@ export function Log() {
                 i + 1 + ". " + de(s.data?.find((e) => e.id === x.id)?.name)
               }
             >
+              <Button
+                label={"▷ " + tr("Übungsvorschau")}
+                press={() => nav.push("Übungen", { id: x.id })}
+              />
               {!sets.slice(0, i).some((previous) => previous.id === x.id) && (
                 <Hint>
                   {advice.loading

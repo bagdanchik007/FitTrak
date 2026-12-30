@@ -1,3 +1,4 @@
+import { recovery } from "../api/muscles";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useResource } from "../hooks/useResource";
@@ -7,7 +8,7 @@ import { band, names, recommend, type Report } from "../api/load";
 import { useLanguage } from "./Language";
 import { Feedback } from "./Feedback";
 export const Viewer = lazy(() => import("../anatomy/Viewer"));
-export function MuscleLab() {
+export function MuscleLab({ days }: { days?: string }) {
   const { t } = useLanguage();
   const [open, toggle] = useState(false);
   return (
@@ -17,15 +18,15 @@ export function MuscleLab() {
         aria-expanded={open}
         onClick={() => toggle(!open)}
       >
-        {open ? "−" : "+"} 3D · {t("Muskelbelastung")}
+        {open ? "−" : "+"} 3D · {t("Belastung & Erholung")}
       </button>
-      {open && <Results />}
+      {open && <Results days={days} />}
     </section>
   );
 }
-function Results() {
+export function Results({ days }: { days?: string }) {
   const { t, lang } = useLanguage();
-  const [period, range] = useState("30"),
+  const [filterPeriod, range] = useState("30"),
     [selected, select] = useState(""),
     [gear, filter] = useState(""),
     [offset, next] = useState(0);
@@ -35,6 +36,7 @@ function Results() {
       apiFetch<{ exercise_id: string }[]>("/favorites"),
     ]),
   );
+  const period = days ?? filterPeriod;
   const state = useResource(
     () => apiFetch<Report>("/progress/muscle-load?days=" + period),
     period,
@@ -44,6 +46,10 @@ function Results() {
   const current =
     rows.find((m) => m.group === selected) ??
     [...rows].sort((a, b) => b.score - a.score)[0];
+  const info =
+    current && report
+      ? recovery(current, report.as_of, report.period, lang, t)
+      : null;
   const all = catalog.data?.[0] ?? [];
   const choices = current
     ? recommend(
@@ -61,21 +67,23 @@ function Results() {
   }
   return (
     <div className="space-y-4 mt-4">
-      <div className="row">
-        {["7", "30", "90", "all"].map((p) => (
-          <button
-            key={p}
-            aria-pressed={p === period}
-            className={p === period ? "action" : "secondary"}
-            onClick={() => {
-              range(p);
-              next(0);
-            }}
-          >
-            {p === "all" ? t("Gesamtzeitraum") : p + " " + t("Tage")}
-          </button>
-        ))}
-      </div>
+      {!days && (
+        <div className="row">
+          {["7", "30", "90", "365", "all"].map((p) => (
+            <button
+              key={p}
+              aria-pressed={p === period}
+              className={p === period ? "action" : "secondary"}
+              onClick={() => {
+                range(p);
+                next(0);
+              }}
+            >
+              {p === "all" ? t("Gesamtzeitraum") : p + " " + t("Tage")}
+            </button>
+          ))}
+        </div>
+      )}
       <Feedback state={state} />
       {current && (
         <div className="grid gap-5 lg:grid-cols-2">
@@ -90,24 +98,31 @@ function Results() {
                 onSelect={choose}
               />
             </Suspense>
-            <div className="row mt-3">
-              {rows.map((m) => (
-                <button
-                  key={m.group}
-                  className={selected === m.group ? "action" : "secondary"}
-                  aria-pressed={selected === m.group}
-                  onClick={() => choose(selected === m.group ? "" : m.group)}
-                >
-                  <span aria-hidden style={{ color: band(m.score)[0] }}>
-                    ●{" "}
-                  </span>
-                  {t(names[m.group])} {m.score}
-                </button>
-              ))}
-            </div>
+            <details className="my-2">
+              <summary className="py-3 cursor-pointer text-brand-700 font-semibold">
+                {t("Muskelgruppe auswählen")}
+              </summary>{" "}
+              <div className="row mt-3">
+                {rows.map((m) => (
+                  <button
+                    key={m.group}
+                    className={selected === m.group ? "action" : "secondary"}
+                    aria-pressed={selected === m.group}
+                    onClick={() => choose(selected === m.group ? "" : m.group)}
+                  >
+                    <span aria-hidden style={{ color: band(m.score)[0] }}>
+                      ●{" "}
+                    </span>
+                    {t(names[m.group])} {m.score}
+                  </button>
+                ))}
+              </div>
+            </details>{" "}
           </div>
           <div className="space-y-4 min-w-0">
-            <h2>{t(names[current.group])}</h2>
+            <h2>
+              {t(names[current.group])} · {t("Muskelbelastung")}
+            </h2>
             <div className="flex items-center justify-between">
               <strong className="text-3xl tabular-nums">
                 {current.score} / 100
@@ -128,6 +143,53 @@ function Results() {
                 "Belastungsschätzung, keine Messung von Wachstum oder Erholung.",
               )}
             </p>
+            {info && (
+              <article
+                className="my-3 rounded-2xl border border-orange-500/30 bg-orange-500/5 p-4 space-y-2"
+                aria-live="polite"
+              >
+                <div className="flex flex-wrap justify-between gap-2">
+                  <strong>
+                    {t(names[current.group])} · {t("Erholung")}
+                  </strong>
+                  <span className="text-brand-700">{info.rest}</span>
+                </div>
+                <p className="muted">
+                  {t("Pause in Kalendertagen, kein Messwert für Erholung.")}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <b className="block text-xl">{info.count}</b>
+                    {t("Trainingstage")}
+                  </div>
+                  <div>
+                    <b className="block text-xl">{info.weekly}</b>
+                    {t("Ø Tage pro Woche")}
+                  </div>
+                </div>
+                {!!info.week.length && (
+                  <>
+                    <h3 className="text-sm">{t("Sätze der letzten 7 Tage")}</h3>
+                    <ol className="grid grid-cols-7 gap-1">
+                      {info.week.map((d, i) => (
+                        <li
+                          key={i}
+                          className={
+                            "rounded-lg py-2 text-center " +
+                            (d.sets
+                              ? "bg-brand-500/15 text-brand-700"
+                              : "bg-zinc-500/10")
+                          }
+                        >
+                          <span className="block text-xs">{d.label}</span>
+                          <b>{d.sets}</b>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+              </article>
+            )}
             <dl className="grid grid-cols-2 gap-3">
               {[
                 ["Trainingsvolumen", fmt(current.volume) + " kg"],
@@ -135,7 +197,6 @@ function Results() {
                 ["Wiederholungen", current.reps],
                 ["Übungen", current.exercises.length],
                 ["Trainings", current.sessions],
-                ["Trainingstage", current.days],
                 [
                   "Zuletzt",
                   current.last

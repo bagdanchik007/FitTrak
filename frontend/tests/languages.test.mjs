@@ -6,7 +6,7 @@ import {
   translations,
   validLanguage,
 } from "../src/api/languages.ts";
-import { frequency, restLabel } from "../src/api/muscles.ts";
+import { restLabel } from "../src/api/muscles.ts";
 import { features, intro } from "../src/welcome/content.ts";
 
 test("Seven languages with complete rows and safe fallback", () => {
@@ -23,6 +23,9 @@ test("Seven languages with complete rows and safe fallback", () => {
       ...features.flat(),
       "Sprache",
       "Trainingshäufigkeit",
+      "Übungsvorschau",
+      "Belastung & Erholung",
+      "Erholung",
     ]) {
       assert.notEqual(t(key), key);
     }
@@ -30,27 +33,6 @@ test("Seven languages with complete rows and safe fallback", () => {
     assert.ok(restLabel({ rest_days: 8 }, t).includes("8"));
   }
 });
-test("Count training dates once across the year boundary and ignore zero or future sets", () => {
-  const muscle = {
-    daily_sets: {
-      "2025-12-25": 8,
-      "2025-12-26": 6,
-      "2026-01-01": 2,
-      "2025-12-31": 0,
-      "2026-01-02": 1,
-    },
-  };
-  assert.deepEqual(frequency(muscle, "2026-01-01", 7), {
-    active: 2,
-    weekly: 2,
-  });
-  for (const days of [30, 90, 365])
-    assert.equal(frequency(muscle, "2026-01-01", days).weekly, 21 / days);
-  assert.equal(frequency({}, "2026-01-01", 7), null);
-  assert.equal(frequency(muscle, undefined, 7), null);
-  assert.equal(frequency(undefined, "2026-01-01", 7).active, 0);
-});
-
 test("Localized prompts preserve numeric fields and leave custom entries alone", () => {
   for (const [key, row] of Object.entries(translations)) {
     for (const text of row) {

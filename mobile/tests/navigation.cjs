@@ -229,12 +229,12 @@ async function check() {
         await visit("Training", "Training erfassen");
         for (const [name, text] of [
           ["Training erfassen", "Neue Einheit"],
-          ["Übungen"],
+          ["▷ Übungsvorschau · 3D"],
           ["Pläne", "Trainingsplan erstellen"],
           ["Live"],
         ]) {
           await visit(name, text);
-          if (name === "Übungen" && process.env.FT_TEST_CATALOG) {
+          if (name === "▷ Übungsvorschau · 3D" && process.env.FT_TEST_CATALOG) {
             await visit(
               "Bankdrücken · Brust · Langhantel",
               "Technik · Fortgeschritten",
@@ -254,35 +254,16 @@ async function check() {
         ]) {
           await visit(name);
           if (name === "Fortschritt") {
-            if (process.env.FT_MUSCLE_TEST) {
-              const map = page.locator('img[src*="zone-chest."]').last();
-              await map.waitFor({ state: "attached" });
-              const box = await map.locator("..").boundingBox();
-              assert.ok(box);
-              await page.touchscreen.tap(
-                box.x + (box.width * 326) / 480,
-                box.y + (box.height * 80) / 260,
-              );
-              await visible("Rücken · Gestern trainiert");
-            } else await click("Rücken");
+            await click("+ 3D · Belastung & Erholung");
+            await click("Muskelgruppe auswählen +");
             await page
-              .getByText(/^Rücken · /)
+              .getByRole("button", { name: /^Brust · [0-9]/ })
               .last()
-              .waitFor();
-            await verify();
-            await click("Beine");
-            await page
-              .getByText(/^Beine · /)
-              .last()
-              .waitFor();
+              .click();
+            await visible("Brust · Erholung");
             await click("7 Tage");
-            await click("Brust");
-            await page
-              .getByText(/^Brust · /)
-              .last()
-              .waitFor();
-            if (process.env.FT_MUSCLE_TEST)
-              await visible("Brust · Heute trainiert");
+            await visible("Brust · Erholung");
+            await verify();
             if (process.env.FT_SCREEN_DIR)
               await page.screenshot({
                 path: path.join(

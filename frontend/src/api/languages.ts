@@ -19,6 +19,46 @@ export const translations: Record<
   [string, string, string, string, string, string]
 > = {
   ...catalog,
+  "Bereich suchen": [
+    "Find a section",
+    "Найти раздел",
+    "Cerca sezione",
+    "Rechercher une rubrique",
+    "Buscar sección",
+    "Pesquisar seção",
+  ],
+  "Keine Treffer": [
+    "No results",
+    "Ничего не найдено",
+    "Nessun risultato",
+    "Aucun résultat",
+    "Sin resultados",
+    "Sem resultados",
+  ],
+  Übungsvorschau: [
+    "Exercise preview",
+    "Просмотр упражнения",
+    "Anteprima esercizio",
+    "Aperçu de l’exercice",
+    "Vista previa del ejercicio",
+    "Prévia do exercício",
+  ],
+  Erholung: [
+    "Recovery",
+    "Восстановление",
+    "Recupero",
+    "Récupération",
+    "Recuperación",
+    "Recuperação",
+  ],
+  Trainingsverlauf: [
+    "Workout history",
+    "История тренировок",
+    "Cronologia allenamenti",
+    "Historique des entraînements",
+    "Historial de entrenamientos",
+    "Histórico de treinos",
+  ],
   Sprache: ["Language", "Язык", "Lingua", "Langue", "Idioma", "Idioma"],
   Übersicht: ["Overview", "Обзор", "Riepilogo", "Aperçu", "Resumen", "Resumo"],
   Wochenbericht: [

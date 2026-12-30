@@ -1,44 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { overview, hitRegion, restLabel } from "../src/api/muscles.ts";
-
-test("Vorder- und Rückseite wählen die passende Muskelregion", () => {
-  for (const [x, y, key] of [
-    [154, 68, "chest"],
-    [326, 87, "back"],
-    [117, 90, "biceps"],
-    [366, 90, "triceps"],
-    [188, 65, "shoulders"],
-    [154, 105, "core"],
-    [340, 181, "legs"],
-    [240, 80, undefined],
-    [160, 24, undefined],
-  ])
-    assert.equal(hitRegion(x, y), key);
-});
-test("Kalendertage über Jahreswechsel und Lücken ohne erfundene Erholung", () => {
-  const report = {
-    as_of: "2026-01-02",
-    muscles: [
-      {
-        group: "waden",
-        rest_days: 2,
-        sets: 2,
-        daily_sets: { "2025-12-31": 2 },
-      },
-      { group: "back", rest_days: 0, sets: 5, daily_sets: { "2026-01-02": 5 } },
-    ],
-  };
-  assert.equal(overview(report, "").key, "back");
-  const extra = overview(report, "waden");
-  assert.equal(extra.image, null);
-  assert.equal(extra.last, "2025-12-31");
+import { recovery } from "../src/api/muscles.ts";
+const data = {
+  sets: 4,
+  days: 2,
+  last: "2025-12-31",
+  recent_sets: [0, 1, 0, 0, 3, 0, 0],
+};
+const info = (m, period = 30) =>
+  recovery(m, "2026-01-02", period, "de", (s) => s);
+test("Recovery and frequency use the selected muscle across calendar years", () => {
+  const r = info(data);
+  assert.equal(r.rest, "Vor 2 Tagen trainiert");
+  assert.equal(r.count, "2 / 30");
+  assert.equal(r.weekly, "0,47");
   assert.deepEqual(
-    extra.week.map((d) => d.sets),
-    [0, 0, 0, 0, 2, 0, 0],
+    r.week.map((d) => d.sets),
+    data.recent_sets,
   );
-  assert.equal(restLabel(extra.muscle), "Vor 2 Tagen trainiert");
-  assert.equal(restLabel(overview(report, "legs").muscle), "Keine Sätze");
-  assert.deepEqual(overview({ muscles: [] }, "").week, []);
-  assert.equal(restLabel({ rest_days: 1 }), "Gestern trainiert");
+  assert.equal(info({ ...data, last: "2026-01-02" }).rest, "Heute trainiert");
+  assert.equal(info({ ...data, last: "2026-01-01" }).rest, "Gestern trainiert");
+});
+test("All-time reports use observed days and never infer recovery from absent dates", () => {
+  assert.equal(info({ ...data, span_days: 14 }, 0).weekly, "1");
+  assert.equal(info({ ...data, span_days: 2 }, 0).weekly, "—");
+  for (const last of [null, "2026-01-04"])
+    assert.match(info({ ...data, last }).rest, /fehlen/);
+  assert.deepEqual(info({ days: 0, sets: 0 }).week, []);
 });

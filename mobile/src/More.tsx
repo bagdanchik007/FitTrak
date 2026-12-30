@@ -1,7 +1,5 @@
 import { LoadLab } from "./LoadLab";
 import { useLanguage } from "./Language";
-import type { MuscleReport } from "../../frontend/src/api/muscles";
-import { MuscleOverview } from "./MuscleOverview";
 import { Platform } from "react-native";
 import { Push } from "./Push";
 import React, { useState } from "react";
@@ -269,7 +267,7 @@ export function Alerts() {
 }
 
 export { Coach } from "./Coach";
-type Analysis = MuscleReport & {
+type Analysis = {
   interval: number;
   volume: Record<string, number>;
   strength: {
@@ -310,8 +308,7 @@ export function Progress() {
       />
       {d && (
         <>
-          <LoadLab />
-          <MuscleOverview days={parseInt(period, 10)} report={d} />
+          <LoadLab days={String(parseInt(period,10))} />
           <Card title={tr("Trainingsvolumen")}>
             {top > 0 ? (
               <>

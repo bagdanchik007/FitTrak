@@ -19,6 +19,8 @@ export type Load = {
   reps: number;
   sessions: number;
   days: number;
+  span_days?: number;
+  recent_sets?: number[];
   last: string | null;
   relative_intensity: number | null;
   unweighted_sets: number;

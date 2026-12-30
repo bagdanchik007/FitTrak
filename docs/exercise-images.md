@@ -32,4 +32,4 @@ hier fortschreiben. Die Oberfläche lädt keine fremden Bildserver. Ohne Motiv
 oder bei Ladefehlern erscheint das eigene Hantelsymbol. Eigene Übungen haben
 keinen Katalogverweis. Eine Änderung von Name, Gerät oder Hauptmuskel löst ihn.
 
-Die sieben zone-*.png sind eigene schematische Darstellungen der primären Körperregion (links vorne, rechts hinten). Sie zeigen keine Ausführung und keine isolierten Muskelfasern.
+Die lokale 3D-Anatomie ersetzt die früheren Regionsbilder. Siehe [Muscle Lab](muscle-academy.md).

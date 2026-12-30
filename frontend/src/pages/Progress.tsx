@@ -1,7 +1,5 @@
 import { MuscleLab } from "../components/MuscleLab";
 import { useLanguage } from "../components/Language";
-import type { MuscleReport } from "../api/muscles";
-import { MuscleOverview } from "../components/MuscleOverview";
 import { fetchVolumeSummary } from "../api/statsMeta";
 import { useResource } from "../hooks/useResource";
 import { send } from "../hooks/useResource";
@@ -15,7 +13,7 @@ import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
 
 type Series = Record<string, number>;
-type Analysis = MuscleReport & {
+type Analysis = {
   interval: number;
   volume: Series;
   strength: { name: string; id: string; estimated: Series; reps: Series }[];
@@ -191,8 +189,7 @@ export function Progress() {
       </div>
       <ErrorBanner message={tr(error)} />
       {!data && !error && <p>{tr("Auswertung wird geladen …")}</p>}
-      <MuscleLab />
-      {data && <MuscleOverview days={Number(days)} report={data} />}
+      <MuscleLab days={days} />
       {data &&
         (!ex ? (
           <section className="panel">
