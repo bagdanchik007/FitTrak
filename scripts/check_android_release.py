@@ -1,4 +1,4 @@
-"""Check the self-contained FitTrack ARM64 build before signing or publishing."""
+"""Check the self-contained FitTrack 32- and 64-bit ARM build before signing or publishing."""
 
 import argparse
 from base64 import b64decode
@@ -6,6 +6,36 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ASSETS = Path(__file__).resolve().parents[1] / "frontend" / "public"
+
+
+# ELF class and e_machine, both Android ARM variants are little-endian.
+ARM = {"armeabi-v7a": (1, 40), "arm64-v8a": (2, 183)}
+
+
+def verify_native(archive: ZipFile, prefix: str) -> None:
+    binaries = {abi: set() for abi in ARM}
+    for path in archive.namelist():
+        if not path.startswith(prefix + "lib/") or not path.endswith(".so"):
+            continue
+        _, abi, name = path.removeprefix(prefix).split("/")
+        if abi not in ARM or name in binaries[abi]:
+            raise ValueError(f"Unexpected native library {path}")
+        with archive.open(path) as file:
+            header = file.read(20)
+        if (
+            len(header) < 20
+            or header[:4] != b"\x7fELF"
+            or header[5] != 1
+            or (header[4], int.from_bytes(header[18:20], "little")) != ARM[abi]
+        ):
+            raise ValueError(f"Incorrect architecture for {path}")
+        binaries[abi].add(name)
+    missing = binaries["arm64-v8a"] ^ binaries["armeabi-v7a"]
+    if missing:
+        raise ValueError(f"Missing ARM counterparts: {sorted(missing)}")
+    if not {"libreactnative.so", "libhermesvm.so", "libappmodules.so"} <= binaries["arm64-v8a"]:
+        raise ValueError("Missing native runtime")
+    print(f"{len(binaries['arm64-v8a'])} shared libraries per ARM architecture")
 
 
 def verify(path: Path, api_url: str) -> None:
@@ -23,13 +53,7 @@ def verify(path: Path, api_url: str) -> None:
             data = html.partition(b'id="model">')[2].partition(b"<")[0]
             if b64decode(data, validate=True) != (ASSETS / f"{model}.glb").read_bytes():
                 raise ValueError(f"Incorrect embedded {page} model")
-        abis = {
-            name.removeprefix(prefix).split("/")[1]
-            for name in archive.namelist()
-            if name.startswith(prefix + "lib/") and name.endswith(".so")
-        }
-        if abis != {"arm64-v8a"}:
-            raise ValueError(f"Unexpected ABIs {abis}")
+        verify_native(archive, prefix)
         if any(
             Path(name).name.startswith(".env") or name.endswith((".p12", ".jks", ".keystore"))
             for name in archive.namelist()

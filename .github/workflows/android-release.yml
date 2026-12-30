@@ -30,14 +30,14 @@ jobs:
       - run: npm run typecheck && npm run lint && npm test
       - run: npx expo prebuild --platform android --no-install
       # Keep private signing material off the runner. Fail if Expo changes its template.
-      - name: Build unsigned ARM64 release
+      - name: Build unsigned ARM32 and ARM64 release
         env:
           NODE_ENV: production
         working-directory: mobile/android
         run: |
           sed -i '/^        release {/,/^        }/s/signingConfig signingConfigs.debug/signingConfig null/' app/build.gradle
           grep -q 'signingConfig null' app/build.gradle
-          bash gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a
+          bash gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
           python3 ../../scripts/check_android_release.py --api "$EXPO_PUBLIC_API_URL" \
             app/build/outputs/apk/release/app-release-unsigned.apk \
             app/build/outputs/bundle/release/app-release.aab
