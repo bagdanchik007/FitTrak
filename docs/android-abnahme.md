@@ -1,0 +1,22 @@
+# FitTrack 4.0 – Android-Abnahme
+
+Für die Abnahme APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Die veröffentlichte rc.3 trägt den Versionscode 40002. Die nachfolgenden Änderungen an Kamera und Trennen der Datenquelle benötigen den Android-Kandidaten rc.4 mit Code 40003. Die AAB ist kein direkt installierbares Paket.
+
+## Kurztest ohne neue Tagebucheinträge
+
+1. **Update** – ARM-Gerät mit Android ab 8 verwenden. Die APK rc.4 enthält armeabi-v7a und arm64-v8a. Die APK rc.3 unterstützt nur arm64-v8a. Offene Eingaben vorher sichern. APK über die bisherige Release-Version installieren, ohne diese zu deinstallieren. Bei einer Signaturwarnung abbrechen. Die App muss ohne Expo-Server starten. Nach der Anmeldung müssen frühere Einträge weiterhin sichtbar sein.
+2. **Navigation** – Training, Übungsvorschau, Live-Training, Pläne, Ernährung, Profil und Coach öffnen. Systemschrift vergrößern, Bildschirm drehen, Tastatur öffnen und Android-Zurück testen. Keine verdeckten Aktionen. Sprache wechseln und App neu starten. Die Auswahl muss erhalten bleiben.
+3. **Foto** – Kamera zunächst verweigern, dann in Android erlauben. Aufnahme abbrechen und ein großes Hochformatfoto aus der Galerie testen. Für die externe Analyse nur ein neutrales Foto ohne Personen oder private Informationen verwenden. Vorschau, Zuschnitt und Orientierung prüfen. Bei 100 g und anschließend 200 g derselben Zutat muss sich der ungerundete Kalorienwert verdoppeln. Die alte Portionsspanne muss nach Korrektur verschwinden. Verwerfen und prüfen, dass das Original in der Galerie bleibt und keine neue Mahlzeit erscheint.
+4. **Barcode** – Ein verpacktes Produkt scannen. EAN und Angaben pro 100 g oder 100 ml mit der Verpackung vergleichen. Abbrechen und erneut öffnen. Die Kamera darf nicht blockiert bleiben.
+5. **3D** – In Training mindestens zwei Übungen mit verschiedenen Muskelgruppen öffnen. Abspielen, Anhalten, Kamerawinkel, Muskelwahl und Wechsel der Zeitspanne testen. Keine leere oder eingefrorene Ansicht. Die technische Qualität der Bewegungen wird separat fachlich geprüft.
+6. **Netz und Sitzung** – Bereits geladene Ansicht im Flugmodus erneut öffnen. Die App soll zwischengespeicherte Daten kennzeichnen oder einen verständlichen Verbindungsfehler zeigen. Nach Wiederverbindung neu laden. Nach Abmeldung dürfen keine Kontodaten sichtbar sein.
+
+## Tests mit echten Daten und Berechtigungen
+
+- **Speichern** – Nur eine tatsächlich gegessene Mahlzeit oder ein eigenes Testkonto verwenden. Einmal bestätigen, neu laden und Tageswerte mit dem Web vergleichen. Gleiches für einen echten Trainingssatz und Wasser prüfen. Kein doppelter Eintrag.
+- **Health Connect** – Nur bei gewünschtem Import aktivieren. Die App kann bis zu 30 Tage ins Konto übertragen. Erst verweigern, dann Schritte erlauben. Distanz und Kalorien sind optional. Tageswert mit Health Connect vergleichen. Zweimal synchronisieren und prüfen, dass keine Verdopplung auftritt. Manuell erfasste Tage behalten Vorrang. Mit Uhr und Telefon zählt der Plattformgesamtwert.
+- **Offline und Trennen** – Im Flugmodus synchronisieren, wieder online gehen und erneut synchronisieren. Anschließend während einer Offline-Synchronisierung trennen. Dabei wird der lokale Puffer gelöscht. Nach dem Neustart darf ohne neue Zustimmung keine Verbindung entstehen. Android-Leserechte bei Bedarf zusätzlich in den Systemeinstellungen entziehen. „Importierte Tage löschen“ entfernt die früheren Importe und gehört nicht zu diesem Test.
+- **Sensor und Tageswechsel** – Ohne Health Connect alternativ den Sensor erlauben und mit geöffneter App gehen. Die Zahl soll steigen. Bei Health Connect nach einem Tageswechsel sowie nach längerem Standby vergleichen. Hintergrundarbeit hängt von Android und den erteilten Rechten ab.
+- **Push** – Die APK ohne Firebase und EAS-Projekt soll verständlich auf die fehlende Konfiguration hinweisen. Zustellung, Ruhezeiten und Abmeldung erst mit konfiguriertem Build testen.
+
+Bei Fehlern genügen Schritt, erwartetes und tatsächliches Verhalten sowie Gerät und Version. Keine Passwörter, Tokens, persönlichen Gesundheitsdaten oder unbearbeiteten Kontoscreenshots versenden.

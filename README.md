@@ -5,14 +5,14 @@
 Der Web-Chat nutzt Cloudflare Workers AI. [Serverkonfiguration und Speicherfristen](docs/free-hosting.md) · [Weitere KI-Anbieter](docs/ai-coach.md)
 
 
-**4.0.0-rc.3** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
+**Web und API 4.0.0-rc.3 · Android 4.0.0-rc.4** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
 
 ## Android
 
 Die Expo-App liegt in [mobile/](mobile/) und nutzt das bestehende Backend.
 Mit Node.js 24 dort `npm ci` ausführen und einen Development-Build installieren.
 [Einrichtung, WLAN, Tests und EAS-Profile](docs/mobile-app.md) erklären die weiteren Schritte.
-Die signierten Geräte- und Store-Builds stehen noch aus.
+Die signierte [Android-APK rc.4 für 32- und 64-Bit-ARM](https://github.com/bagdanchik007/FitTrak/releases/tag/v4.0.0-rc.4) funktioniert ohne Expo-Server. Die [Abnahme auf echten Geräten](docs/android-abnahme.md) und die Store-Freigabe stehen aus.
 
 [Änderungen und Upgrade](CHANGELOG.md)
 

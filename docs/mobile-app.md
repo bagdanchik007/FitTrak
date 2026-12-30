@@ -1,6 +1,12 @@
 # FitTrack für Android
 
-Node 24 und npm im Unterordner mobile verwenden. Mit npm.cmd ci installieren. Die gemeinsame Datenbank benötigt Migration 015. Aktuelle Entwicklung und Prüfungen siehe [FitTrack 4](fittrack-4.md).
+Node 24 und npm im Unterordner mobile verwenden. Mit npm.cmd ci installieren. Die gemeinsame Datenbank benötigt Migration 016. Aktuelle Entwicklung und Prüfungen siehe [FitTrack 4](fittrack-4.md).
+
+## Signierte Android-Vorabversion
+
+Die [APK rc.4](https://github.com/bagdanchik007/FitTrak/releases/tag/v4.0.0-rc.4) unterstützt 32-Bit-ARM (armeabi-v7a) und 64-Bit-ARM (arm64-v8a) ab Android 8. Das Telefon wählt automatisch. Für eine Diagnose auf einem bereits verbundenen Gerät zeigt `adb shell getprop ro.product.cpu.abilist` die verfügbaren App-Architekturen. Bei einem Installationsfehler keine vorhandene App deinstallieren. Die separate USB-Testversion ist weiterhin nur für ARM64 vorgesehen.
+
+Der manuell gestartete Workflow android-release.yml erzeugt APK und AAB ohne Signierschlüssel. scripts/check_android_release.py vergleicht vor der Signatur die Bibliotheken beider Architekturen und prüft ELF-Kopf, API-Adresse und eingebettete 3D-Modelle. Windows verwendet beim Expo-Prebuild withWindowsCmake.js für kürzere Objektpfade. Für lokale Builds einen kurzen Projektpfad wählen. [Gerätetests](android-abnahme.md) vor stabiler Freigabe durchführen.
 
 ## USB-Test ohne öffentlichen Server
 
@@ -79,7 +85,7 @@ einen separaten Build mit Firebase und einer Expo-Projekt-ID.
 
 ## Testinstallation über GitHub Actions
 
-Unter GitHub Actions den erfolgreichen Lauf „Android development APK“ öffnen, das Artefakt FitTrack-development innerhalb von sieben Tagen herunterladen und entpacken. Die APK ist für arm64-v8a und x86_64 ab API 26 gebaut. Nur auf einem Testgerät installieren und die Installationsfreigabe für die Dateiverwaltung anschließend zurücknehmen. Eine abweichende Debug-Signatur verhindert Updates über eine vorhandene Installation. Vor dem Entfernen einer Installation alle Offline-Daten synchronisieren. Debug-Builds benötigen Metro und ein vertrauenswürdiges Netz. Das API-Ziel wird beim Metro-Start gesetzt. Ohne EAS- und Firebase-Konfiguration kann die Test-APK keine echten Pushs empfangen.
+Unter GitHub Actions den erfolgreichen Lauf „Android development APK“ öffnen, das Artefakt FitTrack-development innerhalb von sieben Tagen herunterladen und entpacken. Die nächste Debug-APK ist für armeabi-v7a, arm64-v8a und x86_64 ab API 26 gebaut. Nur auf einem Testgerät installieren und die Installationsfreigabe für die Dateiverwaltung anschließend zurücknehmen. Eine abweichende Debug-Signatur verhindert Updates über eine vorhandene Installation. Vor dem Entfernen einer Installation alle Offline-Daten synchronisieren. Debug-Builds benötigen Metro und ein vertrauenswürdiges Netz. Das API-Ziel wird beim Metro-Start gesetzt. Ohne EAS- und Firebase-Konfiguration kann die Test-APK keine echten Pushs empfangen.
 
 ## Start unter Windows
 

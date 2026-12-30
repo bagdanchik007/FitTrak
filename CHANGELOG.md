@@ -1,3 +1,10 @@
+## [4.0.0-rc.4] – Android
+
+- Eine gemeinsame APK für 32- und 64-Bit-ARM mit Versionscode 40003. Web und API bleiben auf rc.3.
+- Android verkleinert Mahlzeitenfotos nach Zustimmung und verwirft die zusätzliche temporäre JPEG-Datei.
+- Trennen unterbricht ausstehende Berechtigungsabfragen und Synchronisierungsschritte.
+- Die Build-Pipeline erzeugt APK und AAB und prüft native Bibliotheken, API-Adresse und 3D-Modelle. Kürzere native Objektpfade auf Windows.
+
 ## [4.0.0-rc.3] – Fotoanalyse und Training
 
 - Die Fotoanalyse unterstützt Cloudflare Workers AI. Web und Android berechnen Kalorien und Schätzspannen nach Portionskorrekturen neu.
