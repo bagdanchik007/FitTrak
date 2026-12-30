@@ -1,3 +1,4 @@
+import { mealImage } from "./mealImage";
 import { useLanguage } from "./Language";
 import React, { useState } from "react";
 import { Image, View } from "react-native";
@@ -46,16 +47,12 @@ export function MealPhoto({
     )({
       mediaTypes: ["images"],
       quality: 0.72,
-      base64: true,
+      base64: false,
       allowsEditing: crop,
       aspect: [1, 1],
     });
     if (result.canceled) return;
     const a = result.assets[0];
-    if (!a.base64 || a.base64.length > 5592408)
-      throw Error(
-        "Bild zu groß. Bitte zuschneiden oder ein kleineres Foto wählen.",
-      );
     clear();
     pick(a);
   }
@@ -105,7 +102,7 @@ export function MealPhoto({
               s.run(async () =>
                 set(
                   await api.api<Estimate>("/ai/meal-photo", "POST", {
-                    image: src.base64,
+                    image: await mealImage(src.uri),
                     consent: true,
                     lang,
                     context,
