@@ -1,3 +1,6 @@
+import { names as targets } from "../api/load";
+import { Academy, Attach } from "../components/Academy";
+import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "../components/Language";
 import { useState, type FormEvent } from "react";
 import { Navigate, Link } from "react-router-dom";
@@ -65,7 +68,10 @@ function Catalog() {
   const [group, filter] = useState("");
   const [gear, choose] = useState("");
   const [only, toggle] = useState(false);
-  const [id, open] = useState("");
+  const [params] = useSearchParams();
+  const [id, open] = useState(
+    params.get("exercise")?.match(/^[0-9a-f-]{36}$/i)?.[0] ?? "",
+  );
   const [name, check] = useState("");
   const matches = useResource(
     async () =>
@@ -117,6 +123,10 @@ function Catalog() {
           tr(de(x.muscle_group)),
           tr(de(x.equipment)),
           tr(x.guide?.secondary),
+          ...[
+            ...(x.muscles?.primary ?? []),
+            ...(x.muscles?.secondary ?? []),
+          ].map((k) => tr(targets[k])),
         ]
           .join(" ")
           .toLowerCase()
@@ -126,7 +136,19 @@ function Catalog() {
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const primary = f.getAll("primary"),
+      secondary = f.getAll("secondary");
+    if (
+      primary.length > 3 ||
+      secondary.length > 6 ||
+      (!primary.length && secondary.length) ||
+      primary.some((v) => secondary.includes(v))
+    ) {
+      fail("Muskelzuordnung prüfen");
+      return;
+    }
     const body = {
+      target_map: primary.length ? { primary, secondary } : null,
       name: f.get("name"),
       description: f.get("description"),
       equipment: f.get("equipment"),
@@ -179,7 +201,7 @@ function Catalog() {
   }
   function options(list: string[]) {
     return list.map((v) => (
-      <option key={tr(v)} value={tr(v)}>
+      <option key={v} value={v}>
         {tr(de(v))}
       </option>
     ));
@@ -268,6 +290,33 @@ function Catalog() {
               </select>
             </label>
           </div>
+          <details>
+            <summary>{tr("Muskelzuordnung")}</summary>
+            {x?.guide && (
+              <p>{tr("Eigene Zuordnung ersetzt die Standardanleitung.")}</p>
+            )}
+            {(["primary", "secondary"] as const).map((role) => (
+              <fieldset key={role}>
+                <legend>
+                  {tr(role === "primary" ? "Hauptmuskel" : "Nebenmuskel")} · 0–
+                  {role === "primary" ? 3 : 6}
+                </legend>
+                <div className="fields">
+                  {Object.entries(targets).map(([k, label]) => (
+                    <label key={k}>
+                      <input
+                        name={role}
+                        type="checkbox"
+                        value={k}
+                        defaultChecked={x?.target_map?.[role].includes(k)}
+                      />{" "}
+                      {tr(label)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </details>
           <label>
             {tr("Ausführung")}
             <textarea
@@ -302,59 +351,47 @@ function Catalog() {
                 )}
               </p>
             )}
-            <div className="grid gap-5 md:grid-cols-2">
-              <div>
-                <div className="h-52 md:h-72">
-                  <Image x={x} />
-                </div>
-                {x.guide?.source && (
-                  <p className="mt-2 text-xs text-slate-400">
-                    {tr("Bild ·")}{" "}
-                    <a
-                      className="underline"
-                      href={x.guide.source}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      {x.guide.author} via wger
-                    </a>{" "}
-                    ·{" "}
-                    <a
-                      className="underline"
-                      href={x.guide.license}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      CC BY-SA 3.0
-                    </a>
-                  </p>
-                )}
-              </div>
+            <div>
               <div className="space-y-4">
+                {" "}
                 <div className="row">
                   <h2>{tr(de(x.name))}</h2>
                   {star(x)}
                 </div>
-                <p>
-                  {muscles.includes(x.muscle_group ?? "") && (
-                    <img
-                      className="w-full max-h-44 object-contain rounded-xl"
-                      src={"/exercises/zone-" + x.muscle_group + ".png"}
-                      alt={
-                        "" + tr("Muskelregion ·") + " " + tr(de(x.muscle_group))
-                      }
-                    />
-                  )}
-                  <span className="muted">{tr("Muskelgruppen")}</span>
-                  {tr(de(x.muscle_group))}
-                  {x.guide && " · " + tr(x.guide.secondary)}
-                </p>
                 <p>
                   <span className="muted">{tr("Ausrüstung")}</span>
                   {x.name === "Pull-Up"
                     ? tr("Klimmzugstange")
                     : tr(de(x.equipment))}
                 </p>
+                <Academy key={x.id} x={x}>
+                  {" "}
+                  <div className="h-52 md:h-72">
+                    <Image x={x} />
+                  </div>
+                  {x.guide?.source && (
+                    <p className="mt-2 text-xs text-slate-400">
+                      {tr("Bild ·")}{" "}
+                      <a
+                        className="underline"
+                        href={x.guide.source}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {x.guide.author} via wger
+                      </a>{" "}
+                      ·{" "}
+                      <a
+                        className="underline"
+                        href={x.guide.license}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        CC BY-SA 3.0
+                      </a>
+                    </p>
+                  )}
+                </Academy>{" "}
                 <p>
                   <span className="muted">{tr("Ausführung")}</span>
                   {(x.guide ? tr(x.description) : x.description) ||
@@ -385,8 +422,25 @@ function Catalog() {
                         {tr(v)}
                       </p>
                     ))}
-                    <h3>{tr(x.guide.mistake)}?</h3>
-                    <p>{tr(x.guide.correction)}</p>
+                    <h3>{tr("Atmung")}</h3>
+                    <p>
+                      {tr(
+                        "Bei leichter Last ruhig weiteratmen und bei Anstrengung ausatmen.",
+                      )}
+                    </p>
+                    <h3>{tr("Bewegungsumfang")}</h3>
+                    <p>
+                      {tr(
+                        "Nur so weit bewegen, wie die Position stabil und schmerzfrei bleibt.",
+                      )}
+                    </p>
+                    <h3>
+                      {tr("Häufiger Fehler")} · {tr(x.guide.mistake)}
+                    </h3>
+                    <p>
+                      <strong>{tr("Korrektur")} · </strong>
+                      {tr(x.guide.correction)}
+                    </p>
                     <small>{tr(x.guide.safety)}</small>
                   </section>
                 )}
@@ -548,6 +602,7 @@ function Catalog() {
           )}
         </div>
       )}
+      {x && !editing && <Attach id={x.id} key={x.id} />}
     </div>
   );
 }

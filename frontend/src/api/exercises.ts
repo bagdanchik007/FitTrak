@@ -1,9 +1,17 @@
+import type { Targets } from "./load";
 import { apiFetch } from "./client";
 
 export type Exercise = {
+  muscles?: Targets;
+  target_map?: Targets|null;
   created_by: string | null;
   description: string | null;
-  guide?: { steps?:string[];mistake:string;correction:string;level:string;safety:string;
+  guide?: {
+    steps?: string[];
+    mistake: string;
+    correction: string;
+    level: string;
+    safety: string;
     secondary: string;
     image?: string;
     author?: string;

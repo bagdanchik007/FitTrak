@@ -1,3 +1,4 @@
+import { MuscleLab } from "../components/MuscleLab";
 import { useLanguage } from "../components/Language";
 import { DashboardOrder } from "../components/DashboardOrder";
 import { WaterCard } from "../components/WaterCard";
@@ -304,6 +305,7 @@ function DayView({ data }: { data: Awaited<ReturnType<typeof loadDay>> }) {
           water: <WaterCard />,
         }}
       />
+      <MuscleLab />
       {!!day.meals.length && (
         <Link
           className="row rounded-xl border border-slate-800 p-3 text-sm"

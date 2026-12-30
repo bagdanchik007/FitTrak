@@ -1,3 +1,4 @@
+import { MuscleLab } from "../components/MuscleLab";
 import { useLanguage } from "../components/Language";
 import type { MuscleReport } from "../api/muscles";
 import { MuscleOverview } from "../components/MuscleOverview";
@@ -190,6 +191,7 @@ export function Progress() {
       </div>
       <ErrorBanner message={tr(error)} />
       {!data && !error && <p>{tr("Auswertung wird geladen …")}</p>}
+      <MuscleLab />
       {data && <MuscleOverview days={Number(days)} report={data} />}
       {data &&
         (!ex ? (
