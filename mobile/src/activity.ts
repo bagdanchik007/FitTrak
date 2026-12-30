@@ -41,18 +41,31 @@ function watch(c: Config) {
     Store.setItem("walk." + c.owner, day + " " + total);
   });
 }
+// Permission prompts and sensor reads may return after disconnect. Serialize
+// changes to the connection while leaving slow native prompts cancellable.
+let connectionRevision = 0;
+let changes = Promise.resolve();
+function updateConnection(action: () => Promise<void>) {
+  const next = changes.then(action);
+  changes = next.catch(() => {});
+  return next;
+}
 export async function disconnect() {
-  const c = await active();
-  subscription?.remove();
-  subscription = undefined;
-  await Store.deleteItemAsync(key);
-  if (c)
-    for (const prefix of ["walk.", "queue."])
-      await Store.deleteItemAsync(prefix + c.owner);
-  if (await Tasks.isTaskRegisteredAsync(task))
-    await Background.unregisterTaskAsync(task);
+  connectionRevision++;
+  return updateConnection(async () => {
+    const c = await active();
+    subscription?.remove();
+    subscription = undefined;
+    await Store.deleteItemAsync(key);
+    if (c)
+      for (const prefix of ["walk.", "queue."])
+        await Store.deleteItemAsync(prefix + c.owner);
+    if (await Tasks.isTaskRegisteredAsync(task))
+      await Background.unregisterTaskAsync(task);
+  });
 }
 export async function connect(api: Client, stride: number, sensor: boolean) {
+  const revision = connectionRevision;
   const { id } = await api.api<{ id: string }>("/users/me");
   if (sensor) {
     if (
@@ -77,13 +90,17 @@ export async function connect(api: Client, stride: number, sensor: boolean) {
       ])
       .catch(() => undefined);
   }
-  const config = { owner: id, stride, sensor };
-  await Store.setItemAsync(key, JSON.stringify(config));
-  if (sensor) watch(config);
-  if (!(await Tasks.isTaskRegisteredAsync(task)))
-    await Background.registerTaskAsync(task, { minimumInterval: 60 }).catch(
-      () => undefined,
-    );
+  return updateConnection(async () => {
+    if (revision !== connectionRevision) return;
+    connectionRevision++;
+    const config = { owner: id, stride, sensor };
+    await Store.setItemAsync(key, JSON.stringify(config));
+    if (sensor) watch(config);
+    if (!(await Tasks.isTaskRegisteredAsync(task)))
+      await Background.registerTaskAsync(task, { minimumInterval: 60 }).catch(
+        () => undefined,
+      );
+  });
 }
 async function read(c: Config, startDate: Date, endDate: Date) {
   if (c.sensor) {
@@ -124,8 +141,9 @@ export async function synchronize(api: Client, days = 2) {
   if (Platform.OS === "web" || running) return;
   running = true;
   try {
+    const revision = connectionRevision;
     const c = await active();
-    if (!c) return;
+    if (!c || revision !== connectionRevision) return;
     const queue = "queue." + c.owner;
     const batch: Record<string, Sample> = JSON.parse(
       (await Store.getItemAsync(queue)) ?? "{}",
@@ -151,6 +169,7 @@ export async function synchronize(api: Client, days = 2) {
         if (!Object.keys(batch).length || i === 0) throw error;
         break;
       }
+      if (revision !== connectionRevision) return;
       if (result)
         batch[local(start)] = {
           day: local(start),
@@ -160,7 +179,8 @@ export async function synchronize(api: Client, days = 2) {
           source: c.sensor ? "pedometer" : "health_connect",
         };
     }
-    if ((await active())?.owner !== c.owner) return;
+    if ((await active())?.owner !== c.owner || revision !== connectionRevision)
+      return;
     const samples = Object.values(batch)
       .sort((a, b) => b.day.localeCompare(a.day))
       .slice(0, 30);
@@ -170,18 +190,24 @@ export async function synchronize(api: Client, days = 2) {
       queue,
       JSON.stringify(Object.fromEntries(samples.map((x) => [x.day, x]))),
     );
-    const user = await api.api<{ id: string }>("/users/me");
-    if (user.id !== c.owner || (await active())?.owner !== c.owner) return;
-    let updated = 0;
-    for (let i = 0; i < samples.length; i += 31) {
-      updated += (
-        await api.api<{ updated: number }>(
-          "/daily/sync/steps",
-          "POST",
-          samples.slice(i, i + 31),
-        )
-      ).updated;
+    if (revision !== connectionRevision) {
+      // Only one sync can write this queue until running is reset.
+      await Store.deleteItemAsync(queue);
+      return;
     }
+    const user = await api.api<{ id: string }>("/users/me");
+    if (
+      user.id !== c.owner ||
+      (await active())?.owner !== c.owner ||
+      revision !== connectionRevision
+    )
+      return;
+    const { updated } = await api.api<{ updated: number }>(
+      "/daily/sync/steps",
+      "POST",
+      samples,
+    );
+    if (revision !== connectionRevision) return;
     await Store.deleteItemAsync(queue);
     return (
       updated + " Tageswerte aktualisiert. Manuelle Einträge bleiben erhalten."

@@ -52,7 +52,7 @@ function harness(OS, granted = true) {
       return { updated: data.length };
     },
   };
-  return { activity, api, values, posts };
+  return { activity, api, values, posts, modules };
 }
 
 for (const os of ["android"]) {
@@ -109,4 +109,44 @@ test("Android disconnect discards pending health data before reconnect", async (
   api.online = true;
   await activity.synchronize(api);
   assert.equal(posts.length, 0);
+});
+
+test("disconnect while the queue write is pending keeps the offline buffer empty", async () => {
+  const { activity, api, values, posts, modules } = harness("android");
+  await activity.connect(api, 75, false);
+  const store = modules["expo-secure-store"];
+  const original = store.setItemAsync;
+  store.setItemAsync = async (k, v) => {
+    await activity.disconnect();
+    await original(k, v);
+  };
+  await activity.synchronize(api);
+  assert.equal(values.size, 0);
+  assert.deepEqual(posts, []);
+});
+test("disconnect and reconnect to the same account cancels a stale health read", async () => {
+  const { activity, api, posts, modules, values } = harness("android");
+  await activity.connect(api, 75, false);
+  const hc = modules["react-native-health-connect"];
+  const original = hc.aggregateRecord;
+  hc.aggregateRecord = async () => {
+    hc.aggregateRecord = original;
+    await activity.disconnect();
+    await activity.connect(api, 80, false);
+    return original();
+  };
+  await activity.synchronize(api);
+  assert.equal(posts.length, 0);
+  assert.ok(!values.has("queue.first"));
+  await activity.synchronize(api);
+  assert.equal(posts[0][0].stride_cm, 80);
+});
+test("revoking a pending permission request cannot reconnect the sensor", async () => {
+  const { activity, api, modules } = harness("android");
+  modules["react-native-health-connect"].requestPermission = async (list) => {
+    await activity.disconnect();
+    return list;
+  };
+  await activity.connect(api, 75, false);
+  assert.equal(await activity.active(), null);
 });
