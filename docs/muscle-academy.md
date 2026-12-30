@@ -1,12 +1,18 @@
 # FitTrack · Muscle Lab und Übungsakademie
 
-Der Web-Client lädt die 3D-Ansicht im Dashboard und im Fortschrittsbericht erst nach dem Öffnen. Die Übungsseite verwendet denselben Viewer. Android bietet die 3D-Ansicht zusätzlich zur bisherigen Muskelübersicht. Für den Web-Client ist WebGL 2 erforderlich. Ohne WebGL bleiben die Schaltflächen, Kennzahlen und Texte verfügbar.
+Der Web-Client lädt die 3D-Ansicht im Dashboard und im Fortschrittsbericht erst nach dem Öffnen. Die Übungsseite verwendet denselben Viewer. In Training, Übersicht und Fortschritt ersetzt der gemeinsame 3D-Viewer die 2D-Karte. Trainingstage, letzte Einheit und Satzverlauf beziehen sich auf die ausgewählte Muskelgruppe und denselben Zeitraum. Die Pause wird in Kalendertagen ab dem letzten erfassten Training im Zeitraum angezeigt. Es gibt keine Messung der Erholung. Für den Web-Client ist WebGL 2 erforderlich. Ohne WebGL bleiben die Schaltflächen, Kennzahlen und Texte verfügbar.
+
+## Bedienung
+
+Im Training öffnet „Belastung & Erholung“ die 3D-Analyse. Auf das Modell tippen oder „Muskelgruppe auswählen“ öffnen. Unter Fortschritt übernimmt die Analyse den dort gewählten Zeitraum. Bei „Gesamtzeitraum“ zählt der Zeitraum je Muskel vom ersten erfassten Satz bis zum Stichtag. Unter sieben Beobachtungstagen entfällt der Wochendurchschnitt. Die sieben Werte in recent_sets sind vom ältesten Tag bis zum Stichtag sortiert. Bei fehlenden Daten zeigt die Ansicht keine Erholungsprognose.
+
+Über „Übungsvorschau“ lassen sich Übungen vor und während der Eingabe eines Trainings ansehen. Im Web öffnet sich die Vorschau über dem Entwurf, auf Android über die Übungsdetails. Zurückkehren mit Schließen beziehungsweise der Android-Zurückfunktion. Im Web liegen Suche, Datumsfilter und CSV-Export beim Trainingsverlauf.
 
 ## Betrieb und Daten
 
 Vor dem Einsatz Datenbank sichern und in einer getrennten Umgebung `alembic upgrade head` ausführen. Revision 016 ergänzt optionale Felder für die eigene Muskelzuordnung, für die tatsächlich bewegte Körperlast und für Unterstützung. Bestehende Werte bleiben erhalten. Ein Downgrade würde diese neuen Felder verwerfen. Backend vor dem Web-Build aktualisieren. Über „Standardübungen ergänzen“ können bestehende Konten fehlende Katalogeinträge hinzufügen. Eigene gleichnamige Einträge werden nicht überschrieben.
 
-* GET /api/v1/progress/muscle-load?days=7, 30, 90 oder all. Nur abgeschlossene Sätze mit positiven Wiederholungen, sichtbarer Übung und eigenem, nicht gelöschtem Training bis einschließlich des Serverdatums. Sets ohne Zuordnung werden ausgewiesen.
+* GET /api/v1/progress/muscle-load?days=7, 30, 90, 365 oder all. Nur abgeschlossene Sätze mit positiven Wiederholungen, sichtbarer Übung und eigenem, nicht gelöschtem Training bis einschließlich des Serverdatums. Sets ohne Zuordnung werden ausgewiesen.
 * POST /api/v1/workouts/{id}/sets ergänzt genau einen Satz mit der nächsten Satznummer. Bei konkurrierenden Änderungen neu laden.
 * POST /api/v1/templates/{id}/items ergänzt eine Übung am Ende des Plans. Bereits vorhandene Übungen werden abgewiesen.
 * POST und PATCH /api/v1/exercises akzeptieren target_map mit primary und secondary. Nur bekannte, eindeutige Schlüssel sind zulässig. Eigene Ziele entfernen die Zuordnung zur Standardtechnik. Ohne Zuordnung und ohne guide_key wird nur die grobe Muskelregion verwendet. Unbekannte Gruppen erhalten keine erfundene Bewegung.

@@ -1,5 +1,9 @@
 ## Unveröffentlicht
 
+- Training bündelt Übungsvorschau, Live-Training, Pläne, Verlauf und die 3D-Ansicht für Belastung und Erholung. Die 2D-Muskelkarten entfallen auf Web und Android.
+- Die Web-Navigation bietet direkte Bereichslinks und eine Suche. Auf Android stehen die wichtigsten Bereiche oben in der Übersicht.
+- Die Muskelanalyse unterstützt 365 Tage und liefert pro Muskel die Länge des Beobachtungszeitraums sowie die Satzzahlen der letzten sieben Tage. Keine Schemaänderung erforderlich.
+
 ## [4.0.0-rc.2] – Muskelanalyse und Android
 
 - Interaktive 3D-Muskelanalyse mit Gewicht, Wiederholungen und Trainingshäufigkeit für vier Zeiträume.

@@ -1,8 +1,11 @@
 import { useLanguage } from "../components/Language";
-import { useLocation } from "react-router-dom";
+import { Activity, CirclePlay, ClipboardList, Radio, X } from "lucide-react";
+import { Results } from "../components/MuscleLab";
+import { ExerciseMotion } from "./Exercises";
+import { useLocation, Link } from "react-router-dom";
 import type { Template } from "../api/templates";
 import { fetchExercises, type Exercise, de, seed } from "../api/exercises";
-import { FormEvent, useEffect, useState } from "react";
+import { useRef, FormEvent, useEffect, useState } from "react";
 import { History, SetHint } from "../components/History";
 import { apiFetch } from "../api/client";
 import { send, useResource } from "../hooks/useResource";
@@ -11,7 +14,6 @@ import { useNavigate } from "react-router-dom";
 import { createWorkout } from "../api/workouts";
 import { isAuthenticated } from "../lib/auth";
 import { ErrorBanner } from "../components/ErrorBanner";
-import { downloadWorkoutsCsv } from "../api/exportWorkouts";
 import { toInputDate } from "../lib/dates";
 
 export function Workouts() {
@@ -19,6 +21,15 @@ export function Workouts() {
 
   useDocumentTitle(tr("Trainings"));
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const [analysis, showAnalysis] = useState(false);
+  const showMuscles = search === "?view=muscles" || analysis;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [exercise, select] = useState("");
+  const preview = (id: string) => {
+    select(id);
+    dialog.current?.showModal();
+  };
   const [revision, refresh] = useState(0);
   const [notice, notify] = useState("");
   const [loading, wait] = useState(true);
@@ -35,6 +46,7 @@ export function Workouts() {
   const plan = useLocation().state?.plan as Template | undefined;
   const [title, setTitle] = useState(plan?.name ?? "");
   const [catalog, update] = useState<Exercise[]>([]);
+  const current = catalog.find((c) => c.id === exercise);
   const [sets, edit] = useState(() =>
     [...(plan?.items ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -54,8 +66,6 @@ export function Workouts() {
   const [duration, setDuration] = useState(String(initial?.minutes ?? 45));
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated()) {
@@ -135,50 +145,132 @@ export function Workouts() {
     }
   }
 
-  async function onExport() {
-    setError(null);
-    setExporting(true);
-    try {
-      await downloadWorkoutsCsv();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Export fehlgeschlagen");
-    } finally {
-      setExporting(false);
-    }
-  }
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{tr("Trainings")}</h1>
-        <button
-          type="button"
-          onClick={onExport}
-          disabled={exporting}
-          className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-50"
-        >
-          {exporting ? tr("Export läuft …") : tr("CSV exportieren")}
-        </button>
-      </div>
+      <h1 className="text-2xl font-bold">{tr("Training")}</h1>
       {error && (
         <ErrorBanner message={tr(error)} onDismiss={() => setError(null)} />
       )}
 
-      <p role="status" className="text-brand-700">
+      <p role="status" className="text-brand-700 empty:hidden">
         {tr(notice)}
       </p>
-      <div className="row">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <button
-          className="action"
+          className="action col-span-2 sm:col-span-1 justify-center"
           aria-expanded={expanded}
           onClick={() => expand(!expanded)}
         >
           {expanded ? tr("Eingabe einklappen") : tr("+ Training erfassen")}
         </button>
-        <button className="secondary" onClick={() => navigate("/live")}>
+        <Link
+          className="secondary inline-flex justify-center items-center gap-2 text-center"
+          to="/live"
+        >
+          <Radio size={18} />
           {tr("Live-Training")}
+        </Link>
+        <Link
+          className="secondary inline-flex justify-center items-center gap-2 text-center"
+          to="/templates"
+        >
+          <ClipboardList size={18} />
+          {tr("Trainingspläne")}
+        </Link>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button
+          className="panel flex items-center gap-3 text-left hover:border-orange-500"
+          aria-expanded={showMuscles}
+          onClick={() => {
+            if (search === "?view=muscles") {
+              navigate("/workouts", { replace: true });
+              showAnalysis(false);
+            } else showAnalysis(!analysis);
+          }}
+        >
+          <Activity className="text-brand-500 shrink-0" size={26} />
+          <span className="flex-1">
+            <strong className="block">{tr("Belastung & Erholung")}</strong>
+            <span className="muted">3D · {tr("Trainingshäufigkeit")}</span>
+          </span>
+          <span aria-hidden>{showMuscles ? "−" : "+"}</span>
+        </button>
+        <button
+          className="panel flex items-center gap-3 text-left hover:border-orange-500"
+          onClick={() =>
+            catalog.length ? preview(catalog[0].id) : navigate("/exercises")
+          }
+          disabled={loading}
+        >
+          <CirclePlay className="text-brand-500 shrink-0" size={26} />
+          <span className="flex-1">
+            <strong className="block">{tr("Übungsvorschau")}</strong>
+            <span className="muted">3D · {tr("Übungssuche")}</span>
+          </span>
+          <span aria-hidden>›</span>
         </button>
       </div>
+      {showMuscles && (
+        <section className="panel" key={revision}>
+          <h2>3D · {tr("Belastung & Erholung")}</h2>
+          <Results />
+        </section>
+      )}
+      <dialog
+        ref={dialog}
+        onClose={() => select("")}
+        aria-label={tr("Übungsvorschau")}
+        className="m-auto w-[94vw] max-w-2xl max-h-[92dvh] rounded-2xl bg-neutral-900 text-white backdrop:bg-black/80"
+      >
+        {current && (
+          <>
+            <header className="sticky top-0 z-10 bg-neutral-900 p-3 border-b border-neutral-700">
+              <div className="flex items-center justify-between">
+                <strong>{tr("Übungsvorschau")}</strong>
+                <button
+                  className="secondary"
+                  aria-label={tr("Schließen")}
+                  onClick={() => dialog.current?.close()}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <select
+                aria-label={tr("Übung")}
+                className="field w-full"
+                value={current.id}
+                onChange={(e) => {
+                  select(e.target.value);
+                  dialog.current?.scrollTo(0, 0);
+                }}
+              >
+                {catalog.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {tr(de(c.name))}
+                  </option>
+                ))}
+              </select>
+            </header>
+            <div className="space-y-3 p-3">
+              <ExerciseMotion x={current} />
+              {current.guide?.steps?.map((step, i) => (
+                <p key={i}>
+                  {i + 1}. {tr(step)}
+                </p>
+              ))}
+              <Link
+                className="secondary"
+                target="_blank"
+                rel="noopener"
+                to={"/exercises?exercise=" + encodeURIComponent(current.id)}
+              >
+                {tr("Übungskatalog öffnen")} ↗
+              </Link>
+            </div>
+          </>
+        )}
+      </dialog>
       {expanded && (
         <form
           onSubmit={onCreate}
@@ -289,6 +381,16 @@ export function Workouts() {
                 >
                   {tr("Entfernen")}
                 </button>
+                {x.id && (
+                  <button
+                    type="button"
+                    className="secondary col-span-full"
+                    onClick={() => preview(x.id)}
+                  >
+                    ▷ {tr("Übungsvorschau")} ·{" "}
+                    {tr(de(catalog.find((c) => c.id === x.id)?.name))}
+                  </button>
+                )}
                 {x.id &&
                   !sets
                     .slice(0, i)

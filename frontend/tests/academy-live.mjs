@@ -80,9 +80,24 @@ try {
     400,
   );
   await page.goto(base + "/progress");
-  await page.getByRole("button", { name: "+ 3D · Muskelbelastung" }).click();
+  await page
+    .getByRole("button", { name: "+ 3D · Belastung & Erholung" })
+    .click();
   await page.locator("canvas[data-ready]").first().waitFor();
   await page.getByText("300 kg", { exact: true }).first().waitFor();
+  await page.getByText("Heute trainiert", { exact: true }).waitFor();
+  await page.getByText("1 / 30", { exact: true }).waitFor();
+  await page.goto(base + "/workouts");
+  await page.setViewportSize({ width: 375, height: 840 });
+  await page.getByText("Integration", { exact: true }).first().waitFor();
+  await page.screenshot({ path: process.env.TEMP + "/ft-training.png" });
+  await page.getByRole("button", { name: /Belastung & Erholung/ }).click();
+  await page.locator("canvas[data-ready]").first().waitFor();
+  await page.getByText("Muskelgruppe auswählen", { exact: true }).click();
+  await page.getByRole("button", { name: /Trizeps [0-9]/ }).click();
+  await page.getByText("Heute trainiert", { exact: true }).waitFor();
+  await page.getByText("50 kg", { exact: true }).first().waitFor();
+  await page.getByText("Sätze der letzten 7 Tage", { exact: true }).waitFor();
   console.log(
     "Browser -> API -> PostgreSQL -> 3D report: 400 kg, chest share 300 kg",
   );

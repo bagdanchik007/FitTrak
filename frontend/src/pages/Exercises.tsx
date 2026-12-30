@@ -364,34 +364,7 @@ function Catalog() {
                     ? tr("Klimmzugstange")
                     : tr(de(x.equipment))}
                 </p>
-                <Academy key={x.id} x={x}>
-                  {" "}
-                  <div className="h-52 md:h-72">
-                    <Image x={x} />
-                  </div>
-                  {x.guide?.source && (
-                    <p className="mt-2 text-xs text-slate-400">
-                      {tr("Bild ·")}{" "}
-                      <a
-                        className="underline"
-                        href={x.guide.source}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {x.guide.author} via wger
-                      </a>{" "}
-                      ·{" "}
-                      <a
-                        className="underline"
-                        href={x.guide.license}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        CC BY-SA 3.0
-                      </a>
-                    </p>
-                  )}
-                </Academy>{" "}
+                <ExerciseMotion x={x} />{" "}
                 <p>
                   <span className="muted">{tr("Ausführung")}</span>
                   {(x.guide ? tr(x.description) : x.description) ||
@@ -606,6 +579,9 @@ function Catalog() {
                 </span>
                 <span className="min-w-0">
                   <strong>{tr(de(item.name))}</strong>
+                  <span className="block text-xs font-bold text-brand-700">
+                    ▷ {tr("Übungsvorschau")}
+                  </span>
                   <span className="muted">
                     {tr(de(item.muscle_group))} · {tr(de(item.equipment))}
                   </span>
@@ -627,5 +603,39 @@ function Catalog() {
       )}
       {x && !editing && <Attach id={x.id} key={x.id} />}
     </div>
+  );
+}
+
+export function ExerciseMotion({ x }: { x: Exercise }) {
+  const { t: tr } = useLanguage();
+  return (
+    <Academy key={x.id} x={x}>
+      {" "}
+      <div className="h-52 md:h-72">
+        <Image x={x} />
+      </div>
+      {x.guide?.source && (
+        <p className="mt-2 text-xs text-slate-400">
+          {tr("Bild ·")}{" "}
+          <a
+            className="underline"
+            href={x.guide.source}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {x.guide.author} via wger
+          </a>{" "}
+          ·{" "}
+          <a
+            className="underline"
+            href={x.guide.license}
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY-SA 3.0
+          </a>
+        </p>
+      )}
+    </Academy>
   );
 }

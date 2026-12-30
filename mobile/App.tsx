@@ -169,6 +169,19 @@ function Home() {
   const compact = hiddenKey === key;
   return (
     <Page s={s}>
+      <Row>
+        {(
+          [
+            "Training",
+            "Schritte",
+            "Fortschritt",
+            "Coach",
+            ...(!d ? ["Ernährung" as const] : []),
+          ] as const
+        ).map((v) => (
+          <Button key={v} label={tr(v)} press={() => nav.navigate(v)} />
+        ))}
+      </Row>
       {d && (
         <>
           <Hint>
@@ -273,16 +286,6 @@ function Home() {
               </Hint>
             )}
           </Card>
-          <Row>
-            {(["Training", "Schritte"] as const).map((v) => (
-              <Button
-                primary
-                key={v}
-                label={tr(v)}
-                press={() => nav.navigate(v)}
-              />
-            ))}
-          </Row>
           <LoadLab />
           {!compact && (
             <Card title={tr("Wochenbericht")}>
@@ -319,39 +322,23 @@ function Home() {
           />
         </>
       )}
-      <Card title={tr("Auswertung und Alltag")}>
+      <Card title={tr("Fortschritt")}>
         <Row>
           {(
             [
-              "Fortschritt",
-              "Coach",
               "Ziele",
-              ...(!d ? ["Körpergewicht" as const] : []),
               "Tagebuch",
-              "Hinweise",
-              "Profil",
+              ...(!d ? ["Körpergewicht" as const] : []),
             ] as const
           ).map((v) => (
             <Button key={v} label={tr(v)} press={() => nav.navigate(v)} />
           ))}
         </Row>
       </Card>
-      {!d && (
-        <>
-          <Button
-            label={tr("Training")}
-            press={() => nav.navigate("Training")}
-          />
-          <Button
-            label={tr("Ernährung")}
-            press={() => nav.navigate("Ernährung")}
-          />
-          <Button
-            label={tr("Schritte")}
-            press={() => nav.navigate("Schritte")}
-          />
-        </>
-      )}
+      <Row>
+        <Button label={tr("Hinweise")} press={() => nav.navigate("Hinweise")} />
+        <Button label={tr("Profil")} press={() => nav.navigate("Profil")} />
+      </Row>
     </Page>
   );
 }

@@ -37,15 +37,15 @@ const groups = [
   [
     "Aktivität",
     ["steps", "Schritte & Distanz"],
-    ["workouts", "Trainings"],
-    ["live", "Live-Training"],
     ["activity", "Verlauf"],
     ["calculators", "Rechner"],
   ],
   ["Ernährung", ["nutrition", "Mahlzeiten & Tagesziele"]],
   [
-    "Trainingsplanung",
-    ["exercises", "Übungssuche"],
+    "Training",
+    ["workouts", "Trainings"],
+    ["live", "Live-Training"],
+    ["exercises", "Übungsvorschau"],
     ["templates", "Trainingspläne"],
   ],
   [
@@ -89,56 +89,125 @@ function Brand() {
   );
 }
 function Sections({ close }: { close?: () => void }) {
-  const { t: tr } = useLanguage();
-
+  const { t } = useLanguage();
   const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [query, search] = useState("");
+  const term = query.trim().toLocaleLowerCase();
+  function follow() {
+    search("");
+    setExpanded(null);
+    close?.();
+  }
+  const matches = groups.flatMap(([label, ...links]) =>
+    links.filter(([path, text]) =>
+      [t(label), t(text), path === "exercises" ? t("Übungssuche") : ""]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(term),
+    ),
+  );
+  const recovery = "3D · " + t("Belastung & Erholung");
+  const showRecovery = [
+    recovery,
+    t("Muskelbelastung"),
+    t("Trainingshäufigkeit"),
+  ]
+    .join(" ")
+    .toLocaleLowerCase()
+    .includes(term);
   return (
     <>
-      {groups.map(([label, ...links], i) => {
-        const Icon = icons[i];
-        const active = links.some(([path]) => pathname === "/" + path);
-        const style =
-          "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-bold hover:bg-slate-800 " +
-          (active ? "bg-brand-500/10 text-brand-500" : "text-slate-300");
-        const title = (
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+        aria-label={t("Bereich suchen")}
+        placeholder={t("Bereich suchen")}
+        className="w-full rounded-xl bg-transparent border border-zinc-600 min-h-11 px-3 mb-2 text-sm"
+      />
+      {term ? (
+        matches.length || showRecovery ? (
           <>
-            <Icon size={20} />
-            {tr(label)}
+            {showRecovery && (
+              <Link
+                className={sideLink({ isActive: false })}
+                to="/workouts?view=muscles"
+                onClick={follow}
+              >
+                {recovery}
+              </Link>
+            )}
+            {matches.map(([path, text]) => (
+              <NavLink
+                key={path}
+                to={"/" + path}
+                className={sideLink}
+                onClick={follow}
+              >
+                {t(text)}
+              </NavLink>
+            ))}
           </>
-        );
-        return links.length === 1 ? (
-          <NavLink
-            key={label}
-            to={"/" + links[0][0]}
-            onClick={close}
-            className={style}
-          >
-            {title}
-          </NavLink>
         ) : (
-          <details key={label} open={active} className="group">
-            <summary className={style}>
-              {title}
-              <ChevronDown
-                size={16}
-                className="ml-auto group-open:rotate-180"
-              />
-            </summary>
-            <div className="ml-5 border-l border-slate-700 pl-2">
-              {links.map(([path, text]) => (
+          <p className="muted p-2">{t("Keine Treffer")}</p>
+        )
+      ) : (
+        groups.map(([label, first, ...more], i) => {
+          const Icon = icons[i];
+          const active = [first, ...more].some(
+            ([path]) => pathname === "/" + path,
+          );
+          const open = expanded === null ? active : expanded === label;
+          return (
+            <div key={label}>
+              <div
+                className={
+                  "flex items-center rounded-xl " +
+                  (active ? "bg-brand-500/10 text-brand-500" : "text-slate-300")
+                }
+              >
                 <NavLink
-                  key={path}
-                  to={"/" + path}
-                  onClick={close}
-                  className={sideLink}
+                  to={"/" + first[0]}
+                  onClick={follow}
+                  className="flex items-center gap-3 px-3 min-h-12 flex-1 min-w-0 text-sm font-bold rounded-xl hover:bg-zinc-500/10"
                 >
-                  {tr(text)}
+                  <Icon size={20} className="shrink-0" />
+                  {t(label === "Aktivität" ? first[1] : label)}
                 </NavLink>
-              ))}
+                {!!more.length && (
+                  <button
+                    type="button"
+                    className="p-3 rounded-xl hover:bg-zinc-500/10"
+                    aria-label={t(label) + " · " + t("Mehr")}
+                    aria-expanded={open}
+                    onClick={() => setExpanded(open ? "" : label)}
+                  >
+                    <ChevronDown
+                      size={20}
+                      className={open ? "rotate-180" : ""}
+                    />
+                  </button>
+                )}
+              </div>
+              {open && !!more.length && (
+                <div className="ml-5 border-l border-slate-700 pl-2">
+                  {more.map(([path, text]) => (
+                    <NavLink
+                      key={path}
+                      to={"/" + path}
+                      className={sideLink}
+                      onClick={follow}
+                    >
+                      {t(text)}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
             </div>
-          </details>
-        );
-      })}
+          );
+        })
+      )}
     </>
   );
 }

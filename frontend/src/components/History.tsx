@@ -1,3 +1,4 @@
+import { downloadWorkoutsCsv } from "../api/exportWorkouts";
 import { useLanguage } from "./Language";
 import {
   useEffect,
@@ -293,6 +294,20 @@ function Detail({
 export function History({ catalog }: { catalog: Exercise[] }) {
   const { t: tr } = useLanguage();
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setError] = useState<string | null>(null);
+  async function onExport() {
+    setError(null);
+    setExporting(true);
+    try {
+      await downloadWorkoutsCsv();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export fehlgeschlagen");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const [query, filter] = useState("");
   const [skip, page] = useState(0);
   const [id, open] = useState("");
@@ -316,34 +331,40 @@ export function History({ catalog }: { catalog: Exercise[] }) {
         {tr("Trainingsverlauf")}{" "}
         {data && "· " + data[1].count + (" " + tr("insgesamt") + "")}
       </h2>
-      <form
-        className="space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const params = new URLSearchParams();
-          new FormData(e.currentTarget).forEach((v, k) => {
-            if (v) params.set(k, String(v));
-          });
-          filter(params.toString());
-          go(0);
-        }}
-      >
-        <label>
-          {tr("Trainings suchen")}
-          <input type="search" name="search" placeholder={tr("Titel")} />
-        </label>
-        <div className="grid gap-2 sm:grid-cols-3 sm:items-end">
+      <details>
+        <summary className="cursor-pointer font-semibold text-sm text-brand-700 py-3">
+          {tr("Trainings suchen")} · {tr("Filtern")}
+          {query ? " ●" : ""}
+        </summary>
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const params = new URLSearchParams();
+            new FormData(e.currentTarget).forEach((v, k) => {
+              if (v) params.set(k, String(v));
+            });
+            filter(params.toString());
+            go(0);
+          }}
+        >
           <label>
-            {tr("Von")}
-            <input type="date" name="from_date" />
+            {tr("Trainings suchen")}
+            <input type="search" name="search" placeholder={tr("Titel")} />
           </label>
-          <label>
-            {tr("Bis")}
-            <input type="date" name="to_date" />
-          </label>
-          <button className="secondary">{tr("Filtern")}</button>
-        </div>
-      </form>
+          <div className="grid gap-2 sm:grid-cols-3 sm:items-end">
+            <label>
+              {tr("Von")}
+              <input type="date" name="from_date" />
+            </label>
+            <label>
+              {tr("Bis")}
+              <input type="date" name="to_date" />
+            </label>
+            <button className="secondary">{tr("Filtern")}</button>
+          </div>
+        </form>
+      </details>
       <ErrorBanner message={tr(error)} />
       <p role="status">{pending ? tr("Verlauf wird geladen …") : tr(notice)}</p>
       {data && !data[0].length && <p>{tr("Keine Trainings gefunden.")}</p>}
@@ -399,6 +420,20 @@ export function History({ catalog }: { catalog: Exercise[] }) {
             {tr("Weiter")}
           </button>
         </div>
+      )}
+      <button
+        type="button"
+        className="secondary"
+        onClick={onExport}
+        disabled={exporting}
+      >
+        {exporting ? tr("Export läuft …") : tr("CSV exportieren")}
+      </button>
+      {exportError && (
+        <ErrorBanner
+          message={tr(exportError)}
+          onDismiss={() => setError(null)}
+        />
       )}
     </section>
   );
