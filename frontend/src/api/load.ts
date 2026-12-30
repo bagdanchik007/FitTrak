@@ -1,4 +1,3 @@
-import type { Exercise } from "./exercises";
 export type Targets = {
   primary: string[];
   secondary: string[];
@@ -58,14 +57,16 @@ export const bands = [
 ];
 export const band = (score: number) =>
   bands[Math.min(3, Math.floor(score / 25))];
-export function recommend(
-  all: Exercise[],
-  load: Load,
-  favorites: Set<string>,
-  equipment: string,
-) {
+export function recommend<
+  E extends {
+    id: string;
+    name: string;
+    muscles?: Targets;
+    equipment?: string | null;
+  },
+>(all: E[], load: Load, favorites: Set<string>, equipment: string) {
   const past = new Map(load.exercises.map((r) => [r.id, r]));
-  const rating = (x: Exercise) => {
+  const rating = (x: E) => {
     const log = past.get(x.id);
     return (
       (x.muscles?.primary.includes(load.group) ? 100 : 0) +

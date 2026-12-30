@@ -54,7 +54,12 @@ test("Anatomical model is the attributed release and animations are distinct", (
   const clips = json(readFileSync("public/movements.glb")).animations;
   assert.deepEqual(
     clips.map((c) => c.name),
-    ["Squat", "CalfRaise"],
+    Object.values(JSON.parse(readFileSync("src/api/motions.json", "utf8"))),
   );
-  assert.ok(clips.every((c) => c.channels.length > 3));
+  assert.equal(new Set(clips.map((c) => c.name)).size, 56);
+  for (const c of clips) {
+    assert.ok(c.channels.length > 3);
+    assert.ok(c.extras.extent.every((v) => Number.isFinite(v) && v > 0));
+    assert.ok(c.channels.some((a) => a.target.node === 64));
+  }
 });

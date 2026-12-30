@@ -7,34 +7,13 @@ import { useLanguage } from "./Language";
 import { Feedback } from "./Feedback";
 import { Viewer } from "./MuscleLab";
 
-// Each clip must be self-contained, locally licensed and specific to the stable guide.
-const clips = new Map<
-  string,
-  { src: string; phases: number[]; credit: string }
->([
-  [
-    "Kniebeuge ohne Gewicht",
-    {
-      src: "/movements.glb#Squat",
-      phases: [0, 0.5, 0.999],
-      credit: "KinemIQ · CC0 · FitTrack",
-    },
-  ],
-  [
-    "Wadenheben",
-    {
-      src: "/movements.glb#CalfRaise",
-      phases: [0, 0.5, 0.999],
-      credit: "KinemIQ · CC0 · FitTrack",
-    },
-  ],
-]);
+import { getClip } from "../api/motions";
 function Demo({ x, children }: { x: Exercise; children: ReactNode }) {
   const { t } = useLanguage();
   const [speed, rate] = useState(1),
     [running, play] = useState(true),
     [seek, jump] = useState(0);
-  const clip = clips.get(x.muscles?.movement ?? "");
+  const clip = getClip(x.muscles?.movement ?? "");
   const [step, phase] = useState(0);
   if (!clip)
     return (

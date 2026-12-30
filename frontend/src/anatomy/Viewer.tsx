@@ -36,6 +36,7 @@ type Props = {
   onSelect: (key: string) => void;
   t: (key: string) => string;
   clip?: string;
+  asset?: ArrayBuffer;
   seek?: number;
   speed?: number;
   running?: boolean;
@@ -59,6 +60,7 @@ export default function Viewer({
   onSelect,
   t,
   clip,
+  asset,
   seek = 0,
   speed = 1,
   running = true,
@@ -183,9 +185,11 @@ export default function Viewer({
     resize();
     turn(1);
     set("loading");
-    new GLTFLoader()
-      .setMeshoptDecoder(MeshoptDecoder)
-      .loadAsync(clip?.split("#")[0] ?? "/muscular-2026.glb")
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    (asset
+      ? loader.parseAsync(asset, "")
+      : loader.loadAsync(clip?.split("#")[0] ?? "/muscular-2026.glb")
+    )
       .then((g) => {
         if (!alive) {
           dispose(g.scene);
@@ -206,6 +210,30 @@ export default function Viewer({
             (a) => a.name === clip.split("#")[1],
           );
           if (!motion) throw Error();
+          const framing = g.parser.json.animations.find(
+            (a: { name: string }) => a.name === motion.name,
+          ).extras;
+          if (framing) {
+            const [x, y, z] = framing.extent;
+            const side = z > 1.17;
+            const span = Math.max(
+              y + 0.32,
+              (Math.hypot(x, z) + 0.19) / camera.aspect,
+            );
+            const fit = 2 / Math.max(1.48, span);
+            container.scale.setScalar(fit);
+            container.position.fromArray(framing.center).multiplyScalar(-fit);
+            camera.position.set(
+              side ? 3.9 : 2.55,
+              side ? 1.14 : 0.64,
+              side ? 1.22 : 3.26,
+            );
+            controls.update();
+          }
+          model.traverse((o) => {
+            if (o instanceof T.SkinnedMesh) o.frustumCulled = false;
+          });
+
           length = motion.duration;
           mixer = new T.AnimationMixer(model);
           mixer.clipAction(motion).play();
@@ -257,7 +285,7 @@ export default function Viewer({
       renderer.dispose();
       canvas.remove();
     };
-  }, [clip]);
+  }, [clip, asset]);
   return (
     <div className="min-w-0">
       <div className="relative rounded-2xl overflow-hidden bg-gradient-to-b from-zinc-800 to-neutral-950">
@@ -266,7 +294,11 @@ export default function Viewer({
           role="img"
           aria-label={t("3D-Ansicht")}
           style={{
-            height: state === "error" ? 100 : "clamp(340px,55vh,620px)",
+            height: asset
+              ? "calc(100vh - 106px)"
+              : state === "error"
+                ? 100
+                : "clamp(340px,55vh,620px)",
           }}
         />
         {state !== "ready" && (
@@ -303,7 +335,7 @@ export default function Viewer({
           ))}
         </div>
       )}
-      {!clip && (
+      {!clip && !asset && (
         <a
           href="/anatomy-license.txt"
           target="_blank"
