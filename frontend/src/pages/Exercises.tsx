@@ -441,7 +441,30 @@ function Catalog() {
                       <strong>{tr("Korrektur")} · </strong>
                       {tr(x.guide.correction)}
                     </p>
+                    {x.guide.checks?.map((c) => (
+                      <details
+                        key={c.issue}
+                        className="rounded-xl border border-zinc-500/40 p-3"
+                      >
+                        <summary className="cursor-pointer font-semibold">
+                          {tr(c.issue)}
+                        </summary>
+                        <p className="mt-2">{tr(c.correction)}</p>
+                      </details>
+                    ))}
                     <small>{tr(x.guide.safety)}</small>
+                    {x.guide.reference && (
+                      <p>
+                        <a
+                          className="underline"
+                          target="_blank"
+                          rel="noreferrer"
+                          href={x.guide.reference}
+                        >
+                          StrengthLog · {tr(de(x.name))}
+                        </a>
+                      </p>
+                    )}
                   </section>
                 )}
                 <Link

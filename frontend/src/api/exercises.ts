@@ -3,10 +3,12 @@ import { apiFetch } from "./client";
 
 export type Exercise = {
   muscles?: Targets;
-  target_map?: Targets|null;
+  target_map?: Targets | null;
   created_by: string | null;
   description: string | null;
   guide?: {
+    checks?: { issue: string; correction: string }[];
+    reference?: string | null;
     steps?: string[];
     mistake: string;
     correction: string;

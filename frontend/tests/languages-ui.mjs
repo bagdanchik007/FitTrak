@@ -97,6 +97,13 @@ try {
         "Füße stabil aufstellen und Schulterblätter auf der Bank ablegen.",
       ],
       level: "Fortgeschritten",
+      checks: [
+        {
+          issue: "Stange schwankt",
+          correction:
+            "Ein wechselnder Kontaktpunkt erschwert die Kontrolle. Nutze eine leichtere Last und einen reproduzierbaren Weg.",
+        },
+      ],
     },
   };
   await page.route("**/api/v1/exercises**", (route) =>
@@ -115,6 +122,12 @@ try {
     await page.getByText(t("Bankdrücken"), { exact: true }).first().click();
     await page.getByText(t(exercise.description)).waitFor();
     await page.getByText(t(exercise.guide.steps[0])).waitFor();
+    await page
+      .getByText(t(exercise.guide.checks[0].issue), { exact: true })
+      .click();
+    await page
+      .getByText(t(exercise.guide.checks[0].correction), { exact: true })
+      .waitFor();
     await fits("exercise " + c);
   }
   await page.goto(url + "/templates");

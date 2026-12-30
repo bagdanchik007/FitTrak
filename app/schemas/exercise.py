@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.exercise.academy import COACHING, LESSONS
 from app.domain.exercise.guides import GUIDES
 from app.domain.exercise.involvement import GROUPS, Involvement, involvement
 from app.domain.exercise.technique import TECHNIQUE
@@ -43,7 +44,14 @@ class ExerciseUpdate(BaseModel):
     equipment: str | None = Field(None, max_length=80)
 
 
+class TechniqueCheck(BaseModel):
+    issue: str
+    correction: str
+
+
 class ExerciseGuide(BaseModel):
+    checks: list[TechniqueCheck] = Field(default_factory=list)
+    reference: str | None = None
     steps: list[str]
     mistake: str
     correction: str
@@ -77,6 +85,11 @@ class ExerciseRead(ExerciseBase):
         )
         info = GUIDES.get(self.guide_key)
         if info:
-            self.guide = ExerciseGuide(**info, **TECHNIQUE[self.guide_key])
+            extras = COACHING.get(self.guide_key, {})
+            if self.guide_key in LESSONS:
+                extras = {
+                    "reference": f"https://www.strengthlog.com/{LESSONS[self.guide_key].source}/"
+                }
+            self.guide = ExerciseGuide(**info, **TECHNIQUE[self.guide_key], **extras)
             self.description = self.description or info["description"]
         return self

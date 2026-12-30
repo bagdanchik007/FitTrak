@@ -24,6 +24,8 @@ async def test_muscle_load(client):
     catalog = (await client.post("/api/v1/exercises/seed-defaults", headers=a)).json()
     bench = next(x for x in catalog if x["name"] == "Bench Press")
     assert bench["muscles"]["secondary"] == ["triceps", "anterior"]
+    assert len(bench["guide"]["checks"]) == 5
+    assert bench["guide"]["reference"].endswith("/bench-press/")
     key = bench["id"]
     w = (
         await client.post(
