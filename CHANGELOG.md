@@ -1,5 +1,11 @@
 ## Unveröffentlicht
 
+## [4.0.0-rc.2] – Muskelanalyse und Android
+
+- Interaktive 3D-Muskelanalyse mit Gewicht, Wiederholungen und Trainingshäufigkeit für vier Zeiträume.
+- 56 animierte Standardübungen mit lokaler Anatomieansicht und passenden Übungsvorschlägen.
+- Release-APK mit integrierter App und lokaler Signierung. Backend benötigt Alembic 016.
+
 - Mahlzeitenvorlagen mit Suche, Favoriten und Übernahme ganzer Portionen ins Tagebuch auf Web und Android. Migration 015 erforderlich.
 - Aktivität, Kennzahlen, Schnellaktionen und Wasser lassen sich pro Gerät und Konto umsortieren und zurücksetzen.
 

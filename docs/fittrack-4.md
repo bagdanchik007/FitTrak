@@ -1,4 +1,4 @@
-# FitTrack 4.0.0-rc.1
+# FitTrack 4.0.0-rc.2
 
 Entwicklungskandidat für Web und Android mit Migration 015. Die bisherige Entwicklungshistorie ist in main enthalten. Die vorhandenen 48 Katalogeinträge, Ernährungsberichte und Serverzugänge werden weiterverwendet.
 
@@ -21,7 +21,7 @@ Die bestehenden Detailansichten zeigen Start, Bewegung, Abschluss, Schwierigkeit
 ## Freigabeplan
 
 1. Lokal pytest nur mit isolierter fittrack_test ausführen. Ruff, npm test in beiden Clients, Web-Build, mobile TypeScript- und Lint-Prüfung sowie Expo-Export für Android durchführen. frontend/tests/photo.cjs und coach.cjs mit Node und Edge gegen den gebauten Client testen. Für mobile/tests/navigation.cjs siehe [Android](mobile-app.md). FT_TEST_CATALOG=1 prüft zusätzlich die Detailansicht im vorbefüllten Testkonto.
-2. [Android-Profile](mobile-app.md) und [Betrieb](operations.md) prüfen. EXPO_PUBLIC_API_URL auf die eigene HTTPS-Adresse mit /api/v1 setzen. Für Preview und Production die EAS-Umgebung separat konfigurieren. Vor Google Play die Versionsnummer 40000 mit dem letzten hochgeladenen versionCode abgleichen. Signierung, Firebase, Datenschutzformular und Health-Connect-Berechtigungen prüfen.
+2. [Android-Profile](mobile-app.md) und [Betrieb](operations.md) prüfen. EXPO_PUBLIC_API_URL auf die eigene HTTPS-Adresse mit /api/v1 setzen. Für Preview und Production die EAS-Umgebung separat konfigurieren. Vor Google Play die Versionsnummer 40001 mit dem letzten hochgeladenen versionCode abgleichen. Signierung, Firebase, Datenschutzformular und Health-Connect-Berechtigungen prüfen.
 3. Auf echten kleinen und großen Android-Geräten Kamera, Galerie, Abbruch, Berechtigungsentzug, App-Neustart, Tokenablauf, Flugmodus, Tageswechsel, Hintergrundjobs und gleichzeitige Schritte von Uhr und Telefon prüfen. Expo-Webtests decken die nativen Dialoge nicht ab. Push-Empfang im Vorder- und Hintergrund samt Zustellbelegen testen.
 4. Vor einer stabilen Veröffentlichung Bildvarianten und Übungen fachlich abnehmen, echte Anbietertests freigeben, APK und AAB signieren und auf Geräten validieren. Keine automatische Veröffentlichung oder Zusammenführung.
 
