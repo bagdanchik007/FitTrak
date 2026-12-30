@@ -1,7 +1,7 @@
 {
   "name": "fittrack-frontend",
   "private": true,
-  "version": "4.0.0-rc.2",
+  "version": "4.0.0-rc.3",
   "type": "module",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.mjs",

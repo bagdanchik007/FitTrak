@@ -39,7 +39,7 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
-      versionCode: 40001,
+      versionCode: 40002,
       package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
       allowBackup: false,
       blockedPermissions:

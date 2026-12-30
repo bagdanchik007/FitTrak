@@ -1,4 +1,6 @@
-## Unveröffentlicht
+## [4.0.0-rc.3] – Fotoanalyse und Training
+
+- Die Fotoanalyse unterstützt Cloudflare Workers AI. Web und Android berechnen Kalorien und Schätzspannen nach Portionskorrekturen neu.
 
 - Training bündelt Übungsvorschau, Live-Training, Pläne, Verlauf und die 3D-Ansicht für Belastung und Erholung. Die 2D-Muskelkarten entfallen auf Web und Android.
 - Die Web-Navigation bietet direkte Bereichslinks und eine Suche. Auf Android stehen die wichtigsten Bereiche oben in der Übersicht.
