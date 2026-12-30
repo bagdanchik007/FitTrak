@@ -1,3 +1,4 @@
+import { LoadLab } from "./LoadLab";
 import { useLanguage } from "./Language";
 import type { MuscleReport } from "../../frontend/src/api/muscles";
 import { MuscleOverview } from "./MuscleOverview";
@@ -309,6 +310,7 @@ export function Progress() {
       />
       {d && (
         <>
+          <LoadLab />
           <MuscleOverview days={parseInt(period, 10)} report={d} />
           <Card title={tr("Trainingsvolumen")}>
             {top > 0 ? (

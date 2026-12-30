@@ -27,13 +27,18 @@ import {
 import { useNav, type Routes } from "./routes";
 import { pictures } from "./pictures";
 
+import { ExercisePreview } from "./Academy";
+import type { Targets } from "../../frontend/src/api/load";
 type Exercise = {
+  muscles?: Targets;
+  created_by: string | null;
   id: string;
   name: string;
   equipment: string;
   muscle_group: string;
   description: string;
   guide?: {
+    checks?: { issue: string; correction: string }[];
     steps?: string[];
     mistake: string;
     correction: string;
@@ -96,7 +101,7 @@ const names: Record<string, string> = {
   "Tricep Pushdown": "Trizepsdrücken",
 };
 export const de = (n?: string) => (n ? (names[n] ?? n) : "Ohne Angabe");
-async function catalog(c: Client) {
+export async function catalog(c: Client) {
   const list: Exercise[] = [];
   for (;;) {
     const page = await c.api<{ items: Exercise[]; total: number }>(
@@ -115,7 +120,9 @@ export function Exercises() {
   const [q, type] = useState(""),
     [muscle, filter] = useState("Alle"),
     [gear, choose] = useState("Alle"),
-    [id, open] = useState("");
+    [id, open] = useState(
+      useRoute<RouteProp<Routes, "Übungen">>().params?.id ?? "",
+    );
   const all = s.data ?? [],
     x = all.find((i) => i.id === id);
   const shown = all.filter(
@@ -149,6 +156,7 @@ export function Exercises() {
         (x ? (
           <Card title={tr(title(x))}>
             <Button label={tr("Zur Liste")} press={() => open("")} />
+            {x.muscles && <ExercisePreview targets={x.muscles} key={x.id} />}
             {x.guide?.image && pictures[x.guide.image] && (
               <>
                 <Image
@@ -203,6 +211,11 @@ export function Exercises() {
                 <T>
                   {tr(x.guide.mistake)}? {tr(x.guide.correction)}
                 </T>
+                {x.guide.checks?.map((c) => (
+                  <T key={c.issue}>
+                    {tr(c.issue)} → {tr(c.correction)}
+                  </T>
+                ))}
                 <Hint>{tr(x.guide.safety)}</Hint>
               </Card>
             )}

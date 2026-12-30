@@ -1,3 +1,4 @@
+import { LoadLab } from "./src/LoadLab";
 import { DashboardOrder } from "./src/DashboardOrder";
 import { WaterCard } from "./src/WaterCard";
 import { ActivityRing } from "./src/ActivityRing";
@@ -282,6 +283,7 @@ function Home() {
               />
             ))}
           </Row>
+          <LoadLab />
           {!compact && (
             <Card title={tr("Wochenbericht")}>
               <Hint>

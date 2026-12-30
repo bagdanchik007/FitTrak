@@ -12,7 +12,7 @@ export type Routes = {
   Schritte: undefined;
   Ernährung: undefined;
   Training: undefined;
-  Übungen: undefined;
+  Übungen: { id: string } | undefined;
   Pläne: undefined;
   Live: undefined;
   Protokoll:
