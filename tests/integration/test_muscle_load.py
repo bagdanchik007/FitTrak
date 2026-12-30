@@ -40,12 +40,17 @@ async def test_muscle_load(client):
         assert (await client.post(url, headers=b, json=body)).status_code == 404
         assert (await client.post(url, headers=a, json=body)).status_code == 204
         assert (await client.post(url, headers=a, json=body)).status_code == 409
-    for period in ("7", "30", "90", "all"):
+    for period in ("7", "30", "90", "365", "all"):
         data = (await client.get(path + "?days=" + period, headers=a)).json()["muscles"]
         assert sum(m["volume"] or 0 for m in data) == 700
         chest = next(m for m in data if m["group"] == "chest")
         assert chest["volume"] == 525 and chest["sets"] == 3 and chest["reps"] == 23
         assert chest["sessions"] == 1 and chest["unweighted_sets"] == 1
+        assert chest["days"] == 1
+        assert chest["span_days"] == (1 if period == "all" else int(period))
+        for group in ("chest", "triceps", "anterior"):
+            muscle = next(m for m in data if m["group"] == group)
+            assert muscle["recent_sets"] == [0] * 6 + [3]
         assert 0 < chest["score"] <= 100
     assert not any(m["sets"] for m in (await client.get(path, headers=b)).json()["muscles"])
     p = (await client.post("/api/v1/templates", headers=a, json={"name": "Test"})).json()

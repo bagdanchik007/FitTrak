@@ -1,7 +1,7 @@
 """Exercise-relative workload, not a medical assessment of recovery."""
 
-from collections import defaultdict
-from datetime import date
+from collections import Counter, defaultdict
+from datetime import date, timedelta
 from math import exp
 from uuid import UUID
 
@@ -27,6 +27,8 @@ class MuscleLoad(BaseModel):
     reps: int
     sessions: int
     days: int
+    span_days: int
+    recent_sets: list[int]
     last: date | None
     relative_intensity: float | None
     unweighted_sets: int
@@ -80,8 +82,9 @@ def calculate(rows, today, period):
     result = []
     for group in GROUPS:
         items = by_group[group]
-        days = {s.performed_at for s, _ in items}
-        weeks = max(1, (period or ((today - min(days)).days + 1 if days else 1)) / 7)
+        days = Counter(s.performed_at for s, _ in items)
+        span = period or ((today - min(days)).days + 1 if days else 0)
+        weeks = max(1, span / 7)
         work = volume = relative = denom = 0.0
         unknown = 0
         for s, share in items:
@@ -111,6 +114,8 @@ def calculate(rows, today, period):
                 reps=sum(s.reps for s, _ in items),
                 sessions=len({s.workout_id for s, _ in items}),
                 days=len(days),
+                span_days=span,
+                recent_sets=[days[today - timedelta(days=i)] for i in range(6, -1, -1)],
                 last=max(days, default=None),
                 relative_intensity=round(relative / denom * 100, 1) if denom else None,
                 unweighted_sets=unknown,

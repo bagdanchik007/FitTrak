@@ -90,7 +90,7 @@ async def analysis(
 
 @router.get("/muscle-load")
 async def muscle_load(
-    user_id: CurrentUserId, db: DbSession, days: Literal["7", "30", "90", "all"] = "30"
+    user_id: CurrentUserId, db: DbSession, days: Literal["7", "30", "90", "365", "all"] = "30"
 ) -> LoadReport:
     today = date.today()
     period = 0 if days == "all" else int(days)
