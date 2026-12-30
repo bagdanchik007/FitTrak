@@ -57,6 +57,7 @@ module.exports = ({ config }) => {
       "expo-background-task",
       "react-native-health-connect",
       "./withHealth",
+      "./withWindowsCmake",
       "./withAcademy",
       ...(usb ? ["./withUsb"] : []),
       ["expo-image-picker", { microphonePermission: false }],
