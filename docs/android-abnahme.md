@@ -4,7 +4,10 @@ Für die Abnahme APK-Version, Android-Version, Gerätemodell und Ergebnis pro Pu
 
 ## Starttest am 31.12.2026
 
-Auf dem Galaxy A13 SM-A135F unter Android 14 (armeabi-v7a) startete der lokale Kandidat rc.5 mit Versionscode 40004 nach einem Update über rc.4. Die Oberfläche zeigte Anmelden und Konto erstellen. Die frühere NoSuchMethodException bei der WorkManager-Initialisierung trat beim geprüften Start nicht mehr auf. Diese Prüfung umfasst keine Kontoanmeldung, Dateneingabe oder Hintergrundsynchronisierung.
+Auf dem Galaxy A13 SM-A135F unter Android 14 (armeabi-v7a) startete der lokale Kandidat rc.5 mit Versionscode 40004 nach einem Update über rc.4. Die Oberfläche zeigte Anmelden und Konto erstellen. Die frühere NoSuchMethodException bei der WorkManager-Initialisierung trat beim geprüften Start nicht mehr auf. Die anschließende Prüfung der veröffentlichten rc.5 erfolgte in einer vom Nutzer angemeldeten Sitzung.
+
+- Am Gerät geprüft wurden die Übersicht, das Trainingsformular, der Plangenerator, die Live-Verbindung, der Brustfilter, die Liegestütz-Vorschau mit Pause und Phasenwahl, die Muskelwahl und die 90-Tage-Rückansicht. Die Bereiche Schritte, Fortschritt, Ernährung und der Barcode-Scanner ließen sich öffnen. Der Coach beantwortete eine freigegebene neutrale Testfrage ohne Freigabe der Tagesdaten. Das Absturzprotokoll des geprüften Prozesses war anschließend leer.
+- Der Nutzer meldete nach eigenem Test, dass alles funktioniert. Eine unabhängige Einzelprüfung von Speicherung, Kameraaufnahme, Barcode-Ergebnis, Offline-Synchronisierung, Health Connect und Push-Zustellung ist damit nicht belegt.
 
 Für die Release-Prüfung benötigt scripts/check_android_release.py den APK Analyzer der Android SDK Command-line Tools unter ANDROID_HOME/cmdline-tools/latest/bin oder im Suchpfad, wenn kein SDK-Pfad gesetzt ist.
 
