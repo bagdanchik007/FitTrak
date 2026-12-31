@@ -26,13 +26,28 @@ def backup(destination: Path):
         PGDATABASE=url.database or "",
         PGPASSWORD=url.password or "",
     )
-    with target.open("xb") as stream:
-        if os.name != "nt":
-            os.fchmod(stream.fileno(), 0o600)
+    for key, value in {
+        "PGSSLMODE": url.query.get("sslmode") or url.query.get("ssl"),
+        "PGSSLROOTCERT": url.query.get("sslrootcert"),
+        "PGCHANNELBINDING": url.query.get("channel_binding"),
+    }.items():
+        if isinstance(value, str):
+            env[key] = value
+    partial = target.with_suffix(".partial")
+    stream = partial.open("xb")
+    try:
+        with stream:
+            if os.name != "nt":
+                os.fchmod(stream.fileno(), 0o600)
+            subprocess.run(
+                ["pg_dump", "-Fc", "--no-owner", "--no-acl"], env=env, stdout=stream, check=True
+            )
         subprocess.run(
-            ["pg_dump", "-Fc", "--no-owner", "--no-acl"], env=env, stdout=stream, check=True
+            ["pg_restore", "--list", str(partial)], stdout=subprocess.DEVNULL, check=True
         )
-    subprocess.run(["pg_restore", "--list", str(target)], stdout=subprocess.DEVNULL, check=True)
+        partial.rename(target)
+    finally:
+        partial.unlink(missing_ok=True)
     print(target)
 
 
