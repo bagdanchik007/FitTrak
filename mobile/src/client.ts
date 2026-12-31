@@ -44,6 +44,7 @@ const messages: Record<number, string> = {
   503: "Dienst derzeit nicht erreichbar.",
 };
 export class Client {
+  private lastResponse = 0;
   private streamFetch: typeof fetch;
   private pair?: Tokens;
   private refreshing?: Promise<void>;
@@ -92,11 +93,17 @@ export class Client {
     const controller = new AbortController();
     const timer = setTimeout(
       () => controller.abort(),
-      path.startsWith("/ai/") ? 50000 : 15000,
+      // The free backend can sleep between visits. Wait for one cold start
+      // without replaying requests (in particular, diary writes).
+      !this.lastResponse || Date.now() - this.lastResponse >= 15 * 60_000
+        ? 75_000
+        : path.startsWith("/ai/")
+          ? 50_000
+          : 15_000,
     );
     try {
       const send = path === "/ai/coach" ? this.streamFetch : fetch;
-      return await send(this.base + path, {
+      const response = await send(this.base + path, {
         method,
         signal: controller.signal,
         headers: {
@@ -111,6 +118,8 @@ export class Client {
         },
         body: form ? body : JSON.stringify(body),
       });
+      if (response.status < 500) this.lastResponse = Date.now();
+      return response;
     } catch {
       throw new Offline();
     } finally {

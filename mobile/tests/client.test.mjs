@@ -157,3 +157,31 @@ test("USB build is isolated from cloud and cannot be redirected", async () => {
       else process.env[k] = env[k];
   }
 });
+
+test("wait for a cold API without automatically replaying writes", async (t) => {
+  const { client } = setup(t);
+  const timers = [];
+  const timeout = global.setTimeout;
+  const now = Date.now;
+  let clock = 1_000_000;
+  t.after(() => {
+    global.setTimeout = timeout;
+    Date.now = now;
+  });
+  Date.now = () => clock;
+  global.setTimeout = (fn, ms, ...args) => {
+    timers.push(ms);
+    return timeout(fn, ms, ...args);
+  };
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    return Response.json(pair);
+  };
+  await client.login("test@example.com", "test");
+  await client.api("/users/me");
+  clock += 16 * 60_000;
+  await client.api("/daily/example/meals", "POST", {});
+  assert.equal(calls, 3);
+  assert.deepEqual(timers, [75000, 15000, 75000]);
+});
