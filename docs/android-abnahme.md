@@ -1,6 +1,6 @@
 # FitTrack 4.0 – Android-Abnahme
 
-Für die Abnahme APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Die veröffentlichte rc.3 trägt den Versionscode 40002. Die nachfolgenden Änderungen an Kamera und Trennen der Datenquelle benötigen den Android-Kandidaten rc.4 mit Code 40003. Die AAB ist kein direkt installierbares Paket.
+APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Ausgangspunkt für den nächsten Update-Test ist die veröffentlichte rc.5 (40004). Das AAB ist kein direkt installierbares Paket.
 
 ## Starttest am 31.12.2026
 
@@ -13,7 +13,7 @@ Für die Release-Prüfung benötigt scripts/check_android_release.py den APK Ana
 
 ## Kurztest ohne neue Tagebucheinträge
 
-1. **Update** – ARM-Gerät mit Android ab 8 verwenden. Die APK rc.4 enthält armeabi-v7a und arm64-v8a. Die APK rc.3 unterstützt nur arm64-v8a. Offene Eingaben vorher sichern. APK über die bisherige Release-Version installieren, ohne diese zu deinstallieren. Bei einer Signaturwarnung abbrechen. Die App muss ohne Expo-Server starten. Nach der Anmeldung müssen frühere Einträge weiterhin sichtbar sein.
+1. **Update** – ARM-Gerät mit Android ab 8 verwenden. Die APK rc.5 enthält armeabi-v7a und arm64-v8a. Die APK rc.3 unterstützt nur arm64-v8a. Offene Eingaben vorher sichern. APK über die bisherige Release-Version installieren, ohne diese zu deinstallieren. Bei einer Signaturwarnung abbrechen. Die App muss ohne Expo-Server starten. Nach der Anmeldung müssen frühere Einträge weiterhin sichtbar sein.
 2. **Navigation** – Training, Übungsvorschau, Live-Training, Pläne, Ernährung, Profil und Coach öffnen. Systemschrift vergrößern, Bildschirm drehen, Tastatur öffnen und Android-Zurück testen. Keine verdeckten Aktionen. Sprache wechseln und App neu starten. Die Auswahl muss erhalten bleiben.
 3. **Foto** – Kamera zunächst verweigern, dann in Android erlauben. Aufnahme abbrechen und ein großes Hochformatfoto aus der Galerie testen. Für die externe Analyse nur ein neutrales Foto ohne Personen oder private Informationen verwenden. Vorschau, Zuschnitt und Orientierung prüfen. Bei 100 g und anschließend 200 g derselben Zutat muss sich der ungerundete Kalorienwert verdoppeln. Die alte Portionsspanne muss nach Korrektur verschwinden. Verwerfen und prüfen, dass das Original in der Galerie bleibt und keine neue Mahlzeit erscheint.
 4. **Barcode** – Ein verpacktes Produkt scannen. EAN und Angaben pro 100 g oder 100 ml mit der Verpackung vergleichen. Abbrechen und erneut öffnen. Die Kamera darf nicht blockiert bleiben.

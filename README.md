@@ -5,7 +5,7 @@
 Der Web-Chat nutzt Cloudflare Workers AI. [Serverkonfiguration und Speicherfristen](docs/free-hosting.md) · [Weitere KI-Anbieter](docs/ai-coach.md)
 
 
-**Web und API 4.0.0-rc.3 · Android 4.0.0-rc.4** · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
+**Web und API 4.0.0-rc.3 · Android 4.0.0-rc.5** · [Freigabeplan 4.0.0](docs/freigabe-4.md) · [Fotoanalyse und Projektplan](docs/fittrack-4.md) · [Betrieb](docs/operations.md)
 
 ## Android
 

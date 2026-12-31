@@ -1,4 +1,12 @@
-## [4.0.0-rc.5] – Android-Startkorrektur (lokal)
+## Unveröffentlicht
+
+- Web-Sitzungen gegen verspätete Token-Antworten nach Abmeldung oder Kontowechsel abgesichert.
+- Android wartet nach längerer Pause beim ersten API-Aufruf länger. Mobile Abhängigkeiten aktualisiert.
+- Push-Konfiguration sichtbar gemacht und verspätete Expo-Fehler im Worker berücksichtigt.
+- PostgreSQL-Sicherungen übernehmen TLS-Parameter und werden vor dem Umbenennen geprüft.
+- [Prüfstand und Freigabeschritte](docs/freigabe-4.md)
+
+## [4.0.0-rc.5] – Android-Startkorrektur
 
 - Die Release-Optimierung erhält den von Room aufgerufenen Konstruktor von WorkDatabase_Impl. Ohne diesen Konstruktor konnte WorkManager in rc.4 vor dem Laden der Oberfläche abstürzen.
 - Die Paketprüfung nutzt den Android SDK APK Analyzer, um den öffentlichen parameterlosen Konstruktor direkt im DEX-Code zu prüfen.
