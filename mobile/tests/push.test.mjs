@@ -43,3 +43,25 @@ test("Android creates channel before consent and never obtains tokens without pe
     assert.deepEqual(events, expected);
   }
 });
+
+test("release advertises push only with Firebase and an EAS project", async (t) => {
+  const { default: configure } = await import("../app.config.js");
+  const env = process.env;
+  t.after(() => {
+    process.env = env;
+  });
+  process.env = {
+    EAS_BUILD_PROFILE: "production",
+    EXPO_PUBLIC_API_URL: "https://fit.example/api/v1",
+  };
+  const make = () => configure({ config: { extra: { retained: true } } });
+  assert.equal(make().extra.pushConfigured, false);
+  process.env.EXPO_PUBLIC_EAS_PROJECT_ID = "test-project";
+  assert.equal(make().extra.pushConfigured, false);
+  process.env.GOOGLE_SERVICES_JSON = "private-file.json";
+  assert.equal(make().extra.pushConfigured, true);
+  assert.equal(make().extra.retained, true);
+  assert.equal(make().android.googleServicesFile, "private-file.json");
+  delete process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
+  assert.throws(make, /EAS-Projekt-ID/);
+});

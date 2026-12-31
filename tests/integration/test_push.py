@@ -62,3 +62,79 @@ async def test_push_scheduler_recovers_and_cancels(monkeypatch):
         await push.push_loop()
     assert send.await_count == 2
     pause.assert_awaited_with(600)
+
+
+@pytest.mark.asyncio
+async def test_receipt_lifecycle_and_account_change(client, db_session):
+    from datetime import timedelta
+
+    a, b = await login(client, "owner"), await login(client, "next")
+    payload = {
+        "categories": ["week"],
+        "hour": 18,
+        "quiet_from": 22,
+        "quiet_to": 8,
+        "zone": "Europe/Berlin",
+        "token": "ExpoPushToken[example_test_token]",
+    }
+    path = "/api/v1/notifications/device"
+    assert (await client.put(path, headers=a, json=payload)).status_code == 200
+    device = await db_session.scalar(select(PushDevice))
+    now = datetime(2026, 1, 4, 17, tzinfo=UTC)
+    calls = []
+
+    def handler(req):
+        calls.append(req.url.path)
+        if req.url.path.endswith("/send"):
+            return httpx.Response(200, json={"data": [{"status": "ok", "id": "ticket"}]})
+        assert req.url.path.endswith("/getReceipts")
+        assert req.content == b'{"ids":["ticket"]}'
+        if len(calls) == 2:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"data": {"ticket": {"status": "ok"}}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as transport:
+        await deliver(db_session, transport, device, now)
+        await deliver(db_session, transport, device, now + timedelta(minutes=14))
+        assert len(calls) == 1
+        await deliver(db_session, transport, device, now + timedelta(minutes=15))
+        assert device.sent["_receipts"] == {"ticket": int(now.timestamp())}
+        await deliver(db_session, transport, device, now + timedelta(minutes=25))
+        assert device.sent == {"week": "2026-01-04"}
+        assert len(calls) == 3
+    await db_session.commit()
+    assert (await client.put(path, headers=a, json=payload)).status_code == 200
+    await db_session.refresh(device)
+    assert device.sent == {"week": "2026-01-04"}
+    assert (await client.put(path, headers=b, json=payload)).status_code == 200
+    await db_session.refresh(device)
+    assert device.sent == {}
+
+
+@pytest.mark.asyncio
+async def test_expired_receipts_and_unregistered_device():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from app.application.services.push import check_receipts
+
+    now = datetime(2026, 1, 4, 17, tzinfo=UTC)
+    stamp = int(now.timestamp())
+    device = SimpleNamespace(sent={"_receipts": {"expired": stamp - 86400, "live": stamp - 900}})
+    db = AsyncMock()
+
+    def handler(req):
+        assert req.content == b'{"ids":["live"]}'
+        return httpx.Response(
+            200,
+            json={
+                "data": {"live": {"status": "error", "details": {"error": "DeviceNotRegistered"}}}
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as transport:
+        assert not await check_receipts(db, transport, device, now)
+        db.delete.assert_awaited_once_with(device)
+        device.sent = {"_receipts": {"expired": stamp - 86400}}
+        assert await check_receipts(db, transport, device, now)
+        assert device.sent == {}

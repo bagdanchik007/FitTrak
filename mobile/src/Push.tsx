@@ -35,25 +35,29 @@ export function Push() {
     [hour, h] = useState<string>(),
     [from, f] = useState<string>(),
     [to, t] = useState<string>();
+  const projectId =
+    Constants.easConfig?.projectId ??
+    Constants.expoConfig?.extra?.eas?.projectId;
+  const available =
+    Platform.OS === "android" &&
+    Device.isDevice &&
+    projectId &&
+    Constants.expoConfig?.extra?.pushConfigured === true;
   const cats = selected ?? s.data?.categories ?? [];
   const values = [
     hour ?? String(s.data?.hour ?? 18),
     from ?? String(s.data?.quiet_from ?? 22),
     to ?? String(s.data?.quiet_to ?? 8),
   ];
+  async function disable() {
+    if (s.data) await s.api.api("/notifications/device/" + s.data.id, "DELETE");
+    await Secure.deleteItemAsync(key);
+  }
   async function save() {
-    if (!cats.length) {
-      if (s.data)
-        await s.api.api("/notifications/device/" + s.data.id, "DELETE");
-      await Secure.deleteItemAsync(key);
-      return;
-    }
+    if (!cats.length) return disable();
     const times = values.map((v) => number(v, 0, 23));
     if (times.some((v) => !Number.isInteger(v)))
       throw Error("Bitte volle Stunden wählen.");
-    const projectId =
-      Constants.easConfig?.projectId ??
-      Constants.expoConfig?.extra?.eas?.projectId;
     const token = await pushToken(
       projectId,
       Device.isDevice,
@@ -77,6 +81,25 @@ export function Push() {
     await Secure.setItemAsync(
       key,
       JSON.stringify({ ...settings, id: result.id }),
+    );
+  }
+  if (!available) {
+    return (
+      <Card title={tr("Push-Mitteilungen")}>
+        <Hint>
+          {tr(
+            "Push ist in dieser App-Version auf diesem Gerät nicht verfügbar.",
+          )}
+        </Hint>
+        {s.data && (
+          <Button
+            label={tr("Push deaktivieren")}
+            disabled={s.busy || s.loading}
+            press={() => s.save(disable)}
+          />
+        )}
+        <Hint>{tr(s.error || s.notice)}</Hint>
+      </Card>
     );
   }
   return (

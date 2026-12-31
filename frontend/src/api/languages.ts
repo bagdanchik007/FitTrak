@@ -19,6 +19,14 @@ export const translations: Record<
   [string, string, string, string, string, string]
 > = {
   ...catalog,
+  "Push ist in dieser App-Version auf diesem Gerät nicht verfügbar.": [
+    "Push notifications are unavailable on this device with this app version.",
+    "В этой версии приложения на данном устройстве пуш-уведомления недоступны.",
+    "Le notifiche push non sono disponibili su questo dispositivo con questa versione dell’app.",
+    "Les notifications push sont indisponibles sur cet appareil avec cette version de l’application.",
+    "Las notificaciones push no están disponibles en este dispositivo con esta versión de la aplicación.",
+    "As notificações push não estão disponíveis neste dispositivo com esta versão da aplicação.",
+  ],
   "Bereich suchen": [
     "Find a section",
     "Найти раздел",

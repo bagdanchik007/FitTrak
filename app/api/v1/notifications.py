@@ -4,7 +4,7 @@ import hashlib
 from datetime import date
 
 from fastapi import APIRouter
-from sqlalchemy import delete, func, select
+from sqlalchemy import case, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.application.services.push import cipher
@@ -27,6 +27,11 @@ async def register(body: Subscription, user_id: CurrentUserId, db: DbSession):
         "encrypted": cipher().encrypt(body.token.encode()).decode(),
     }
     stmt = insert(PushDevice).values(fingerprint=fingerprint, **values)
+    # A phone can change accounts. Never carry the previous owner's tickets
+    # or daily reminder state over to a different account.
+    values["sent"] = case(
+        (PushDevice.user_id == user_id, PushDevice.sent), else_=stmt.excluded.sent
+    )
     await db.execute(stmt.on_conflict_do_update(index_elements=["fingerprint"], set_=values))
     return {"id": fingerprint}
 

@@ -90,17 +90,66 @@ async def applicable(db, uid, day, kind):
     )
 
 
+def expo_headers():
+    auth = get_settings().expo_access_token
+    return {"Authorization": "Bearer " + auth} if auth else {}
+
+
+async def check_receipts(db, client, device, now):
+    """Keep only short-lived Expo ticket IDs and timestamps, never message bodies."""
+    tickets = device.sent.get("_receipts", {})
+    if not tickets:
+        return True
+    stamp = int(now.timestamp())
+    pending = {key: ts for key, ts in tickets.items() if stamp - ts < 86400}
+    due = [key for key, ts in pending.items() if stamp - ts >= 900]
+    if due:
+        try:
+            response = await client.post(
+                "https://exp.host/--/api/v2/push/getReceipts",
+                json={"ids": due},
+                headers=expo_headers(),
+            )
+            response.raise_for_status()
+            results = response.json()["data"]
+            if not isinstance(results, dict):
+                raise ValueError
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            logging.getLogger(__name__).warning("Expo receipts unavailable")
+            results = {}
+        for key in due:
+            receipt = results.get(key)
+            if not isinstance(receipt, dict) or receipt.get("status") not in ("ok", "error"):
+                continue
+            if receipt["status"] == "error":
+                details = receipt.get("details")
+                if isinstance(details, dict) and details.get("error") == "DeviceNotRegistered":
+                    await db.delete(device)
+                    return False
+                logging.getLogger(__name__).warning("Expo reported a notification failure")
+            del pending[key]
+    if pending != tickets:
+        sent = dict(device.sent)
+        if pending:
+            sent["_receipts"] = pending
+        else:
+            del sent["_receipts"]
+        device.sent = sent
+    return True
+
+
 async def deliver(db, client, device, now):
+    if not await check_receipts(db, client, device, now):
+        return
     settings = PushSettings(**device.settings)
     day = now.astimezone(ZoneInfo(settings.zone)).date()
     for kind in schedule(settings, device.sent, now):
         if not await applicable(db, device.user_id, day, kind):
             continue
         token = cipher().decrypt(device.encrypted.encode()).decode()
-        auth = get_settings().expo_access_token
         response = await client.post(
             "https://exp.host/--/api/v2/push/send",
-            headers={"Authorization": "Bearer " + auth} if auth else {},
+            headers=expo_headers(),
             json=[
                 {
                     "to": token,
@@ -119,7 +168,11 @@ async def deliver(db, client, device, now):
             return
         if result.get("status") != "ok":
             raise RuntimeError("Expo rejected notification")
-        device.sent = {**device.sent, kind: str(day)}
+        sent = {**device.sent, kind: str(day)}
+        ticket = result.get("id")
+        if isinstance(ticket, str) and 0 < len(ticket) <= 128:
+            sent["_receipts"] = {**sent.get("_receipts", {}), ticket: int(now.timestamp())}
+        device.sent = sent
         return
 
 

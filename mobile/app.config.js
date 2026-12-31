@@ -11,6 +11,11 @@ module.exports = ({ config }) => {
     throw Error(
       "USB-Test nur lokal ohne EAS, Firebase und externe API-Adresse bauen.",
     );
+  const projectId =
+    process.env.EXPO_PUBLIC_EAS_PROJECT_ID || config.extra?.eas?.projectId;
+  const firebase = process.env.GOOGLE_SERVICES_JSON;
+  if (firebase && !projectId)
+    throw Error("Firebase benötigt eine EAS-Projekt-ID.");
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
     ["preview", "production"].includes(profile) &&
@@ -21,9 +26,11 @@ module.exports = ({ config }) => {
     ...config,
     name: usb ? "FitTrack USB" : "FitTrack",
     slug: "fittrack-mobile",
-    extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
-      ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
-      : (config.extra ?? {}),
+    extra: {
+      ...config.extra,
+      ...(projectId ? { eas: { ...config.extra?.eas, projectId } } : {}),
+      pushConfigured: Boolean(!usb && firebase && projectId),
+    },
     orientation: "default",
     userInterfaceStyle: "dark",
     backgroundColor: "#0a0a0a",
