@@ -1,3 +1,38 @@
+const fs = require("node:fs");
+const path = require("node:path");
+
+function validateFirebase(file, projectId) {
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(projectId))
+    throw Error("Firebase benötigt eine gültige EAS-Projekt-ID.");
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(path.resolve(__dirname, file), "utf8"));
+  } catch {
+    throw Error("google-services.json fehlt oder ist nicht lesbar.");
+  }
+  if (data?.private_key || data?.type === "service_account")
+    throw Error("Keinen Dienstkontoschlüssel in die App einbinden.");
+  const android =
+    Array.isArray(data?.client) &&
+    data.client.find(
+      (entry) =>
+        entry?.client_info?.android_client_info?.package_name ===
+        "de.fittrak.fittrack",
+    );
+  const sender = data?.project_info?.project_number;
+  if (
+    !/^\d+$/.test(sender) ||
+    !data.project_info.project_id ||
+    !android?.client_info?.mobilesdk_app_id?.startsWith(
+      `1:${sender}:android:`,
+    ) ||
+    !android.api_key?.some((key) => key?.current_key)
+  )
+    throw Error(
+      "Firebase-Android-Konfiguration für de.fittrak.fittrack prüfen.",
+    );
+}
+
 module.exports = ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
   const usb = process.env.EXPO_PUBLIC_FITTRACK_USB === "1";
@@ -16,6 +51,7 @@ module.exports = ({ config }) => {
   const firebase = process.env.GOOGLE_SERVICES_JSON;
   if (firebase && !projectId)
     throw Error("Firebase benötigt eine EAS-Projekt-ID.");
+  if (firebase) validateFirebase(firebase, projectId);
   const url = process.env.EXPO_PUBLIC_API_URL;
   if (
     ["preview", "production"].includes(profile) &&
@@ -25,7 +61,7 @@ module.exports = ({ config }) => {
   return {
     ...config,
     name: usb ? "FitTrack USB" : "FitTrack",
-    slug: "fittrack-mobile",
+    slug: "fittrack",
     extra: {
       ...config.extra,
       ...(projectId ? { eas: { ...config.extra?.eas, projectId } } : {}),
@@ -46,7 +82,7 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
-      versionCode: 40004,
+      versionCode: 40005,
       package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
       allowBackup: false,
       blockedPermissions:

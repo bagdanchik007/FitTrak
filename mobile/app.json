@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "FitTrack",
-    "slug": "fittrack-mobile",
-    "version": "4.0.0-rc.5",
+    "slug": "fittrack",
+    "version": "4.0.0-rc.6",
     "icon": "./assets/icon.png",
     "web": {
       "favicon": "./assets/favicon.png"

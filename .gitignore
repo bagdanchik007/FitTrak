@@ -82,3 +82,9 @@ scripts/db_init/
 *.ipa
 google-services.json
 GoogleService-Info.plist
+
+# Firebase and Google Cloud credentials
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+google-services*.json

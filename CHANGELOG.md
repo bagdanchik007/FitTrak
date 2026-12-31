@@ -1,4 +1,6 @@
-## Unveröffentlicht
+## [4.0.0-rc.6] – Android-Kandidat (in Vorbereitung)
+
+- Android-Versionscode 40005. Der Build prüft die Firebase-Clientdatei auf Paketnamen und Projektangaben und lehnt Dienstkontoschlüssel ab. Der Empfang auf einem Gerät ist noch zu prüfen.
 
 - Web-Sitzungen gegen verspätete Token-Antworten nach Abmeldung oder Kontowechsel abgesichert.
 - Android wartet nach längerer Pause beim ersten API-Aufruf länger. Mobile Abhängigkeiten aktualisiert.

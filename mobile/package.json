@@ -5,7 +5,7 @@
     "plist@3": "5.0.1",
     "minimatch@11": "11.0.31"
   },
-  "version": "4.0.0-rc.5",
+  "version": "4.0.0-rc.6",
   "main": "index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
