@@ -2,11 +2,12 @@ import {
   clearTokens,
   getAccessToken,
   getRefreshToken,
-  setTokens,
-} from "../lib/auth";
+  rotateTokens,
+  sessionGeneration,
+} from "../lib/auth.ts";
 import type { TokenResponse } from "../types/api";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "/api/v1";
+const API_BASE = import.meta.env?.VITE_API_BASE ?? "/api/v1";
 
 async function request(url: string, options: RequestInit) {
   try {
@@ -18,7 +19,7 @@ async function request(url: string, options: RequestInit) {
   }
 }
 
-let refreshing: Promise<boolean> | undefined;
+let refreshing: { session: string; done: Promise<boolean> } | undefined;
 async function tryRefresh(): Promise<boolean> {
   const refresh = getRefreshToken();
   if (!refresh) return false;
@@ -27,12 +28,16 @@ async function tryRefresh(): Promise<boolean> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: refresh }),
   });
+  if (getRefreshToken() !== refresh) return false;
   if (!res.ok) {
+    if (![400, 401, 403, 422].includes(res.status))
+      throw new Error("Dienst derzeit nicht erreichbar.");
     clearTokens();
     return false;
   }
   const data = (await res.json()) as TokenResponse;
-  setTokens(data.access_token, data.refresh_token);
+  if (getRefreshToken() !== refresh) return false;
+  rotateTokens(data.access_token, data.refresh_token);
   return true;
 }
 
@@ -41,6 +46,11 @@ export async function apiFetch<T>(
   options: RequestInit = {},
   auth = true,
 ): Promise<T> {
+  const session = sessionGeneration();
+  function checkSession() {
+    if (auth && session !== sessionGeneration())
+      throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+  }
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type") && options.body) {
     headers.set("Content-Type", "application/json");
@@ -50,18 +60,23 @@ export async function apiFetch<T>(
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
   let res = await request(`${API_BASE}${path}`, { ...options, headers });
+  checkSession();
   if (res.status === 401 && auth) {
     const current = getAccessToken();
     const newer =
       current && headers.get("Authorization") !== "Bearer " + current;
-    const ok =
-      newer ||
-      (await (refreshing ??= tryRefresh().finally(() => {
-        refreshing = undefined;
-      })));
+    if (!newer && refreshing?.session !== session) {
+      const done = tryRefresh().finally(() => {
+        if (refreshing?.done === done) refreshing = undefined;
+      });
+      refreshing = { session, done };
+    }
+    const ok = newer || (await refreshing?.done);
+    checkSession();
     if (ok) {
       headers.set("Authorization", `Bearer ${getAccessToken()}`);
       res = await request(`${API_BASE}${path}`, { ...options, headers });
+      checkSession();
     }
   }
   if (!res.ok) {
@@ -75,12 +90,12 @@ export async function apiFetch<T>(
       429: "Zu viele Anfragen. Bitte warte einen Moment.",
     };
     if (path === "/ai/meal-photo") {
-      errors[409]="Dieses Bild wurde bereits analysiert. Bitte kurz warten.";
-      errors[413]="Bild zu groß. Bitte zuschneiden.";
-      errors[422]="Bildformat oder Angaben prüfen.";
-      errors[502]="Keine verwertbare Schätzung erhalten.";
-      errors[503]="Fotoanalyse nicht eingerichtet oder ausgelastet.";
-      errors[504]="Die Fotoanalyse dauert zu lange.";
+      errors[409] = "Dieses Bild wurde bereits analysiert. Bitte kurz warten.";
+      errors[413] = "Bild zu groß. Bitte zuschneiden.";
+      errors[422] = "Bildformat oder Angaben prüfen.";
+      errors[502] = "Keine verwertbare Schätzung erhalten.";
+      errors[503] = "Fotoanalyse nicht eingerichtet oder ausgelastet.";
+      errors[504] = "Die Fotoanalyse dauert zu lange.";
     }
     if (path === "/ai/coach") {
       errors[409] = "Verlauf geändert. Bitte neu laden.";
@@ -103,5 +118,7 @@ export async function apiFetch<T>(
   }
   if (path === "/ai/coach") return res as T;
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  const value = (await res.json()) as T;
+  checkSession();
+  return value;
 }

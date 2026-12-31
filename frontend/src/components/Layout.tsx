@@ -248,8 +248,9 @@ export function Layout() {
     };
   }, [moreOpen]);
 
-  async function handleLogout() {
-    await logout();
+  function handleLogout() {
+    // Local logout is immediate, even when the API is waking up or offline.
+    void logout().catch(() => undefined);
     setMoreOpen(false);
     navigate("/login");
   }
