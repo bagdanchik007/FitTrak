@@ -1,3 +1,9 @@
+## [4.0.0-rc.5] – Android-Startkorrektur (lokal)
+
+- Die Release-Optimierung erhält den von Room aufgerufenen Konstruktor von WorkDatabase_Impl. Ohne diesen Konstruktor konnte WorkManager in rc.4 vor dem Laden der Oberfläche abstürzen.
+- Die Paketprüfung nutzt den Android SDK APK Analyzer, um den öffentlichen parameterlosen Konstruktor direkt im DEX-Code zu prüfen.
+- Signiertes Update von rc.4 auf rc.5 (40004) auf einem Galaxy A13 mit Android 14 und 32-Bit-ARM geprüft. Startseite und Zugang sichtbar. Weitere Funktionstests siehe [Gerätecheckliste](docs/android-abnahme.md).
+
 ## [4.0.0-rc.4] – Android
 
 - Eine gemeinsame APK für 32- und 64-Bit-ARM mit Versionscode 40003. Web und API bleiben auf rc.3.

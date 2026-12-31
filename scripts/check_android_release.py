@@ -1,6 +1,9 @@
 """Check the self-contained FitTrack 32- and 64-bit ARM build before signing or publishing."""
 
 import argparse
+import os
+import re
+import subprocess
 from base64 import b64decode
 from pathlib import Path
 from zipfile import ZipFile
@@ -38,6 +41,32 @@ def verify_native(archive: ZipFile, prefix: str) -> None:
     print(f"{len(binaries['arm64-v8a'])} shared libraries per ARM architecture")
 
 
+def verify_startup(path: Path) -> None:
+    """Check the final DEX, since R8 can remove a constructor used only by Room."""
+    tool = "apkanalyzer.bat" if os.name == "nt" else "apkanalyzer"
+    home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if home:
+        tool = str(Path(home) / "cmdline-tools" / "latest" / "bin" / tool)
+    result = subprocess.run(
+        [
+            tool,
+            "dex",
+            "code",
+            "--class",
+            "androidx.work.impl.WorkDatabase_Impl",
+            str(path.resolve()),
+        ],
+        capture_output=True,
+        check=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if not re.search(r"^\.method public (?:\w+ )*<init>\(\)V\s*$", result.stdout, re.MULTILINE):
+        raise ValueError("WorkManager cannot start: missing WorkDatabase_Impl() in APK")
+    print("WorkManager database constructor OK")
+
+
 def verify(path: Path, api_url: str) -> None:
     prefix = "base/" if path.suffix == ".aab" else ""
     if not api_url.startswith("https://"):
@@ -59,6 +88,8 @@ def verify(path: Path, api_url: str) -> None:
             for name in archive.namelist()
         ):
             raise ValueError("Unexpected configuration or signing file")
+    if path.suffix == ".apk":
+        verify_startup(path)
     print(f"{path.name} OK")
 
 

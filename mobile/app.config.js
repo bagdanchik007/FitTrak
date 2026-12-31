@@ -39,7 +39,7 @@ module.exports = ({ config }) => {
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
       ],
-      versionCode: 40003,
+      versionCode: 40004,
       package: usb ? "de.fittrak.fittrack.usb" : "de.fittrak.fittrack",
       allowBackup: false,
       blockedPermissions:
@@ -52,7 +52,17 @@ module.exports = ({ config }) => {
       },
     },
     plugins: [
-      ["expo-build-properties", { android: { minSdkVersion: 26 } }],
+      [
+        "expo-build-properties",
+        {
+          android: {
+            minSdkVersion: 26,
+            // Room reflects on this generated constructor before React Native starts.
+            extraProguardRules:
+              "-keep class androidx.work.impl.WorkDatabase_Impl { *; }",
+          },
+        },
+      ],
       "expo-notifications",
       "expo-background-task",
       "react-native-health-connect",

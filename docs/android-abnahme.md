@@ -2,6 +2,12 @@
 
 Für die Abnahme APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Die veröffentlichte rc.3 trägt den Versionscode 40002. Die nachfolgenden Änderungen an Kamera und Trennen der Datenquelle benötigen den Android-Kandidaten rc.4 mit Code 40003. Die AAB ist kein direkt installierbares Paket.
 
+## Starttest am 31.12.2026
+
+Auf dem Galaxy A13 SM-A135F unter Android 14 (armeabi-v7a) startete der lokale Kandidat rc.5 mit Versionscode 40004 nach einem Update über rc.4. Die Oberfläche zeigte Anmelden und Konto erstellen. Die frühere NoSuchMethodException bei der WorkManager-Initialisierung trat beim geprüften Start nicht mehr auf. Diese Prüfung umfasst keine Kontoanmeldung, Dateneingabe oder Hintergrundsynchronisierung.
+
+Für die Release-Prüfung benötigt scripts/check_android_release.py den APK Analyzer der Android SDK Command-line Tools unter ANDROID_HOME/cmdline-tools/latest/bin oder im Suchpfad, wenn kein SDK-Pfad gesetzt ist.
+
 ## Kurztest ohne neue Tagebucheinträge
 
 1. **Update** – ARM-Gerät mit Android ab 8 verwenden. Die APK rc.4 enthält armeabi-v7a und arm64-v8a. Die APK rc.3 unterstützt nur arm64-v8a. Offene Eingaben vorher sichern. APK über die bisherige Release-Version installieren, ohne diese zu deinstallieren. Bei einer Signaturwarnung abbrechen. Die App muss ohne Expo-Server starten. Nach der Anmeldung müssen frühere Einträge weiterhin sichtbar sein.
