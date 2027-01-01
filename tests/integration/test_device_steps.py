@@ -6,7 +6,10 @@ from tests.integration.test_daily import login
 
 
 @pytest.mark.asyncio
-async def test_device_steps(client):
+@pytest.mark.parametrize(
+    ("source", "provider"), [("health_connect", "Health Connect"), ("healthkit", "Apple Health")]
+)
+async def test_device_steps(client, source, provider):
     a, b = await login(client, "anna"), await login(client, "bob")
     now = datetime.now(UTC)
     day = str(now.date())
@@ -16,7 +19,7 @@ async def test_device_steps(client):
         "steps": 1024,
         "stride_cm": 72,
         "observed_at": now.isoformat(),
-        "source": "healthkit",
+        "source": source,
         "distance_m": 780,
         "active_kcal": 42,
     }
@@ -28,7 +31,7 @@ async def test_device_steps(client):
     assert (await client.get(path + day, headers=a)).json()["activity_kcal"] == 42
     assert (await client.get("/api/v1/ai/insights", headers=a)).json()["wearable"] == {
         "connected": False,
-        "provider": "Apple Health",
+        "provider": provider,
     }
     assert (await sync(sample)).json() == {"updated": 0}
     assert (
