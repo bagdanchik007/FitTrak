@@ -1,19 +1,25 @@
-# Freigabeplan für FitTrack 4.0.0
+# FitTrack 4.0.0 – Prüfbericht
 
-Android, Web und API verwenden [rc.6](https://github.com/bagdanchik007/FitTrak/releases/tag/v4.0.0-rc.6). Die stabile Version 4.0.0 steht noch aus.
+[Download und Prüfsumme](https://github.com/bagdanchik007/FitTrak/releases/tag/v4.0.0) · [Android-Abnahme](android-abnahme.md) · [Betrieb](operations.md)
 
-## Prüfstand nach rc.5
+## Technische Prüfung
+
+- 303 Backendtests bestanden. Den anschließend erweiterten Test für Geräteschritte separat mit beiden Quellen bestanden. PostgreSQL 19 in einer isolierten Datenbank bis Revision 016 migriert. Für das Update von rc.6 ist keine weitere Migration erforderlich.
+- 21 Webtests und Produktionsbuild bestanden. Fotoanalyse und Coach bei vier Breiten, 77 Layoutprüfungen und 3D-Akademie mit Testantworten im Browser bestanden. 22 mobile Tests, TypeScript und ESLint bestanden.
+- Beide npm-Audits ohne Treffer. Der [Pillow-Hinweis](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) zu ImageMath bleibt offen. Der Fotoablauf verwendet diese Funktion nicht. Abhängigkeit weiter beobachten und ein korrigiertes Paket nach Prüfung übernehmen.
+- Signierte APK mit Versionscode 40006. Beide ARM-Varianten enthalten je 24 native Bibliotheken. Zertifikat mit rc.5 verglichen. HTTPS-Adresse, WorkManager, Firebase-Konfiguration und Ausrichtung geprüft.
+
+## Grenzen der Freigabe
+
+- Die 56 Bewegungsanimationen bleiben experimentelle Veranschaulichungen. Eine unabhängige fachliche Prüfung der Technik steht aus.
+- Push-Termine können sich verzögern, wenn der kostenlose Webdienst schläft. Kamera, Offline-Abgleich, Ruhezeiten und ARM64 auf weiteren Geräten nachtesten.
+- Das Datenbankprojekt hat ein Wiederherstellungsfenster von sechs Stunden. Unabhängige Produktionssicherungen, Wiederherstellungsübungen und Alarmierung weiter prüfen. Datenschutzkontakt und Löschfristen einschließlich Sicherungskopien für den öffentlichen Betrieb klären.
+- Bei einem Problem mit Web oder API den vorherigen Cloudflare- bzw. Render-Stand wieder aktivieren. Für Android eine korrigierte APK mit höherem Versionscode und gleichem Schlüssel bereitstellen. Keine Deinstallation zum Zurücksetzen erzwingen.
+- Die Veröffentlichung erfolgt auf GitHub. Eine Google-Play-Freigabe erfordert separat AAB, Store-Angaben und Gesundheitsdatenerklärung.
+
+## Frühere Prüfungen der Vorabversionen
 
 - 303 Backendtests. PostgreSQL 19 in einer isolierten Testumgebung auf Revision 016 migriert, Dump in eine zweite Datenbank eingespielt und Revision und Kontrollwert geprüft. Keine neue Migration erforderlich.
 - 21 Webtests und Produktionsbuild. Fotoanalyse und Coach im Browser bei 320, 390, 768 und 1280 Pixeln geprüft. 77 Layoutprüfungen in sieben Sprachen bestanden.
 - 22 mobile Tests, TypeScript, ESLint und Android-Export bestanden. Die Android-Ansichten für Anatomie und alle 56 Bewegungen wurden offline im Browser geprüft. Start und Mitte jeder Animation lieferten unterschiedliche Bilder. Der Export ersetzt keinen Test der signierten APK.
-- Beide npm-Audits ohne Treffer. Python-Abhängigkeiten konsistent. Offener [Pillow-Befund](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) zu ImageMath. FitTrack verwendet diese Funktion nicht. Vor Freigabe erneut prüfen und die Entscheidung dokumentieren.
-
-## Vor dem stabilen Tag
-
-1. Alle 56 Bewegungen fachlich abnehmen oder ungeprüfte Anleitungen zurückstellen. Technische Renderingtests bestätigen keine korrekte Übungstechnik.
-2. Firebase, Expo und der Zeitplan im Render-Webdienst sind eingerichtet. Auf einem echten Gerät Empfang, Ruhezeiten, Widerruf und Belege prüfen. Schlafende Gratisdienste können Termine verzögern.
-3. [Betrieb](operations.md) prüfen. Vor dem Rollout Sicherung, Wiederherstellbarkeit, Alarmierung und Rückkehr zur vorherigen Version absichern. Datenschutzkontakt, Fristen und vollständige Löschung einschließlich Backups klären.
-4. Für die stabile Version mit bisherigem Signaturschlüssel und höherem versionCode als 40005 eine APK für beide ARM-Architekturen bauen. Tests auf dem endgültigen Stand wiederholen.
-5. [Gerätecheckliste](android-abnahme.md) mit der neuen APK abarbeiten. Besonders Update über rc.5, Kaltstart, Speichern und Wiederöffnen, Offline-Synchronisation ohne Duplikate, Kamera und Health Connect prüfen. Auch auf ARM64 testen.
-6. Web und API gemeinsam aktualisieren, Anmeldung und Kernfunktionen gegen die veröffentlichte API prüfen. Erst nach Abnahme den stabilen Tag und GitHub-Release mit APK und Prüfsumme veröffentlichen. Google Play erfordert separat AAB, Store-Angaben, Gesundheitsdatenerklärung und Freigabe.
+- Beide npm-Audits ohne Treffer. Python-Abhängigkeiten konsistent. Offener [Pillow-Befund](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) zu ImageMath. FitTrack verwendet diese Funktion nicht. Siehe aktuelle Bewertung oben.

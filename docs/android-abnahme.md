@@ -1,6 +1,14 @@
 # FitTrack 4.0 – Android-Abnahme
 
-APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Ausgangspunkt für den nächsten Update-Test ist die veröffentlichte rc.5 (40004). Das AAB ist kein direkt installierbares Paket.
+## FitTrack 4.0.0 (40006) · 01.01.2027
+
+`FitTrack-4.0.0-arm.apk` · 61 505 303 Bytes · SHA-256
+`f32678ce5245a8231864dbb56966fc70680d761e487361dee1585e34f7fc5f83`
+
+- Galaxy A13, Android 14, ARM32. Update von rc.6 ohne Deinstallation bestanden. Kaltstart in 1,96 s, Anmeldung erhalten. Übersicht, Training und Ernährung geöffnet.
+- Einmalige Trainingserinnerung unter rc.6 über Expo und Firebase empfangen und am Gerät bestätigt. Danach abgemeldet. Unter 4.0.0 erneut geprüft, dass die App „Deaktiviert“ anzeigt. Kein zweiter Versand.
+- Health Connect verbunden, Leserecht für Schritte vorhanden. Beide Abrufe lieferten keine Messwerte. Daher kein Beleg für die Deduplizierung mit echten Tageswerten. Separater API-Test mit Health Connect und archivierter Apple-Quelle bestätigt, dass identische und ältere Messungen ignoriert werden und manuelle Werte Vorrang haben.
+- Keine neuen Trainings oder Ernährungseinträge angelegt. Offline-Speichern, Kamera und ein physischer ARM64-Test bleiben für diesen Build offen.
 
 ## Lokaler Release-Build rc.6 vom 01.01.2027
 

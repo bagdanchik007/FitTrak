@@ -1,3 +1,9 @@
+## [4.0.0] – Web, API und Android
+
+- Erste stabile Version der 4er-Reihe. Gegenüber rc.6 bleiben die Funktionen und das Datenbankschema (016) unverändert.
+- Signiertes Update für 32- und 64-Bit-ARM (40006) und neuer Web-Cache. Die APK enthält die App und benötigt keinen Expo-Entwicklungsserver.
+- [Gerätetests](docs/android-abnahme.md) und [bekannte Einschränkungen](docs/freigabe-4.md).
+
 ## [4.0.0-rc.6] – Web, API und Android
 
 - Android-Versionscode 40005. Der Build prüft die Firebase-Clientdatei auf Paketnamen und Projektangaben und lehnt Dienstkontoschlüssel ab. Der Empfang auf einem Gerät ist noch zu prüfen.
