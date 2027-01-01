@@ -11,7 +11,7 @@ enthalten je 24 native Bibliotheken. HTTPS-API, eingebettete 3D-Modelle,
 WorkManager-Konstruktor, Firebase-App-ID, Android-Berechtigung und Expo-Konfiguration
 geprüft. FCM hat die reine Validierungsanfrage mit HTTP 200 beantwortet.
 Das Gerät war beim Abschluss nicht verbunden. Update, Start und Zustellung
-auf dem Gerät stehen für diesen Kandidaten aus. Keine Veröffentlichung.
+auf dem Gerät stehen für diesen Kandidaten aus.
 
 ## Starttest am 31.12.2026
 

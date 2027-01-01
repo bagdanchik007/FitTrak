@@ -1,7 +1,7 @@
-## [4.0.0-rc.6] – Android-Kandidat (lokal signiert)
+## [4.0.0-rc.6] – Web, API und Android
 
 - Android-Versionscode 40005. Der Build prüft die Firebase-Clientdatei auf Paketnamen und Projektangaben und lehnt Dienstkontoschlüssel ab. Der Empfang auf einem Gerät ist noch zu prüfen.
-
+- Web-Cache für rc.6 erneuert und lesende Deployment-Prüfung ergänzt.
 - Web-Sitzungen gegen verspätete Token-Antworten nach Abmeldung oder Kontowechsel abgesichert.
 - Android wartet nach längerer Pause beim ersten API-Aufruf länger. Mobile Abhängigkeiten aktualisiert.
 - Push-Konfiguration sichtbar gemacht und verspätete Expo-Fehler im Worker berücksichtigt.
