@@ -37,6 +37,13 @@ die Origin in Render und die API-Adresse im Pages-Build abgleichen.
 Nach dem Start die Bereitschaft der API, den Anmeldebildschirm, die CORS-
 Antwort für die Pages-Origin und das Neuladen einer Unterseite prüfen.
 
+Mit installierten Python-Abhängigkeiten im Projektverzeichnis einmalig
+`python -m scripts.check_deployment` ausführen. Der Test prüft die öffentlichen
+FitTrack-Adressen mit GET und OPTIONS, einschließlich Datenbankbereitschaft,
+Zugriffsschutz für Benachrichtigungen, CORS und API-Adresse im Web-Bundle.
+Er schreibt keine Nutzerdaten. Der erste Aufruf kann Render aufwecken.
+Den Test nicht als regelmäßigen Aufweckdienst verwenden.
+
 ## Chat und Speicher
 
 Nur im API-Dienst setzen. CLOUDFLARE_ACCOUNT_ID und CLOUDFLARE_AI_TOKEN
@@ -63,3 +70,28 @@ betreiben. Im Schlafzustand ist die Zustellung nicht garantiert. Für Android
 Firebase-App de.fittrak.fittrack anlegen, GOOGLE_SERVICES_JSON als EAS-Datei
 und EXPO_PUBLIC_EAS_PROJECT_ID setzen, FCM-v1-Dienstkonto in Expo hinterlegen
 und eine neue Android-App bauen. Keine Firebase-Schlüssel in Git ablegen.
+
+### Lokaler Android-Build mit Push
+
+Für diesen Weg genügen Firebase Spark, der Expo-Push-Dienst und der vorhandene
+Render-Webprozess. Kein zusätzlicher Worker und kein Cloud-Build erforderlich.
+
+1. Die Android-Konfiguration aus dem passenden Firebase-Projekt außerhalb von
+   Git aufbewahren. Für den Build eine Kopie als `google-services.json` neben
+   `app.config.js` im isolierten Build-Verzeichnis ablegen. Dort
+   `GOOGLE_SERVICES_JSON=./google-services.json` und die öffentliche
+   `EXPO_PUBLIC_EAS_PROJECT_ID` setzen. Beide Werte bei Prebuild und Gradle
+   beibehalten, damit keine persönlichen Verzeichnispfade eingebettet werden.
+2. Die private Dienstkonto-JSON ausschließlich zur Konfiguration von
+   [Expo FCM v1](https://docs.expo.dev/push-notifications/fcm-credentials/)
+   verwenden. Im verknüpften Projekt `eas credentials -p android` öffnen und
+   unter Google Service Account den Eintrag für Push Notifications (FCM V1)
+   wählen. Zuordnung zum Android-Paket prüfen. Der APK-Signaturschlüssel bleibt
+   lokal. Weder Dienstkonto noch Signaturdateien ins Build-Verzeichnis kopieren.
+3. Bei [eigenem Zertifikat](https://docs.cloud.google.com/iam/docs/keys-upload)
+   rechtzeitig vor Ablauf ein neues Schlüsselpaar erstellen, in Expo zuweisen
+   und testen. Den alten Schlüssel erst nach erfolgreichem Wechsel sperren.
+   Das für rc.6 verwendete Zertifikat läuft am 31.12.2027 ab.
+4. Eine [FCM-Prüfung mit validate_only](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send)
+   prüft die Sendeberechtigung ohne Auslieferung. Anschließend den
+   [Empfang auf Android](android-abnahme.md) separat testen.
