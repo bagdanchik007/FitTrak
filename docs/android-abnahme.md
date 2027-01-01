@@ -2,6 +2,17 @@
 
 APK-Version, Android-Version, Gerätemodell und Ergebnis pro Punkt festhalten. Ausgangspunkt für den nächsten Update-Test ist die veröffentlichte rc.5 (40004). Das AAB ist kein direkt installierbares Paket.
 
+## Lokaler Release-Build rc.6 vom 01.01.2027
+
+FitTrack-4.0.0-rc.6-arm.apk (40005), 61 505 303 Bytes, SHA-256
+`b74b3347002037739a37f0d4e588e877fa26dbabc8c3a9d37febc55859f8236c`.
+Signatur v2/v3 geprüft, Zertifikat identisch mit rc.5. Beide ARM-Varianten
+enthalten je 24 native Bibliotheken. HTTPS-API, eingebettete 3D-Modelle,
+WorkManager-Konstruktor, Firebase-App-ID, Android-Berechtigung und Expo-Konfiguration
+geprüft. FCM hat die reine Validierungsanfrage mit HTTP 200 beantwortet.
+Das Gerät war beim Abschluss nicht verbunden. Update, Start und Zustellung
+auf dem Gerät stehen für diesen Kandidaten aus. Keine Veröffentlichung.
+
 ## Starttest am 31.12.2026
 
 Auf dem Galaxy A13 SM-A135F unter Android 14 (armeabi-v7a) startete der lokale Kandidat rc.5 mit Versionscode 40004 nach einem Update über rc.4. Die Oberfläche zeigte Anmelden und Konto erstellen. Die frühere NoSuchMethodException bei der WorkManager-Initialisierung trat beim geprüften Start nicht mehr auf. Die anschließende Prüfung der veröffentlichten rc.5 erfolgte in einer vom Nutzer angemeldeten Sitzung.

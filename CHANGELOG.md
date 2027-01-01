@@ -1,4 +1,4 @@
-## [4.0.0-rc.6] – Android-Kandidat (in Vorbereitung)
+## [4.0.0-rc.6] – Android-Kandidat (lokal signiert)
 
 - Android-Versionscode 40005. Der Build prüft die Firebase-Clientdatei auf Paketnamen und Projektangaben und lehnt Dienstkontoschlüssel ab. Der Empfang auf einem Gerät ist noch zu prüfen.
 
